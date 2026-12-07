@@ -1,0 +1,12 @@
+{
+ "next_ep": 2,
+ "done_slots": [],
+ "uploads": [
+  {
+   "ep": 1,
+   "video_id": "manual",
+   "slot": "수동 업로드"
+  }
+ ],
+ "costs_krw": {}
+}

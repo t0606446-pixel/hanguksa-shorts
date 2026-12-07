@@ -102,8 +102,12 @@ def main():
     a = ap.parse_args()
 
     if a.ep:
+        state = load_state()
         script, out = build(a.ep, mock=a.mock)
-        deliver(script, out)
+        deliver(script, out, state=None if a.mock else state)
+        if not a.mock:
+            state["next_ep"] = max(state["next_ep"], a.ep + 1)  # 매일 자동 제작은 그다음 편부터
+            save_state(state)
         return
 
     state = load_state()

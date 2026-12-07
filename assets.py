@@ -113,7 +113,7 @@ def make_voice(text, wav_path, align_path, mock=False):
                 f"https://api.elevenlabs.io/v1/text-to-speech/{CFG['elevenlabs_voice_id']}/with-timestamps",
                 params={"output_format": "mp3_44100_128"},
                 headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "Content-Type": "application/json"},
-                json={"text": text, "model_id": CFG["elevenlabs_model"], "language_code": "ko",
+                json={"text": text, "model_id": CFG["elevenlabs_model"], 
                       "voice_settings": CFG["voice_settings"]},
                 timeout=300)
             r.raise_for_status()

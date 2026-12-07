@@ -1,5 +1,5 @@
 {
- "next_ep": 3,
+ "next_ep": 4,
  "done_slots": [],
  "uploads": [
   {
@@ -8,5 +8,7 @@
    "slot": "수동 업로드"
   }
  ],
- "costs_krw": {}
+ "costs_krw": {
+  "2026-12": 1633
+ }
 }

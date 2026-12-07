@@ -1,70 +1,80 @@
 {
  "ep": 3,
- "era": "고조선",
- "yt_title": "환웅이 데려온 신하들, 단순한 날씨 요정이 아니었다?",
- "description": "단군신화에 등장하는 풍백, 우사, 운사는 왜 하필 날씨를 다스리는 신이었을까요? 이는 고조선이 농사를 짓고 살아가는 농경 중심 사회였음을 보여주는 아주 중요한 단서입니다.\n\n#한국사 #고조선 #단군신화 #환웅 #역사쇼츠",
+ "era": "선사",
+ "yt_title": "8,000년 전 한반도 사람도 배를 탔다",
+ "description": "우리나라에서 가장 오래된 배는 언제 만들어졌을까요? 2004년 창녕 비봉리에서 발견된 신석기 시대의 통나무배를 통해 8,000년 전 한반도 사람들의 놀라운 생활상을 만나보세요.\n\n#한국사 #신석기시대 #비봉리패총 #통나무배 #역사쇼츠",
  "tags": [
-  "고조선",
-  "환웅",
-  "풍백우사운사",
-  "단군신화",
-  "농경사회"
+  "신석기",
+  "비봉리",
+  "통나무배",
+  "선사시대",
+  "한국사"
  ],
+ "cta_text": "한반도의 옛 모습부터 차례대로 알아가는 중이니까, 다음 이야기도 놓치지 말고 구독해 두세요.",
  "scenes": [
   {
-   "narration": "환웅이 하늘에서 데려온 바람, 비, 구름의 신. 이들은 단순한 날씨 요정이 아니었습니다.",
-   "keyword": "날씨 요정?",
+   "narration": "한반도에서는 언제부터 배를 탔을까요? 놀랍게도 팔천 년 전, 신석기 시대부터입니다.",
+   "keyword": "8,000년 전",
    "shot": "diorama",
-   "image_prompt": "A miniature scene of stylized 3D characters floating down from fluffy white clouds to a green mountain peak; in the center, Hwanung in grand white robes, flanked by three minister 3D characters in flowing colorful robes holding a fan, a wooden rain stick, and swirling fabric.",
-   "hud": "기원전 이천삼백삼십삼 년 · 태백산",
-   "motion": "Slow tilt-down with the floating characters; the ministers wave their fan and fabrics, the fluffy clouds part gently."
+   "image_prompt": "A miniature diorama of a calm blue river; stylized 3D characters of Neolithic people in animal skin clothes riding a long wooden dugout canoe, paddling with wooden oars.",
+   "hud": "8,000년 전 · 신석기",
+   "motion": "Slow push-in; the people row the boat rhythmically, water ripples gently around the canoe."
   },
   {
-   "narration": "삼국유사에 따르면 환웅은 풍백, 우사, 운사를 거느리고 인간 세상에 내려왔다고 하거든요.",
-   "keyword": "풍백·우사·운사",
+   "narration": "이천사 년, 창녕 비봉리 진흙 속에서 거대한 소나무 토막이 발견됐는데요.",
+   "keyword": "창녕 비봉리",
    "shot": "diorama",
-   "image_prompt": "A stylized 3D character of Hwanung standing on a mountaintop altar under a large sacred tree (Shindansu), handing bronze ritual items to the three minister 3D characters who bow deeply before him.",
-   "hud": "풍백 · 우사 · 운사",
-   "motion": "Slow push-in; Hwanung lowers his hand to give the items, the ministers bow their heads, the leaves of the sacred tree rustle."
+   "image_prompt": "A miniature diorama of a muddy archaeological excavation site; tiny 3D characters of researchers in simple work clothes carefully brushing thick mud off a huge, dark, partially buried pine log.",
+   "hud": "2004년 · 창녕 비봉리",
+   "motion": "Crane down toward the log; the researchers brush the dirt away, revealing the dark wood texture underneath."
   },
   {
-   "narration": "왜 하필 날씨를 다스리는 신하들이었을까요? 당시 사회가 농경을 매우 중요하게 여겼음을 보여주는 단서입니다.",
-   "keyword": "농경 사회",
+   "narration": "썩은 나무 같지만, 불로 그을리고 돌도끼로 속을 파낸 통나무배였습니다.",
+   "keyword": "돌도끼로 제작",
    "shot": "diorama",
-   "image_prompt": "A lush Bronze Age miniature farming village; tiny villager 3D characters in hemp clothes harvesting golden rice stalks with half-moon-shaped stone knives (ban-dal-dol-kal); the three ministers stand on a hill in the background pointing at the sky.",
-   "hud": "농경 사회 고조선",
-   "motion": "Low angle tracking shot across the rice field; the villagers saw the stalks with stone knives, the ministers above gesture as a gentle rain falls."
+   "image_prompt": "A miniature diorama of a Neolithic riverbank; a cutaway view of a thick pine log showing its hollowed inside; a stylized 3D character of a Neolithic man in animal skins chopping the charred interior with a stone axe, wood chips flying.",
+   "hud": "불과 돌도끼",
+   "motion": "Close tracking shot along the log; the man chops the wood energetically, smoke rises from the charred areas."
   },
   {
-   "narration": "씨를 뿌리고 추수하려면 날씨의 변화를 아는 것이 생존과 직결된 문제였죠.",
+   "narration": "남아있는 길이만 삼 미터가 넘어 어른 여럿이 탈 수 있었던 국내에서 가장 오래된 배죠.",
+   "keyword": "국내 최고(最古) 배",
+   "shot": "diorama",
+   "image_prompt": "A top-down miniature diorama view of the long wooden dugout canoe resting on a sandy riverbank; several stylized 3D characters of Neolithic people in animal skins sit inside it in a row to clearly show the scale.",
+   "hud": "길이 3m 이상",
+   "motion": "Camera slowly rotates above the boat; the characters look around, demonstrating the boat's large capacity."
+  },
+  {
+   "narration": "신석기 사람들은 이 배로 강을 누비며 물고기를 잡고, 식량도 실어 날랐을 겁니다.",
+   "keyword": "어로와 운반",
+   "shot": "diorama",
+   "image_prompt": "The miniature dugout canoe floating on a sparkling river; one Neolithic 3D character in animal skins throws a net into the water, while another sits next to woven baskets filled with acorns and pine cones.",
+   "hud": "물고기와 식량",
+   "motion": "The net splashes into the water; the boat gently bobs on the waves, sunlight sparkles on the river surface."
+  },
+  {
+   "narration": "한반도의 옛 모습부터 차례대로 알아가는 중이니까, 다음 이야기도 놓치지 말고 구독해 두세요.",
    "keyword": null,
    "shot": "diorama",
-   "image_prompt": "Cross-section cutaway of a Bronze Age pit house; inside, villager 3D characters in hemp clothes store grains in plain earthen pottery (minmuni-togi); outside, dark clouds gather and one minister 3D character blows a horn to warn them.",
-   "hud": "생존의 열쇠, 날씨",
-   "motion": "The camera pans from the dark sky to the cross-section inside; the minister blows his horn, the villagers quickly cover the pots."
+   "image_prompt": "A scenic wide diorama of a peaceful Neolithic riverside village with small thatched pit houses (umjib), fishing nets drying, and the dugout canoe moored at the bank, warm sunset lighting.",
+   "hud": "선사시대 이야기",
+   "motion": "Slow, sweeping pan across the village; smoke gently rises from the pit houses, villagers wave toward the camera."
   },
   {
-   "narration": "그래서 학자들은 이들을 날씨를 주관하는 주술사이자, 농경 사회의 부족장이나 관리들로 해석하기도 합니다.",
-   "keyword": "핵심 관리",
+   "narration": "다음 편에서는 빗살무늬토기 바닥이 왜 뾰족한지, 그 진짜 이유를 알려드릴게요.",
+   "keyword": null,
    "shot": "closeup",
-   "image_prompt": "Extreme close-up of a miniature Bronze Age ceremonial bronze mirror and a half-moon-shaped stone knife resting on a wooden table, with the blurry figures of Hwanung and the three ministers in the background.",
-   "hud": "신화 속 숨은 역사",
-   "motion": "Slow focus pull from the blurry figures in the back to the bronze mirror and stone knife in the foreground; warm light catches the bronze surface."
-  },
-  {
-   "narration": "다음 편에서는, 수십 톤짜리 거대한 고인돌을 당시 사람들이 어떻게 세웠는지 알아볼게요.",
-   "keyword": null,
-   "shot": "diorama",
-   "image_prompt": "A huge miniature stone block of a dolmen resting on log rollers; dozens of tiny villager 3D characters in hemp clothes pulling thick ropes, with one chieftain 3D character on top waving a flag.",
-   "hud": "다음 편 · 고인돌",
-   "motion": "The villagers lean back and pull the ropes in unison, the chieftain waves the flag vigorously; slow zoom out to show the massive scale."
+   "image_prompt": "A miniature sandy beach; a detailed close-up of a Korean Neolithic comb-pattern pottery (bitsalmunui togi) with its pointed bottom firmly stuck into the sand, distinct geometric carved patterns on its surface.",
+   "hud": "다음 편 · 빗살무늬토기",
+   "motion": "Slow push-in on the pottery; the camera tilts down to emphasize the pointed bottom buried deeply in the sand."
   }
  ],
  "reviewed": false,
  "top_title": [
-  "환웅의 세 신하",
-  "진짜 정체는?"
+  "8,000년 전 한반도",
+  "가장 오래된 배"
  ],
- "review_notes": "1. HUD에 기재된 숫자 '2333'을 숫자 한글 표기 규칙에 맞춰 '이천삼백삼십삼'으로 수정했습니다. 2. 3번 장면에서 '고조선이 농사를 가장 중요하게 여겼기 때문'이라는 단정적인 표현을 '당시 사회가 농경을 매우 중요하게 여겼음을 보여주는 단서'로 수정하여 시대적 배경을 더 정확히 반영했습니다. 3. 5번 장면에서 이들을 '제사장이자 핵심 관리'로 단정하는 서술을 '주술사이자 부족장이나 관리들로 해석하기도 합니다'로 수정하여 학계의 다양한 해석을 반영하고 단정적인 어조를 완화했습니다.",
- "script_cost_usd": 0.0873
+ "review_notes": "1. 2004년 창녕 비봉리 유적에서 발견된 신석기시대 통나무배가 약 8,000년 전의 것이며 한반도 최고(最古) 배라는 점을 구글 검색으로 교차 검증했습니다. 소나무를 불에 그을리고 석기로 파낸 제작 방식도 사료와 일치합니다.\n2. 출토된 통나무배의 최대 길이가 3.1m인 것은 사실이나, '어른 4명'이라는 구체적인 탑승 인원 기록은 단정하기 어려우므로 '어른 여럿이 탈 수 있었던'으로 표현을 완화했습니다. 이에 맞게 장면 4의 키워드를 '국내 최고(最古) 배'로 수정하고, 이미지 프롬프트 상의 인원 묘사도 'four stylized'에서 'several stylized'로 변경했습니다.\n3. 내레이션의 숫자 표기 원칙을 준수하여 '3미터'를 '삼 미터'로 수정했습니다.",
+ "topic": "8천 년 전 한반도 사람도 배를 탔다",
+ "script_cost_usd": 0.1474
 }

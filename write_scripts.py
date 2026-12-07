@@ -10,6 +10,7 @@ ROOT = pathlib.Path(__file__).parent
 SCRIPTS = ROOT / "scripts"
 EXTRA = ROOT / "episodes_extra.json"
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+LLM_USD = [0.0]
 
 STYLE_GUIDE = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 톤: 차분한 존댓말 해설, '~거든요', '~죠', '~습니다'.
 형식 규칙:
@@ -17,7 +18,7 @@ STYLE_GUIDE = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 톤:
 - 전체 내레이션 220~300자(약 35~45초). 장면 5~6개, 장면마다 내레이션 1~3문장. 앞 3장면이 영상으로 움직이니 가장 볼거리 있는 장면을 앞에 둔다.
 - 마지막 장면은 다음 편 예고 한 줄(다음 편 주제는 아래에 준다).
 - 숫자는 TTS가 읽기 쉽게 한글로 풀어서(예: 천오백 년, 기원전 백팔 년).
-- keyword: 화면 위에 크게 띄울 2~8자 단어(없으면 null). 장면 절반 정도만.
+- keyword: 자막 바로 위에 노란 라벨로 띄울 2~8자 핵심어(없으면 null). 장면 절반 정도만.
 - shot: "diorama"(잘라낸 땅 위의 미니어처 장면) 또는 "closeup"(유물·재질 클로즈업). 섞어서.
 - image_prompt: 영어. 장면 묘사만(미니어처 스타일 문구는 시스템이 붙임). 장면마다 '누가 무엇을 하는지' 한눈에 보이게 쓴다.
   등장인물은 반드시 "stylized 3D character of ..."로 쓰고, 신분은 복장으로 드러낸다: 장군=화려한 찰갑 갑옷·투구·붉은 망토,
@@ -51,6 +52,10 @@ def claude(system, user, max_tokens=4000):
                   "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 16000}},
             timeout=300)
         r.raise_for_status()
+        um = r.json().get("usageMetadata", {})
+        pr = CFG["pricing"]
+        LLM_USD[0] += um.get("promptTokenCount", 0) / 1e6 * pr["text_usd_per_m_in"] + \
+            (um.get("candidatesTokenCount", 0) + um.get("thoughtsTokenCount", 0)) / 1e6 * pr["text_usd_per_m_out"]
         text = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
         m = re.search(r"\{.*\}", text, re.S)
         if not m:
@@ -110,12 +115,14 @@ def write_one(n):
     example = (SCRIPTS / "ep001.json").read_text(encoding="utf-8")
     prev = [json.loads((SCRIPTS / f"ep{k:03d}.json").read_text(encoding="utf-8"))["yt_title"]
             for k in range(max(1, n - 3), n) if (SCRIPTS / f"ep{k:03d}.json").exists()]
+    LLM_USD[0] = 0.0
     draft = claude(STYLE_GUIDE,
                    f"예시 대본(1편):\n{example}\n\n"
                    f"이번 편: {n}편 / 시대: {era} / 주제: {topic} / 훅 방향: {angle}\n"
                    f"직전 편 제목들: {prev}\n다음 편 주제(예고용): {nxt}\n대본 JSON을 써줘. ep는 {n}.")
     final = claude(REVIEW_GUIDE, json.dumps(draft, ensure_ascii=False))
     final["ep"], final["era"], final["reviewed"] = n, era, False
+    final["script_cost_usd"] = round(LLM_USD[0], 4)
     (SCRIPTS / f"ep{n:03d}.json").write_text(json.dumps(final, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"ep{n:03d} 작성: {final['yt_title']}  ({final.get('review_notes', '')[:60]})")
 

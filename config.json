@@ -14,7 +14,7 @@
   "image_style": {
     "diorama": "Clean stylized 3D render of an isometric miniature diorama, like a high-end city-builder game or a Blender/Octane render: a cutaway block of earth with visible soil and rock layers floating on a soft warm beige studio background. Smooth clean materials, soft global illumination, gentle ambient occlusion shadows, slight tilt-shift. Use cutaway / cross-section views when it helps show what is inside (inside houses, walls, tombs, underground).",
     "closeup": "Clean stylized 3D render, close camera inside the same miniature diorama world: smooth clean materials, soft global illumination, shallow depth of field. It must clearly be a 3D miniature world, never a real photo.",
-    "common": "Setting: Korean history with historically accurate Korean costumes, armor, artifacts and architecture. People are small stylized 3D characters (simple friendly faces, game-like proportions) whose role is instantly readable from costume: generals in ornate Korean lamellar armor, helmet and red cape; kings in red royal robes with crown; priests in white ritual robes; monks in gray robes; commoners in plain hemp clothes. Premium, polished look, not cheap or plastic-toy-like. NOT photorealistic: no real human skin, no live action, no photographs. Vertical 9:16 composition, main subject centered, empty sky or background space at the top third for titles. Absolutely no text, letters, captions, logos or watermarks."
+    "common": "Setting: Korean history with historically accurate Korean costumes, armor, artifacts and architecture. People are small stylized 3D characters (simple friendly faces, game-like proportions) whose role is instantly readable from costume: generals in ornate Korean lamellar armor, helmet and red cape; kings in red royal robes with crown; priests in white ritual robes; monks in gray robes; commoners in plain hemp clothes. Premium, polished look, not cheap or plastic-toy-like. NOT photorealistic: no real human skin, no live action, no photographs. Vertical 9:16 composition: keep the main subject and every face in the LOWER 60% of the frame; the top 35% must be plain empty background (sky or studio backdrop) because titles cover it. Absolutely no text, letters, carved inscriptions, symbols, captions, logos or watermarks anywhere (also not on stones, signs or books)."
   },
   "tts_provider": "elevenlabs",
   "elevenlabs_voice_id": "hjCvGtSCRPyjYwe2lDf1",
@@ -45,6 +45,18 @@
     "resolution": "360p",
     "animate_scenes": 3,
     "default_motion": "Slow cinematic camera dolly-in; the miniature figurines move naturally and subtly (robes and banners sway, small gestures), smoke and mist drift.",
-    "motion_style": "Keep the exact same clean stylized 3D miniature diorama look as the first frame, like a smooth game-engine or Blender animation: continuous cinematic camera move (fly-in, orbit or crane), characters animate naturally. Never turn it into real people or live action. No text, no captions, no subtitles, no logos. Silent, no music."
+    "motion_style": "Keep the exact same clean stylized 3D miniature diorama look as the first frame, like a smooth game-engine or Blender animation: continuous cinematic camera move (fly-in, orbit or crane), characters animate naturally. Keep the main subject and faces in the lower two-thirds of the frame for the whole shot (do not tilt the camera up toward the top). Never turn it into real people or live action. No text, no captions, no subtitles, no logos. Silent, no music."
+  },
+  "pricing": {
+    "_note": "공개 요금 기준 추정치. 실제 청구액은 AI Studio 사용량 화면 기준",
+    "krw_per_usd": 1400,
+    "image_usd": 0.067,
+    "video_usd_per_sec": {
+      "360p": 0.025,
+      "720p": 0.074,
+      "1080p": 0.11
+    },
+    "text_usd_per_m_in": 2.0,
+    "text_usd_per_m_out": 12.0
   }
 }

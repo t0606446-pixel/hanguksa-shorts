@@ -9,15 +9,18 @@ XFADE = 0.30
 ROOT = pathlib.Path(__file__).parent
 
 
+FONT_DIR = pathlib.Path(__file__).parent / "fonts"
+
+
 def font(size, weight="black"):
-    cands = {
-        "black": ["/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc"],
-        "bold": ["/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"],
-    }[weight]
-    for p in cands:
-        if os.path.exists(p):
-            return ImageFont.truetype(p, size, index=1)  # index 1 = KR
-    out = subprocess.run(["fc-match", "-f", "%{file}", f"Noto Sans CJK KR:{weight}"], capture_output=True, text=True).stdout
+    pre = {"black": "Pretendard-Black.otf", "extrabold": "Pretendard-ExtraBold.otf", "bold": "Pretendard-Bold.otf"}[weight]
+    if (FONT_DIR / pre).exists():
+        return ImageFont.truetype(str(FONT_DIR / pre), size)
+    noto = "Black" if weight == "black" else "Bold"
+    p = f"/usr/share/fonts/opentype/noto/NotoSansCJK-{noto}.ttc"
+    if os.path.exists(p):
+        return ImageFont.truetype(p, size, index=1)
+    out = subprocess.run(["fc-match", "-f", "%{file}", f"Noto Sans CJK KR:{noto.lower()}"], capture_output=True, text=True).stdout
     return ImageFont.truetype(out, size, index=1)
 
 
@@ -111,6 +114,40 @@ def text_sprite(txt, size, fill=(255, 255, 255, 255), stroke=10, shadow=14, maxw
     return img
 
 
+def rich_sprite(parts, size, weight="extrabold", stroke=5, shadow=10, maxw=W - 140):
+    """parts: [(글자, 색)] → 한 줄 스프라이트. 얇은 외곽선 + 부드러운 그림자."""
+    txt = "".join(t for t, _ in parts)
+    f = font(size, weight)
+    while f.getlength(txt) > maxw and size > 40:
+        size -= 3; f = font(size, weight)
+    asc, desc = f.getmetrics()
+    pad = shadow * 3 + stroke
+    w, h = int(f.getlength(txt)) + pad * 2, asc + desc + pad * 2
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text((pad, pad + 5), txt, font=f, fill=(0, 0, 0, 200), stroke_width=stroke + 2, stroke_fill=(0, 0, 0, 200))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(shadow)))
+    d = ImageDraw.Draw(img)
+    x = pad
+    for t, col in parts:
+        d.text((x, pad), t, font=f, fill=col, stroke_width=stroke, stroke_fill=(20, 18, 16, 235))
+        x += f.getlength(t)
+    return img
+
+
+WHITE, YELLOW = (255, 255, 255, 255), (255, 214, 0, 255)
+
+
+def highlight(label, words):
+    """자막에서 키워드 부분만 노랗게"""
+    for wd in words:
+        wd = wd.strip()
+        if wd and wd in label:
+            i = label.index(wd)
+            return [(label[:i], WHITE), (wd, YELLOW), (label[i + len(wd):], WHITE)]
+    return [(label, WHITE)]
+
+
 def pill_sprite(txt):
     f = font(34, "bold")
     bb = f.getbbox(txt)
@@ -126,28 +163,29 @@ def hud_sprite(main, sub):
     f1, f2 = font(44, "bold"), font(28, "bold")
     b1, b2 = f1.getbbox(main), (f2.getbbox(sub) if sub else (0, 0, 0, 0))
     w = max(b1[2] - b1[0], b2[2] - b2[0]) + 80
-    h = 120
+    h = 120 if sub else 76
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(sh)
-    d.text(((w - (b1[2] - b1[0])) / 2 - b1[0], 18 - b1[1]), main, font=f1, fill=(0, 0, 0, 200))
-    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
     d = ImageDraw.Draw(img)
-    d.text(((w - (b1[2] - b1[0])) / 2 - b1[0], 14 - b1[1]), main, font=f1, fill=(255, 214, 140, 255))
+    d.rounded_rectangle((0, 0, w - 1, h - 1), radius=h // 2 if not sub else 26, fill=(15, 15, 20, 150))
+    d.text(((w - (b1[2] - b1[0])) / 2 - b1[0], (h if not sub else 62) / 2 - (b1[3] - b1[1]) / 2 - b1[1] + (0 if not sub else 4)), main, font=f1, fill=(255, 214, 140, 255))
     if sub:
         d.text(((w - (b2[2] - b2[0])) / 2 - b2[0], 76 - b2[1]), sub, font=f2, fill=(255, 255, 255, 170))
     return img
 
 
-def title_sprite(lines):
-    """상단 고정 제목 2줄 (노랑 / 빨강, 굵은 테두리)"""
-    cols = [(255, 222, 0, 255), (255, 70, 70, 255)]
-    parts = [text_sprite(t, 86, fill=cols[k % 2], stroke=9, shadow=10, maxw=W - 100) for k, t in enumerate(lines)]
-    h = sum(p.height for p in parts) - 40 * (len(parts) - 1)
+def title_sprite(lines, hud=None):
+    """상단 고정 제목 2줄(흰/노랑) + 그 아래 작은 시간·장소 한 줄"""
+    cols = [WHITE, YELLOW]
+    parts = [rich_sprite([(t, cols[k % 2])], 74, "black", stroke=5, shadow=12, maxw=W - 120) for k, t in enumerate(lines)]
+    if hud:
+        parts.append(rich_sprite([(hud, (255, 255, 255, 215))], 32, "bold", stroke=3, shadow=8))
+    gap = [-62] * (len(lines) - 1) + ([-40] if hud else [])
+    h = sum(p.height for p in parts) + sum(gap)
     img = Image.new("RGBA", (W, h), (0, 0, 0, 0))
     y = 0
-    for p in parts:
-        img.alpha_composite(p, ((W - p.width) // 2, y)); y += p.height - 40
+    for k, p in enumerate(parts):
+        img.alpha_composite(p, ((W - p.width) // 2, y))
+        y += p.height + (gap[k] if k < len(gap) else 0)
     return img
 
 
@@ -268,12 +306,12 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
 
     ims = [prep_image(p) for p in images]
     kinds = [(script["ep"] + i) % 4 for i in range(len(ims))]
-    kw = [text_sprite(sc["keyword"], 120, fill=(255, 255, 255, 240), stroke=5, shadow=20) if sc.get("keyword") else None
-          for sc in script["scenes"]]
-    cap_sprites = {c[0]: text_sprite(c[0], 70, stroke=6, shadow=12) for c in caps}
-    title = title_sprite(script["top_title"]) if script.get("top_title") else None
-    sub = "" if script.get("top_title") else f"{series_name} #{script['ep']:03d}"
-    huds = [hud_sprite(sc.get("hud") or script["era"], sub) for sc in script["scenes"]]
+    words = [w for sc in script["scenes"] for w in str(sc.get("keyword") or "").replace("=", " ").split() if len(w) >= 2]
+    cap_sprites = {c[0]: rich_sprite(highlight(c[0], words), 64) for c in caps}
+    title_lines = script.get("top_title") or [script["yt_title"][:14]]
+    title0 = title_sprite(title_lines, script["scenes"][0].get("hud") or script["era"])
+    small_huds = [rich_sprite([(sc.get("hud") or script["era"], (255, 255, 255, 220))], 34, "bold", stroke=3, shadow=8)
+                  for sc in script["scenes"]]
 
     def scene_frame(i, t):
         lt = max(0.0, t - starts[i] + XFADE / 2)
@@ -298,32 +336,25 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
         img = img.convert("RGBA")
         # 아래쪽 살짝 어둡게 (자막 가독성)
         img.alpha_composite(GRAD)
-        hs = huds[i]
-        if title is not None:
-            img.alpha_composite(title, (0, 120))
-            img.alpha_composite(hs, ((W - hs.width) // 2, 120 + title.height - 10))
-        else:
-            img.alpha_composite(hs, ((W - hs.width) // 2, 170))
-        # 키워드
-        if kw[i] is not None:
-            lt = t - starts[i]
-            a = min(1, lt / 0.35)
-            sp = kw[i]
-            s = 0.92 + 0.08 * (1 - (1 - a) ** 3)
-            if s < 0.999:
-                sp = sp.resize((int(sp.width * s), int(sp.height * s)), Image.BICUBIC)
-            if a < 1:
-                sp = sp.copy(); sp.putalpha(sp.getchannel("A").point(lambda v: int(v * a)))
-            img.alpha_composite(sp, ((W - sp.width) // 2, (640 if title is not None else 400) - sp.height // 2 + int((1 - a) * 20)))
+        # 첫 장면: 큰 제목(훅) → 끝나갈 때 사라짐 / 이후: 작은 시간·장소만
+        fade = min(1.0, max(0.0, (ends[0] - t) / 0.4))
+        if i == 0 or fade > 0:
+            tsp = title0
+            if fade < 1:
+                tsp = tsp.copy(); tsp.putalpha(tsp.getchannel("A").point(lambda v: int(v * fade)))
+            img.alpha_composite(tsp, (0, 150))
+        if i > 0 and fade < 1:
+            hs = small_huds[i]
+            img.alpha_composite(hs, ((W - hs.width) // 2, 150))
         # 자막
         for label, s0, e0 in caps:
             if s0 <= t < e0:
                 sp = cap_sprites[label]
                 lt = t - s0
-                if lt < 0.12:
-                    sc = 0.86 + 0.14 * (lt / 0.12)
+                if lt < 0.10:
+                    sc = 0.94 + 0.06 * (lt / 0.10)
                     sp = sp.resize((int(sp.width * sc), int(sp.height * sc)), Image.BICUBIC)
-                img.alpha_composite(sp, ((W - sp.width) // 2, 1280 - sp.height // 2))
+                img.alpha_composite(sp, ((W - sp.width) // 2, 1330 - sp.height // 2))
                 break
         return img.convert("RGB")
 
@@ -354,8 +385,8 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
 def _grad():
     g = np.zeros((H, W, 4), dtype=np.uint8)
     ys = np.arange(H)
-    a = np.clip((ys - H * 0.5) / (H * 0.5), 0, 1) ** 1.6 * 120
-    top = np.clip((H * 0.16 - ys) / (H * 0.16), 0, 1) * 70
+    a = np.clip((ys - H * 0.58) / (H * 0.42), 0, 1) ** 1.4 * 110
+    top = np.clip((H * 0.24 - ys) / (H * 0.24), 0, 1) ** 1.2 * 95
     g[..., 3] = (np.maximum(a, top))[:, None].astype(np.uint8)
     return Image.fromarray(g, "RGBA")
 

@@ -2,10 +2,10 @@
   python daily.py                  # 오늘 09/15/23시 슬롯 채우기 (GitHub Actions가 새벽에 실행)
   python daily.py --mock --no-upload --ep 1   # API 없이 1편 템플릿 확인용 렌더
 """
-import argparse, datetime as dt, json, pathlib, shutil, sys
+import argparse, datetime as dt, json, os, pathlib, shutil, sys
 from zoneinfo import ZoneInfo
 
-from assets import make_image, make_voice, make_clip
+from assets import make_image, make_voice, make_clip, COST, cost_reset, elevenlabs_quota
 from render import render, full_text, scene_timing, read_wav, SR, XFADE
 
 ROOT = pathlib.Path(__file__).parent
@@ -31,6 +31,7 @@ def build(ep, mock=False):
     wd = WORK / f"ep{ep:03d}"
     wd.mkdir(parents=True, exist_ok=True)
     print(f"[ep{ep:03d}] {script['yt_title']}")
+    cost_reset()
     # 목소리 먼저: 실패해도 그림 값(유료)을 안 쓰게
     text, _ = full_text(script)
     al = make_voice(text, wd / "voice.wav", wd / "align.json", mock=mock)
@@ -64,6 +65,35 @@ def description(script):
     return d
 
 
+def cost_report(script, state=None):
+    """이번 편 비용(추정) + 이번 달 누적 → 알림용 문장"""
+    krw = CFG["pricing"]["krw_per_usd"]
+    usd = COST["usd"] + script.get("script_cost_usd", 0)
+    won = round(usd * krw)
+    lines = ["", "💸 이번 편 비용 (추정)",
+             f"  그림 {COST['images']}장 · 영상 {COST['video_sec']}초 · 대본 → 약 {won:,}원"]
+    if state is not None:
+        month = dt.datetime.now(KST).strftime("%Y-%m")
+        state.setdefault("costs_krw", {})
+        state["costs_krw"][month] = state["costs_krw"].get(month, 0) + won
+        lines.append(f"  이번 달 누적 약 {state['costs_krw'][month]:,}원")
+    used, limit = elevenlabs_quota() if os.environ.get("ELEVENLABS_API_KEY") else (None, None)
+    if used is not None and limit:
+        lines.append(f"  🎙 목소리(월정액): {used:,} / {limit:,}자 사용 ({used / limit * 100:.0f}%)")
+    print("\n".join(lines))
+    return "\n".join(lines)
+
+
+def deliver(script, out, hint=None, state=None):
+    """업로드 정보(제목·설명·태그) 파일로 저장 + 비용 + 텔레그램으로 휴대폰에 보내기"""
+    from notify import upload_card, save_card, send
+    tags = CFG["youtube"]["base_tags"] + script.get("tags", [])
+    title, card = upload_card(script, description(script), tags, hint)
+    card += "\n" + cost_report(script, state)
+    save_card(out, card)
+    send(out, title, card)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mock", action="store_true", help="API 없이 가짜 그림·무음으로")
@@ -72,7 +102,8 @@ def main():
     a = ap.parse_args()
 
     if a.ep:
-        build(a.ep, mock=a.mock)
+        script, out = build(a.ep, mock=a.mock)
+        deliver(script, out)
         return
 
     state = load_state()
@@ -91,6 +122,7 @@ def main():
         script, out = build(ep, mock=a.mock)
         if a.no_upload:
             print("  (업로드 생략)")
+            deliver(script, out, f"{today.month}/{today.day} {slot}", state)
         else:
             from upload import upload
             future = when - now > dt.timedelta(minutes=20)
@@ -99,6 +131,7 @@ def main():
                          CFG["youtube"]["base_tags"] + script.get("tags", []), CFG, publish_at)
             print(f"  업로드 완료 https://youtube.com/shorts/{vid}  공개: {publish_at or '즉시'}")
             state["uploads"].append({"ep": ep, "video_id": vid, "slot": key})
+            deliver(script, out, f"{today.month}/{today.day} {slot} 자동 예약 완료 ✅", state)
         state["done_slots"].append(key)
         state["next_ep"] = ep + 1
         save_state(state)

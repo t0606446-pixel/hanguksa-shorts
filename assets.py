@@ -7,6 +7,12 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = pathlib.Path(__file__).parent
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+PRICE = CFG["pricing"]
+COST = {"images": 0, "video_sec": 0, "usd": 0.0, "tts_chars": 0}  # 이번 편에서 실제로 API를 부른 만큼
+
+
+def cost_reset():
+    COST.update(images=0, video_sec=0, usd=0.0, tts_chars=0)
 
 
 def _retry(fn, tries=4):
@@ -53,6 +59,8 @@ def make_image(scene, path, mock=False):
                 return base64.b64decode(data["data"])
         raise RuntimeError("이미지가 응답에 없음")
     raw = _retry(call)
+    COST["images"] += 1
+    COST["usd"] += PRICE["image_usd"]
     tmp = path.with_suffix(".tmp")
     tmp.write_bytes(raw)
     Image.open(tmp).convert("RGB").save(path, quality=95)
@@ -151,6 +159,8 @@ def make_clip(scene, image_path, seconds, path, mock=False):
             raise RuntimeError("응답에 영상이 없음: " + r.text[:300])
         return base64.b64decode(data)
     raw = _retry(call, tries=3)
+    COST["video_sec"] += seconds
+    COST["usd"] += seconds * PRICE["video_usd_per_sec"].get(vc["resolution"], 0.074)
     tmp = path.with_suffix(".part.mp4")
     tmp.write_bytes(raw)
     tmp.rename(path)
@@ -186,6 +196,7 @@ def make_voice(text, wav_path, align_path, mock=False):
                     break
             raise SystemExit(f"ElevenLabs 오류 {r.status_code}: {r.text[:600]}")
         res = _retry(call)
+        COST["tts_chars"] += len(text)
         mp3 = wav_path.with_suffix(".mp3")
         mp3.write_bytes(base64.b64decode(res["audio_base64"]))
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(mp3), "-ac", "1", "-ar", "44100", str(wav_path)], check=True)
@@ -203,3 +214,16 @@ def mock_alignment(text, cps=7.2):
             d = 0.05
         chars.append(ch); start.append(t); end.append(t + d); t += d
     return {"chars": chars, "start": start, "end": end}
+
+
+def elevenlabs_quota():
+    """ElevenLabs 이번 달 사용 글자 수 / 한도 (요금제 안에서 차감)"""
+    try:
+        r = requests.get("https://api.elevenlabs.io/v1/user/subscription",
+                         headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"].strip()}, timeout=30)
+        if r.ok:
+            j = r.json()
+            return j.get("character_count"), j.get("character_limit")
+    except Exception:
+        pass
+    return None, None

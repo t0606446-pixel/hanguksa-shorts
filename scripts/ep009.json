@@ -1,70 +1,81 @@
 {
  "ep": 9,
  "era": "고조선",
- "yt_title": "고조선에서 물건을 훔치면 일어나는 무서운 일",
- "description": "고조선의 8조법 중 '도둑질한 자는 노비로 삼고, 용서받고자 하면 50만 전을 내야 한다'는 조항이 있습니다. 이 짧은 문장 속에 고조선이 사유재산, 계급, 화폐를 가진 꽤 발전된 국가였다는 사실이 숨어 있습니다.\n\n#한국사 #고조선 #8조법 #역사쇼츠",
+ "yt_title": "고조선을 무너뜨린 건 적군의 칼이 아니었다",
+ "description": "한무제의 대군을 상대로 일 년이나 버텼던 고조선의 왕검성. 쳐들어온 한나라 장수들이 줄줄이 처벌받을 정도로 강력했지만, 결국 성문을 연 것은 적의 무기가 아니라 내부의 배신이었습니다.\n\n#한국사 #고조선 #왕검성 #우거왕 #고조선멸망 #역사쇼츠",
  "tags": [
   "고조선",
-  "8조법",
-  "팔조법",
-  "노비",
-  "50만전"
+  "왕검성",
+  "우거왕",
+  "한무제",
+  "고조선멸망",
+  "한국사"
  ],
+ "cta_text": "다음 시대 이야기 놓치기 싫다면 구독 한 번 부탁드립니다.",
  "scenes": [
   {
-   "narration": "고조선에선 남의 물건을 훔치면 평생 그 집의 노비가 되어야 했습니다.",
-   "keyword": "도둑 = 노비",
+   "narration": "그 거대한 한나라 군대를 상대로 고조선은 무려 일 년이나 굳건히 버텼습니다.",
+   "keyword": "일 년 항전",
    "shot": "diorama",
-   "image_prompt": "A stylized 3D character of a commoner in hemp clothes sneaking a miniature sack of grain from a raised wooden storehouse; the owner, a stylized 3D character in silk-like traditional robes, stands behind him pointing a finger sternly.",
-   "hud": "기원전 · 고조선",
-   "motion": "Slow push-in; the thief character drops the sack in surprise, the owner points firmly."
+   "image_prompt": "A cross-section diorama of a massive earthen fortress wall (Wanggeomseong). Outside, a huge army of Han soldiers (stylized 3D characters in red armor with banners) is charging. On the wall, Gojoseon soldiers (stylized 3D characters in iron scale armor) are fiercely firing bows downward.",
+   "hud": "기원전 109년 · 왕검성",
+   "motion": "Slow pan along the wall; arrows fly rapidly from the Gojoseon defenders, and the Han soldiers are repelled at the base of the wall."
   },
   {
-   "narration": "팔조법에 남의 물건을 훔친 자는 노비로 삼는다고 명확히 기록되어 있거든요.",
-   "keyword": "팔조법",
+   "narration": "쳐들어온 한나라 장수들이 줄줄이 처벌받을 정도로 왕검성은 견고했거든요.",
+   "keyword": "견고한 성벽",
    "shot": "diorama",
-   "image_prompt": "The same commoner character in hemp clothes, now with a rope tied loosely around his waist, scrubbing a wooden floor on his knees while the noble owner character watches over him.",
-   "hud": "8조법 (팔조법)",
-   "motion": "Camera slowly tracks left; the commoner scrubs the floor back and forth, the owner nods."
+   "image_prompt": "A miniature wooden prison cart in the Han army camp. Inside the cart, Han generals (stylized 3D characters in ornate but dusty red armor) sit with their heads bowed and hands tied, looking defeated.",
+   "hud": "한나라 진영",
+   "motion": "Push-in on the prison cart; the wooden wheels creak and roll slightly forward, the generals shake their heads in despair."
   },
   {
-   "narration": "만약 노비 신분에서 벗어나고 싶다면, 무려 오십만 전이라는 거금을 내야 했죠.",
-   "keyword": "50만 전",
-   "shot": "closeup",
-   "image_prompt": "A macro closeup of a large pile of ancient bronze coins with square holes stacked high on a miniature wooden table; a tiny stylized 3D commoner hand in hemp sleeve reaches out to place one more coin on top.",
-   "hud": "오십만 전",
-   "motion": "Macro depth of field; the hand drops the coin, the pile shifts slightly and sparkles."
+   "narration": "그런데 이 난공불락의 왕검성, 적의 공격이 아니라 내부의 배신으로 무너졌습니다.",
+   "keyword": "내부의 배신",
+   "shot": "diorama",
+   "image_prompt": "Inside a dimly lit miniature wooden Gojoseon palace hall. King Ugeo (stylized 3D character in royal robes and a golden crown) stands looking out a window. Behind him in the shadows, treacherous Gojoseon officials (stylized 3D characters in silk robes) whisper to each other.",
+   "hud": "왕검성 내부",
+   "motion": "Camera slowly orbits around the whispering officials; they glance nervously at the king's back, shadows flicker."
   },
   {
-   "narration": "이 짧은 법 조항은 고조선 사회의 놀라운 비밀들을 알려줍니다.",
-   "keyword": null,
+   "narration": "전쟁이 길어지자, 항복을 원하던 고조선의 신하들이 왕을 암살할 모의를 한 거죠.",
+   "keyword": "주화파의 모의",
    "shot": "diorama",
-   "image_prompt": "A cross-section cutaway view of a bustling miniature Gojoseon village showing different activities: one stylized 3D character locking a wooden chest, another giving orders to workers, and a merchant trading grain for bronze coins.",
-   "hud": "법에 숨겨진 비밀",
-   "motion": "Slow crane down revealing the bustling village layers; characters trade and lock chests."
+   "image_prompt": "A secret miniature room in the palace. The treacherous Gojoseon officials (stylized 3D characters) are handing a sharp bronze dagger to a dark-clad assassin (stylized 3D character), pointing toward the king's quarters.",
+   "hud": "비밀 회합",
+   "motion": "Close-up on the exchange; the official places the dagger in the assassin's hand, the assassin nods slowly."
   },
   {
-   "narration": "개인 재산이 있었고, 신분 계급이 나뉘었으며, 화폐나 그에 준하는 교환 수단이 쓰였다는 증거거든요.",
-   "keyword": "재산·계급·화폐",
+   "narration": "결국 우거왕은 자객에게 목숨을 잃었고, 남은 이들의 저항마저 무너지며 굳게 닫혀있던 성문은 안에서 열리고 말았습니다.",
+   "keyword": "우거왕 암살과 멸망",
    "shot": "diorama",
-   "image_prompt": "A stylized 3D character of a Gojoseon noble sitting on a mat surrounded by bronze mirrors and bronze daggers, holding a string of bronze coins, while a kneeling stylized 3D commoner in hemp clothes looks on respectfully.",
-   "hud": "체계적인 국가",
-   "motion": "Slow orbit around the noble; he proudly lifts the string of coins; the commoner bows his head."
+   "image_prompt": "The inside view of the giant wooden gates of Wanggeomseong. King Ugeo (stylized 3D character) lies fallen on the stone steps in the foreground. In the background, the traitor officials (stylized 3D characters) are pushing the heavy wooden locking beam to open the massive gates.",
+   "hud": "기원전 108년",
+   "motion": "The massive gates slowly swing open inward; blinding sunlight and silhouettes of the Han army pour in from the outside."
   },
   {
-   "narration": "다음 편에서는 고조선의 왕위를 빼앗은 의문의 남자, 위만에 대해 알아보겠습니다.",
-   "keyword": null,
+   "narration": "그렇게 이천 년 고조선 역사는 허무한 끝을 맺었죠. 다음 시대 이야기 놓치기 싫다면 구독 한 번 부탁드립니다.",
+   "keyword": "고조선 멸망",
    "shot": "diorama",
-   "image_prompt": "A mysterious stylized 3D character (Wiman) wearing a topknot and foreign-style armor with a white cape crossing a miniature border river on a tiny wooden boat, looking determined.",
-   "hud": "다음 편 · 위만",
-   "motion": "Slow push-in on Wiman's face; the boat gently rocks on the water, the cape flutters in the wind."
+   "image_prompt": "A wide diorama of the fallen Wanggeomseong. Smoke rises from the thatched and tiled roofs. Red Han banners are planted on the walls. Gojoseon commoners (stylized 3D characters in hemp clothes) walk away carrying bundles.",
+   "hud": "기원전 108년 · 멸망",
+   "motion": "Slow crane-up and pull-back over the ruined city; smoke billows across the frame, the commoners trudge forward."
+  },
+  {
+   "narration": "다음 편에서는 흉년이 들면 왕이 책임지고 쫓겨났던 신기한 나라를 찾아가 보겠습니다.",
+   "keyword": "다음 편",
+   "shot": "diorama",
+   "image_prompt": "A miniature withered, cracked farming field. A king (stylized 3D character in royal robes) is backing away, looking terrified, as angry farmers (stylized 3D characters in hemp clothes) aggressively point wooden hoes at him.",
+   "hud": "다음 편 · 부여",
+   "motion": "The farmers step forward shaking their hoes in anger; the king cowers and takes a step back; dramatic low angle."
   }
  ],
  "reviewed": false,
  "top_title": [
-  "도둑질하면",
-  "50만 전을 내라?"
+  "대군을 막아낸 고조선",
+  "어이없는 멸망 이유"
  ],
- "review_notes": "1. 1번 씬의 '감옥에 갇히는 대신'이라는 불필요한 가정을 삭제하고 기록에 근거하여 명확히 전달하도록 수정했습니다. 2. 5번 씬의 '화폐가 널리 쓰였다'는 단정적 표현을 '50만 전'의 실체가 화폐인지 가치 척도인지에 대한 학계의 해석이 갈리는 점을 반영하여 '화폐나 그에 준하는 교환 수단이 쓰였다'로 완화했습니다.",
- "script_cost_usd": 0.1012
+ "review_notes": "1. description: 숫자 표기 원칙에 따라 '1년'을 '일 년'으로 수정.\n2. 씬 2: 당시 참전했던 한나라 장수들(순체 등)이 사형이나 서인 강등 등 무거운 벌을 받은 역사적 사실을 반영하여 '감옥에 갈 정도로'를 '처벌받을 정도로'로 수정.\n3. 씬 4: 단순히 '반란을 일으킨 거죠' 대신 니계상 참이 자객을 시켜 우거왕을 죽인 구체적 모의 정황에 맞게 '왕을 암살할 모의를 한 거죠'로 변경.\n4. 씬 5: 우거왕 암살 후 바로 성문이 열리지 않고 대신 성기가 끝까지 항전했던 역사적 사실을 반영하기 위해 '남은 이들의 저항마저 무너지며'라는 표현을 추가하여 비약이 없도록 서술을 완화함.\n5. 모든 장면의 image_prompt와 motion은 대사의 맥락을 디오라마 형태로 정확히 보여주고 있어 그대로 유지함.",
+ "topic": "고조선을 무너뜨린 건 적이 아니라 내부였다",
+ "script_cost_usd": 0.1455
 }

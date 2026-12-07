@@ -1,0 +1,72 @@
+{
+ "ep": 11,
+ "era": "여러 나라",
+ "yt_title": "물건 하나 훔쳤다가 인생 망한 부여의 도둑",
+ "description": "물건을 하나 훔치면 열두 배로 갚아야 했던 부여의 가혹한 법 '1책 12법'. 만약 갚을 능력이 안 된다면 평생 노비로 전락했다는 해석이 있을 만큼 재산을 목숨처럼 여겼던 고대 국가의 생존 방식을 알아봅니다.\n\n#한국사 #부여 #1책12법 #고대법 #역사쇼츠",
+ "tags": [
+  "부여",
+  "1책 12법",
+  "일책십이법",
+  "고대법",
+  "한국사"
+ ],
+ "cta_text": "고조선부터 차례대로 쌓아가는 중이니까, 다음 이야기 놓치기 싫으면 구독해 두세요.",
+ "scenes": [
+  {
+   "narration": "물건 하나를 훔치면 열두 배로 토해내야 하는 나라가 있었습니다. 바로 부여죠.",
+   "keyword": "12배",
+   "shot": "diorama",
+   "image_prompt": "A stylized 3D character of an ancient Korean Buyeo man in hemp clothes looking shocked as he holds one stolen grain pouch. Across from him, a stern magistrate in silk robes points to a huge stack of 12 identical grain pouches.",
+   "hud": "기원전 2세기 · 부여",
+   "motion": "Slow push-in; the magistrate points accusingly at the man, and a guard drops another pouch onto the large stack of 12 pouches."
+  },
+  {
+   "narration": "'일책십이법'이라 부르는 이 법 때문에, 소 한 마리를 훔쳤다간 자기 소 열두 마리를 뺏겨야 했습니다.",
+   "keyword": "1책 12법",
+   "shot": "diorama",
+   "image_prompt": "On one side, a single miniature brown cow. On the other side, a neatly aligned herd of twelve miniature brown cows. The Buyeo man in hemp clothes kneels in despair in the middle.",
+   "hud": "1책 12법",
+   "motion": "Camera pans slowly from the single cow to the large herd of twelve cows; the man drops his head into his hands."
+  },
+  {
+   "narration": "만약 갚을 재산이 없다면요? 피해자의 집으로 끌려가 평생 노비로 살아야 했다는 해석이 있습니다.",
+   "keyword": "평생 노비",
+   "shot": "diorama",
+   "image_prompt": "Cutaway view inside a wealthy Buyeo house courtyard. The same man, now in ragged hemp clothes, is heavily sweeping the dirt floor with a broom, while the wealthy owner in silk robes sits on the wooden porch sipping tea.",
+   "hud": "도둑 = 노비?",
+   "motion": "Slow crane-down; the man sweeps the floor sluggishly, wiping sweat from his forehead, while the owner casually takes a sip of tea."
+  },
+  {
+   "narration": "고대 사회에선 가축이 곧 생존이었기 때문입니다. 재산을 목숨만큼 중요하게 여긴 거죠.",
+   "keyword": "가축 = 생존",
+   "shot": "diorama",
+   "image_prompt": "A vast golden agricultural field in miniature. Tiny stylized 3D characters of Buyeo farmers in hemp clothes plow the field using a strong brown cow, while another farmer rides a sturdy horse along a dirt path.",
+   "hud": "부여의 평야",
+   "motion": "Smooth tracking shot across the golden fields; the cow pulls the plow steadily, and the wheat stalks sway in the wind."
+  },
+  {
+   "narration": "고조선부터 차례대로 쌓아가는 중이니까, 다음 이야기 놓치기 싫으면 구독해 두세요.",
+   "keyword": "구독",
+   "shot": "closeup",
+   "image_prompt": "A miniature wooden desk with an unrolled bamboo scroll. A glowing 3D red stamp with ancient Korean characters is pressed firmly onto the bamboo slips. A tiny modern glowing 'Subscribe' button icon hovers neatly beside it.",
+   "hud": "역사 정주행",
+   "motion": "Camera focuses closely on the bamboo scroll; the glowing red stamp is pressed down heavily, leaving a bright red mark, and the subscribe icon pulses gently."
+  },
+  {
+   "narration": "다음 편에서는 갓난아기 머리를 돌로 눌러 납작하게 만들었던 충격적인 풍습을 보여드릴게요.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "Inside a miniature ancient Korean room. A stylized 3D character of a mother in hemp clothes gently placing a flat, smooth stone against the forehead of a tiny sleeping baby wrapped in white cloth.",
+   "hud": "다음 편 · 진한",
+   "motion": "Slow push-in; the mother carefully adjusts the stone on the baby's forehead, soft warm light illuminates the room."
+  }
+ ],
+ "reviewed": false,
+ "top_title": [
+  "1개 훔쳤더니",
+  "12배로 갚아라?"
+ ],
+ "review_notes": "1. 부여의 '1책 12법(절도 시 12배 배상)'은 《삼국지》 위서 동이전 기록으로 교차 검증되었습니다.\n2. '배상할 능력이 없으면 노비가 되었다'는 부분은 부여 사료에 명시되어 있지 않고, 고조선·고구려 사례를 통한 학계의 추정이므로 단정적인 서술을 피하고 '평생 노비로 살아야 했다는 해석이 있습니다'로 표현을 낮추어 수정했습니다. 이에 맞추어 HUD 텍스트도 '도둑 = 노비?'로 변경했습니다.\n3. 다음 편 예고에 등장하는 진한의 편두 풍습(아기 머리를 돌로 눌러 납작하게 함)은 사실 기록에 부합하여 유지했습니다.\n4. 내레이션의 숫자는 한글 표기 원칙에 따라 '열두 배', '열두 마리' 등으로 일관되게 적용했으며, 1대12의 극명한 대비를 보여주는 시각적 프롬프트가 대본과 완벽히 일치합니다.",
+ "topic": "물건 하나 훔치면 12배로 갚아라",
+ "script_cost_usd": 0.1608
+}

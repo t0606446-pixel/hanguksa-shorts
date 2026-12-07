@@ -1,70 +1,72 @@
 {
  "ep": 7,
- "era": "고조선",
- "yt_title": "비파형 동검이 알려주는 고조선의 문화권",
- "description": "옛날 지도가 한 장도 남아있지 않은데, 우리는 어떻게 고조선의 세력 범위를 알 수 있을까요? 정답은 바로 만주부터 한반도까지 널리 출토되는 '비파형 동검'에 있습니다. 칼 하나가 그려낸 고조선의 문화권, 지금 확인해 보세요.\n\n#한국사 #고조선 #비파형동검 #역사쇼츠",
+ "era": "청동기",
+ "yt_title": "지금 기술로도 재현하기 힘든 한국의 청동기 유물",
+ "description": "국보 다뉴세문경(잔무늬거울)에는 머리카락보다 얇은 0.3mm 간격으로 선 13,000개가 새겨져 있습니다. 돋보기도 없던 시절, 고운 모래 거푸집으로 이렇게 정밀한 기하학 무늬를 주조해 낸 기술은 전 세계적으로도 유례를 찾기 힘든 엄청난 하이테크 기술이었습니다.\n\n#한국사 #청동기시대 #잔무늬거울 #다뉴세문경 #역사쇼츠",
  "tags": [
-  "고조선",
-  "비파형동검",
-  "고조선문화권",
-  "청동기시대",
-  "한국사"
+  "청동기",
+  "잔무늬거울",
+  "다뉴세문경",
+  "거푸집",
+  "역사쇼츠"
  ],
+ "cta_text": "고조선부터 차례대로 쌓아가는 중이니까, 다음 이야기 놓치기 싫으면 구독해 두세요.",
  "scenes": [
   {
-   "narration": "옛날 지도가 한 장도 안 남았는데, 고조선의 세력 범위는 어떻게 알 수 있을까요?",
-   "keyword": "고조선 세력 범위",
-   "shot": "diorama",
-   "image_prompt": "A stylized 3D character of an ancient Gojoseon explorer in hemp clothes looking confused while holding a completely blank bamboo scroll on a grassy miniature mountain. No map drawn on it, just empty bamboo.",
-   "hud": "기원전 · 고조선",
-   "motion": "Slow push-in; the character unrolls the blank scroll and scratches his head, looking around the vast mountain."
-  },
-  {
-   "narration": "정답은 바로 칼에 있습니다. 만주부터 한반도까지 널리 발견되는 비파형 동검이죠.",
-   "keyword": "비파형 동검",
+   "narration": "현대 기술로도 복원에 애를 먹었던 청동기 유물이 있습니다.",
+   "keyword": "재현 난제",
    "shot": "closeup",
-   "image_prompt": "Close up on a miniature dirt excavation site; a stylized 3D lute-shaped bronze dagger (bipa-hyeong donggeom, with a curved bulging blade resembling a lute) half-buried in the soil, glowing softly with an ancient aura.",
-   "hud": "만주와 한반도",
-   "motion": "Camera slowly tilts down to reveal the glowing dagger; tiny dust particles float in the cinematic light."
+   "image_prompt": "Extreme close-up of a perfectly circular Korean Bronze Age fine linear bronze mirror (Danu-semungyeong) with incredibly dense, hair-thin geometric line patterns on its back, glowing faintly in a dark miniature museum setting.",
+   "hud": "기원전 4세기",
+   "motion": "Slow pan across the extremely fine geometric lines, catching golden metallic reflections."
   },
   {
-   "narration": "이 동검은 악기 비파를 닮아 배가 볼록하고, 칼몸과 손잡이를 따로 만들어서 조립하는 게 특징이거든요.",
-   "keyword": "조립식 동검",
+   "narration": "바로 잔무늬거울입니다. 지름 이십일 센티미터 남짓한 원 안에, 선이 무려 만 삼천 개나 새겨져 있거든요.",
+   "keyword": "선 13,000개",
    "shot": "diorama",
-   "image_prompt": "A miniature bronze-smith workshop; a stylized 3D blacksmith character in hemp clothes assembling a lute-shaped bronze dagger, fitting the bottom of the curved blade into a separate T-shaped bronze handle piece.",
-   "hud": "독특한 조립식",
-   "motion": "The blacksmith pushes the blade into the handle; small sparks glow from the nearby hearth, slow orbit camera."
+   "image_prompt": "A miniature Bronze Age fine linear bronze mirror on a wooden table; a massive swarm of 13,000 tiny glowing golden threads magically flies through the air and aligns perfectly into the back of the mirror to form the dense geometric pattern.",
+   "hud": "지름 21.2cm",
+   "motion": "The glowing threads flow down like a stream of light and engrave themselves into the bronze mirror; camera zooms out slightly."
   },
   {
-   "narration": "칼날과 손잡이가 하나로 이어진 중국식 동검과는 생김새와 만드는 방식이 완전히 다릅니다.",
-   "keyword": null,
+   "narration": "선 사이 간격이 머리카락보다 얇은 영 점 삼 밀리미터입니다. 돋보기도 없이 맨눈으로 어떻게 그렸는지 미스터리죠.",
+   "keyword": "간격 0.3mm",
+   "shot": "diorama",
+   "image_prompt": "A stylized 3D character of a Bronze Age craftsman with bare eyes, wearing simple hemp clothes, leaning extremely close over a flat fine sand and clay mold, meticulously carving a hair-thin line with a tiny sharp bone needle, extreme focus on his face.",
+   "hud": "간격 0.3mm",
+   "motion": "He slowly drags the bone needle to carve the line; camera pushes in very close to his eyes and the tiny tool."
+  },
+  {
+   "narration": "쇳물을 부어 찍어낼 때, 이 얇은 선이 뭉개지지 않게 떠낸 엄청난 하이테크 기술이었습니다.",
+   "keyword": "하이테크",
    "shot": "closeup",
-   "image_prompt": "Split screen miniature display on wooden stands: on the left, a Korean lute-shaped bronze dagger with a clearly visible joint separating the blade and handle; on the right, a straight Chinese bronze dagger forged as a single unified piece.",
-   "hud": "완전히 다른 모양",
-   "motion": "Camera slides laterally from the Chinese dagger to the Korean dagger; the separate joint of the Korean dagger glows slightly to emphasize the difference."
+   "image_prompt": "A cutaway cross-section of a miniature fine sand mold; glowing orange molten bronze liquid flows down, perfectly filling the incredibly fine, microscopic hair-thin crevices of the geometric pattern without breaking the fragile sand edges.",
+   "hud": "초정밀 주조",
+   "motion": "The bright orange molten metal slowly creeps into the fine lines, emitting a warm glow and tiny sparks; smooth tracking shot."
   },
   {
-   "narration": "그래서 학자들은 비파형 동검이 출토되는 곳을 고조선의 세력 범위나 같은 문화권으로 봅니다.",
-   "keyword": "고조선 문화권",
+   "narration": "제사장이 이걸 목에 걸고 햇빛을 반사해 권력을 과시했다는 해석이 있죠. 고조선부터 차례대로 쌓아가는 중이니까, 다음 이야기 놓치기 싫으면 구독해 두세요.",
+   "keyword": "권력 과시",
    "shot": "diorama",
-   "image_prompt": "A large miniature relief map of Manchuria and the Korean Peninsula. Multiple tiny glowing lute-shaped bronze daggers are planted across the map like pins, visually creating a connected cultural zone.",
-   "hud": "고조선 문화권",
-   "motion": "Camera cranes up to show the entire map; the glowing daggers pulse with light softly, connecting the territory."
+   "image_prompt": "A stylized 3D character of a Bronze Age priest in white robes standing on a hilltop, wearing the fine linear bronze mirror around his neck; a beam of sunlight hits the mirror and reflects a blinding ray toward tiny villager 3D characters bowing below in awe.",
+   "hud": "태양의 상징",
+   "motion": "The priest puffs his chest and the sunlight reflects directly into the camera lens, creating a lens flare; tiny villagers bow deeply."
   },
   {
-   "narration": "다음 편에서는 여덟 개였다는 고조선의 법이 왜 세 개만 남았는지 알아볼게요.",
-   "keyword": null,
+   "narration": "다음 편은, 전 세계 고인돌의 절반이 한반도에 있는 이유입니다.",
+   "keyword": "다음 편",
    "shot": "diorama",
-   "image_prompt": "Inside a thatched roof hall; a stylized 3D character of an ancient Gojoseon official in white robes holding three large wooden bamboo slips tightly, while five broken slips lie scattered on the shadowy floor.",
-   "hud": "다음 편 · 8조법",
-   "motion": "The official holds the three slips protectively; focus shifts from the broken pieces on the floor up to his worried face, slow push-in."
+   "image_prompt": "A wide miniature diorama map of the Korean Peninsula completely filled with hundreds of tiny stone dolmens closely packed together; tiny villager 3D characters in hemp clothes are rolling a massive flat stone on wooden logs in the foreground.",
+   "hud": "다음 편 · 고인돌",
+   "motion": "Slowly tilts up from the villagers pulling the stone to reveal the vast landscape covered in countless dolmens."
   }
  ],
- "top_title": [
-  "지도에는 없는",
-  "고조선의 문화권"
- ],
- "review_notes": "현대 역사학계의 해석을 반영하여 '영토'나 '국경선'과 같은 근대적이고 단정적인 표현을 '세력 범위'와 '문화권'으로 완화했습니다. 특정 유물(비파형 동검)의 분포가 곧 고조선의 직접적인 정치적 영토와 완벽히 일치한다고 보기에는 학술적 이견이 있으므로, 문화적 공통성을 강조하는 방향으로 제목, 설명, 내레이션을 수정했습니다. 숫자는 규칙에 따라 한글 표기를 유지했습니다.",
  "reviewed": false,
- "script_cost_usd": 0.0904
+ "top_title": [
+  "머리카락보다 가는",
+  "선 13,000개"
+ ],
+ "review_notes": "1. 다뉴세문경(잔무늬거울)은 전통 주조법 및 현대 기술로 복원에 성공한 사례가 존재하므로, '지금 기술로도 완벽히 재현하기 힘든'이라는 단정적인 표현을 '현대 기술로도 복원에 애를 먹었던'으로 완화하고 키워드를 '재현 난제'로 수정했습니다.\n2. '0.3mm'는 선의 굵기가 아닌 '선 사이의 간격'이므로 내레이션과 HUD를 정확하게 수정했습니다(실제 선 굵기는 0.1~0.22mm 수준).\n3. 제사장이 햇빛을 반사해 권력을 과시했다는 것은 학계의 유력한 해석이므로, 단정적인 묘사 대신 '~라는 해석이 있죠'로 표현을 완화했습니다.\n4. 21cm, 0.3mm 등에 대한 숫자 한글 표기 규칙과 전체적인 형식은 그대로 유지했으며, HUD의 수치를 21.2cm로 더 정밀하게 반영했습니다.",
+ "topic": "머리카락보다 가는 선 1만 3천 개",
+ "script_cost_usd": 0.1422
 }

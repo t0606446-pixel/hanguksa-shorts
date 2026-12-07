@@ -1,70 +1,79 @@
 {
  "ep": 10,
- "era": "고조선",
- "yt_title": "상투를 틀고 도망친 남자, 위만은 누구였나",
- "description": "기원전 195년 무렵, 무리를 이끌고 고조선으로 넘어온 위만. 중국의 역사서인 사기(史記)에 따르면 그는 상투를 틀고 오랑캐의 옷을 입었다고 합니다. 당시 한족의 고유한 복장이나 풍습과는 달랐기 때문에, 학계에서는 위만을 고조선 계통의 유민으로 보는 시각도 있습니다.\n\n#한국사 #고조선 #위만조선 #위만 #상투 #역사쇼츠",
+ "era": "여러 나라",
+ "yt_title": "흉년이 들면 왕을 쫓아냈던 나라가 있다?",
+ "description": "농사와 목축이 중요했던 고대 국가 부여에서는 날씨가 나빠 흉년이 들면 그 책임을 왕에게 물었습니다. 왕의 권력보다 각 지역을 다스리던 사출도 족장들의 힘이 강했기 때문이라는 해석이 있습니다.\n\n#한국사 #부여 #사출도 #역사쇼츠",
  "tags": [
-  "고조선",
-  "위만",
-  "위만조선",
-  "상투",
-  "준왕"
+  "부여",
+  "사출도",
+  "고구려",
+  "가뭄"
  ],
+ "cta_text": "고대 국가들의 숨겨진 이야기가 계속 이어지니까, 다음 편 놓치기 싫으면 구독해 두세요.",
  "scenes": [
   {
-   "narration": "상투를 틀고 고조선으로 도망쳐 온 남자, 중국 기록엔 연나라 사람이라지만 고조선 계통이었을지도 모릅니다.",
-   "keyword": "위만",
+   "narration": "가뭄이 들어 농사를 망치면 왕을 쫓아내거나 죽이려고 했던 나라가 있습니다.",
+   "keyword": "왕을 쫓아내다",
    "shot": "diorama",
-   "image_prompt": "A stylized 3D character of an ancient warrior (Wiman) with a distinct Korean topknot and white hemp clothes, standing on a miniature misty riverbank looking toward a wooden fortress, holding a bronze sword.",
-   "hud": "기원전 195년 무렵",
-   "motion": "Slow push-in; he looks back over his shoulder as mist rolls over the river, then firmly turns his head forward."
+   "image_prompt": "A stylized 3D character of an ancient Buyeo king in royal silk robes and a traditional ancient hat stepping back in fear from a wooden throne, as an angry crowd of tiny villager 3D characters in hemp clothes corner him on cracked, withered farmland.",
+   "hud": "기원전 2세기 · 부여",
+   "motion": "Camera pushes in slowly; the angry villagers step forward with raised fists, and the king cowers back."
   },
   {
-   "narration": "기원전 백구십오 년 무렵, 위만이라는 인물이 천여 명의 무리를 이끌고 고조선으로 넘어옵니다.",
-   "keyword": null,
+   "narration": "고구려의 뿌리가 된 나라, 부여입니다. 부여는 농사와 목축이 정말 중요했거든요.",
+   "keyword": "농사와 목축",
    "shot": "diorama",
-   "image_prompt": "A stylized 3D character of the warrior (Wiman) with a topknot leading a group of tiny 3D characters in hemp clothes across a shallow miniature river; they carry small bundles and primitive weapons.",
-   "hud": "천여 명의 무리",
-   "motion": "Lateral tracking shot following the group as they cross the river; the followers wade through rippling miniature water."
+   "image_prompt": "A prosperous miniature Buyeo village; tiny 3D characters in hemp clothes harvesting golden grain with sickles, while stylized 3D horses and cows graze peacefully inside a wooden fence.",
+   "hud": "농사와 목축의 나라",
+   "motion": "Slow pan across the village; villagers swing their sickles to cut grain, and a horse shakes its head."
   },
   {
-   "narration": "중국의 역사서에는 그가 상투를 틀고 오랑캐의 옷을 입었다고 기록되어 있거든요.",
-   "keyword": "상투와 오랑캐 옷",
+   "narration": "중국 역사서 삼국지 위서 동이전에 따르면, 날씨가 나빠 흉년이 들면 사람들은 그 책임을 왕에게 물었습니다.",
+   "keyword": "흉년 = 왕의 책임",
    "shot": "diorama",
-   "image_prompt": "A cross-section of a miniature ancient Chinese study room. A stylized 3D character of an ancient Chinese historian (Sima Qian) in Han dynasty robes writing on a miniature unrolled bamboo slip scroll with a small brush.",
-   "hud": "사기(史記)의 기록",
-   "motion": "Camera orbits slowly from a slightly high angle; he writes on the bamboo slips, a tiny candle flame flickers beside him."
+   "image_prompt": "A miniature diorama of dry, cracked earth with dead, withered crops; several tribal chief 3D characters in thick fur-lined coats angrily point their fingers at the Buyeo king 3D character who stands on a small wooden platform under dark, cloudy skies.",
+   "hud": "흉년의 책임",
+   "motion": "Time-lapse effect of the ground cracking; the tribal chiefs thrust their fingers toward the king in unison."
   },
   {
-   "narration": "당시 한족의 고유한 풍습과는 달랐거든요. 그래서 위만을 고조선 계통 유민으로 보는 시각도 있습니다.",
-   "keyword": "고조선 유민?",
-   "shot": "diorama",
-   "image_prompt": "Two stylized 3D characters standing side by side for a visual comparison on a pedestal: one Chinese soldier in a typical Han dynasty cap and armor, and the other (Wiman) with a bare topknot and traditional white hemp clothes.",
-   "hud": "중국인? 조선인?",
-   "motion": "Fast zoom-in on the topknot of Wiman; the Chinese soldier figurine fades slightly into the shadows."
+   "narration": "\"왕을 바꿔야 한다\", 심지어 \"죽여야 한다\"는 기록이 남아있죠.",
+   "keyword": "기록된 경고",
+   "shot": "closeup",
+   "image_prompt": "A dynamic close-up of a tribal chief 3D character in a wolf-fur cloak glaring fiercely and pulling a bronze sword halfway from its scabbard, while the Buyeo king 3D character in the background raises his trembling hands in defense.",
+   "hud": "왕을 교체하라",
+   "motion": "Slow push-in on the chief; he slowly draws the sword, the bronze metal glints, and the king trembles."
   },
   {
-   "narration": "고조선의 준왕은 그를 믿고 국경 수비를 맡겼지만, 위만은 세력을 키워 결국 왕위를 빼앗고 맙니다.",
-   "keyword": null,
+   "narration": "당시 왕의 권력이 약했고, 짐승 이름을 딴 족장들이 다스리던 사출도의 힘이 강했기 때문이라는 해석이 있습니다.",
+   "keyword": "사출도와 족장",
    "shot": "diorama",
-   "image_prompt": "Inside a cutaway miniature wooden throne room of Gojoseon; the warrior Wiman, now wearing a red cloak and iron armor, points his sword at a stylized 3D character of the old king (King Jun) in royal robes who is fleeing down the steps.",
-   "hud": "왕위를 빼앗은 위만",
-   "motion": "Dramatic tilt-down; Wiman confidently steps onto the throne platform, while the old king hurries away in panic."
+   "image_prompt": "Four imposing tribal chief 3D characters wearing different animal furs (horse, cow, pig, dog motifs) standing proudly around a round wooden table with a miniature map, casting huge dark shadows over the tiny Buyeo king 3D character sitting timidly in the center.",
+   "hud": "사출도와 족장들",
+   "motion": "Camera slowly orbits; the large chiefs lean inward over the table, their shadows growing and swallowing the tiny king."
   },
   {
-   "narration": "다음 편에서는 위만이 가져온 강력한 철기가 고조선을 어떻게 싹 바꿔놓았는지 알려드릴게요.",
-   "keyword": null,
+   "narration": "고대 국가들의 숨겨진 이야기가 계속 이어지니까, 다음 편 놓치기 싫으면 구독해 두세요.",
+   "keyword": "구독",
    "shot": "diorama",
-   "image_prompt": "A cutaway view of a miniature ancient blacksmith forge; a stylized 3D character of a Gojoseon blacksmith hammering a glowing red iron sword on an anvil, surrounded by tiny scattered iron tools.",
-   "hud": "다음 편 · 철기의 도입",
-   "motion": "Close push-in on the glowing iron sword; bright orange sparks burst dynamically with each strike of the hammer."
+   "image_prompt": "A miniature dirt road winding from the Buyeo village toward a distant grand mountain fortress; tiny 3D traveler characters walking forward carrying bundles; soft golden hour light illuminating the path ahead.",
+   "hud": "역사는 계속된다",
+   "motion": "Smooth forward tracking shot following the travelers down the illuminated dirt road."
+  },
+  {
+   "narration": "다음 편에서는 물건 하나를 훔치면 열두 배로 갚게 했던 부여의 법을 알아보겠습니다.",
+   "keyword": "열두 배 배상",
+   "shot": "diorama",
+   "image_prompt": "A sneaky thief 3D character holding one small sack of grain, while a stern Buyeo official 3D character in robes drops exactly 12 identical sacks of grain into a massive pile right in front of him.",
+   "hud": "다음 편 · 일책십이법",
+   "motion": "The official rapidly throws down the sacks one by one, piling them high, as the thief drops his jaw in shock."
   }
  ],
- "reviewed": false,
  "top_title": [
-  "상투 틀고 도망친",
-  "위만은 누구인가"
+  "흉년이 들면",
+  "왕을 쫓아냈다?"
  ],
- "review_notes": "1. 위만의 망명 시기는 기원전 195년 무렵이므로 연도를 수정함(기원전 194년은 왕위 찬탈 연도). 2. 중국인도 상투를 틀었으나 형태(추결)가 달랐다는 점을 반영하여 '당시 중국인들은 상투를 틀지 않았습니다'라는 단정적 서술을 '당시 한족의 고유한 풍습과는 달랐거든요'로 수정함. 3. 학계의 해석이 갈리는 부분이므로 단정적인 표현을 '고조선 계통이었을지도 모릅니다', '시각도 있습니다' 등으로 완화함.",
- "script_cost_usd": 0.1048
+ "review_notes": "1. 사료적 근거를 명확히 하기 위해 막연했던 '중국 역사서'를 《삼국지》 위서 동이전으로 구체화했습니다.\n2. '무시무시한 말까지 나왔죠'라는 주관적이고 비약적인 표현을 실제 역사서 내용에 맞춰 '기록이 남아있죠'로 수정했습니다.\n3. 사출도 족장의 힘이 '훨씬 강했다'는 단정적 서술을 '사출도의 힘이 강했기 때문이라는 해석이 있습니다'로 완화하여, 초기 연맹 국가 단계의 왕권 미약과 관련된 다양한 학계 해석의 여지를 두었습니다.\n4. 부여 왕의 프롬프트에서 '금관(gold crown)'은 훗날의 신라 등과 혼동을 줄 수 있어 고증에 맞춰 '관모(traditional ancient hat)'로 변경했습니다.\n5. '1책 12법' 및 '12배' 등 숫자가 쓰인 부분을 한글 표기 규칙에 맞춰 '일책십이법', '열두 배'로 일관되게 고쳤습니다.",
+ "reviewed": false,
+ "topic": "흉년이 들면 왕이 책임지고 쫓겨난 나라",
+ "script_cost_usd": 0.1315
 }

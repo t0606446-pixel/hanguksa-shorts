@@ -1,72 +1,73 @@
 {
  "ep": 6,
- "era": "고조선",
- "yt_title": "한반도가 전 세계 고인돌의 절반을 차지하는 이유",
- "description": "우리나라 곳곳에서 흔하게 볼 수 있는 고인돌. 사실 한반도에는 전 세계 고인돌의 절반 가까운 약 4만 개가 몰려 있습니다. 풍부한 자연환경을 바탕으로 인구가 많았고, 거대한 돌을 옮길 수 있는 노동력과 이를 지휘할 지배층이 존재했기 때문이라는 해석이 있습니다. 고창, 화순, 강화의 고인돌은 그 가치를 인정받아 유네스코 세계유산으로도 지정되었습니다.\n\n#한국사 #고조선 #고인돌 #세계유산 #역사쇼츠",
+ "era": "선사",
+ "yt_title": "7,000년 전 바위에 새겨진 고도의 고래잡이 기술",
+ "description": "울산 반구대 암각화에는 놀랍게도 7,000년 전 선사시대 사람들이 거대한 고래를 사냥하던 구체적인 모습이 새겨져 있습니다. 다수의 인원이 배를 타고 협동하는 모습부터 부표를 사용하는 기술까지, 세계에서 손꼽히는 귀중한 해양 사냥 기록을 만나보세요.\n\n#한국사 #반구대암각화 #고래사냥 #역사쇼츠 #세계유산",
  "tags": [
-  "고조선",
-  "고인돌",
-  "청동기시대",
-  "세계유산",
-  "고창",
-  "화순",
-  "강화"
+  "반구대암각화",
+  "고래사냥",
+  "선사시대",
+  "울산",
+  "신석기",
+  "청동기"
+ ],
+ "cta_text": "선사시대부터 차례대로 파헤치는 중이니까, 다음 이야기도 놓치기 싫으면 구독해 두세요.",
+ "top_title": [
+  "7,000년 전 바위벽에",
+  "고래잡이 비법이?"
  ],
  "scenes": [
   {
-   "narration": "동네 뒷산 바위처럼 굴러다니지만, 사실 전 세계가 인정한 엄청난 유적입니다.",
-   "keyword": "고인돌 유적",
-   "shot": "diorama",
-   "image_prompt": "A huge tabletop style table-type dolmen covered in moss on a grassy miniature hillside, looking like a common boulder; stylized 3D characters of ancient villagers in hemp clothes resting casually under its shadow.",
-   "hud": "기원전 1000년경",
-   "motion": "Fast zoom out to reveal the enormous size of the dolmen compared to the tiny villagers; golden light shines on the massive stone."
-  },
-  {
-   "narration": "한반도에는 전 세계 고인돌의 절반인 약 사만 개가 몰려 있거든요. 그야말로 고인돌 왕국이죠.",
-   "keyword": "고인돌 4만 개",
-   "shot": "diorama",
-   "image_prompt": "A miniature map-like landscape of the Korean peninsula completely dotted with thousands of tiny table-type and go-board type dolmens; a stylized 3D character of a Bronze Age chieftain standing on the southern tip looking proudly over the stones.",
-   "hud": "고인돌 왕국",
-   "motion": "High angle drone-like pan across the peninsula; the tiny dolmens pop up one by one like glowing mushrooms."
-  },
-  {
-   "narration": "고창, 화순, 강화의 고인돌 유적은 유네스코 세계유산으로까지 지정되었습니다.",
-   "keyword": "세계유산 지정",
+   "narration": "바위벽에 새겨진 이 낙서 같은 선들, 사실 세계에서 가장 오래된 고래사냥 기록 중 하나입니다.",
+   "keyword": "반구대 암각화",
    "shot": "closeup",
-   "image_prompt": "Extreme close-up on the rough stone texture of a massive tabletop dolmen's capstone; miniature stylized 3D characters of Bronze Age chieftains in red fur-trimmed cloaks standing proudly on top of it, holding bronze daggers.",
-   "hud": "고창·화순·강화",
-   "motion": "Slow tilt down from the chieftains on the top edge to the massive supporting stones; sunlight highlights the rough, ancient texture."
+   "image_prompt": "A closeup of a vertical miniature stone cliff face; deeply carved into the rock are prehistoric petroglyph lines depicting various whales and a small boat, illuminated by dramatic slanting sunlight.",
+   "hud": "7,000년 전 · 울산",
+   "motion": "Slow pan across the rock face, tracing the glowing engraved lines of the whales and the boat."
   },
   {
-   "narration": "왜 이렇게 고인돌이 많을까요? 농사짓기 좋은 환경 덕분에 많은 사람이 모여 살았기 때문이라는 해석이 있습니다.",
-   "keyword": "풍부한 농업",
+   "narration": "울산 반구대 암각화에는 칠천 년 전 사람들이 바다로 나가 고래를 잡던 모습이 생생하게 남아있거든요.",
+   "keyword": "7,000년 전",
    "shot": "diorama",
-   "image_prompt": "A bustling miniature Bronze Age farming village; fields of golden rice, stylized 3D characters of villagers in hemp clothes harvesting crops with semi-lunar stone knives, pit houses in the background.",
-   "hud": "인구 밀집 지역",
-   "motion": "Slow tracking shot over the golden fields; villagers repeatedly swing their stone knives to cut rice stalks, warm sunlight."
+   "image_prompt": "A stylized 3D miniature diorama of a prehistoric wavy blue ocean; a wooden dugout canoe with tiny prehistoric 3D characters in animal skin clothes paddling toward a massive stylized 3D whale breaching the water.",
+   "hud": "선사시대 해양 사냥",
+   "motion": "The canoe rocks on the dynamic waves as the tiny characters paddle, the whale sprays water from its blowhole; slow push-in."
   },
   {
-   "narration": "그만큼 거대한 돌을 옮길 노동력이 충분했고, 이를 지휘할 지배층이 존재했다는 뜻이기도 합니다.",
-   "keyword": null,
+   "narration": "한 배에 열일곱 명이 빼곡히 타서 노를 젓고, 거대한 고래에게 작살을 던지는 장면이 아주 구체적이죠.",
+   "keyword": "17명과 작살",
    "shot": "diorama",
-   "image_prompt": "Hundreds of tiny villager 3D characters in hemp clothes pulling thick ropes tied to a gigantic stone slab on log rollers; a powerful chieftain 3D character in a red fur-trimmed cloak stands on a mound giving orders with a raised bronze dagger.",
-   "hud": "지배층의 등장",
-   "motion": "Dynamic low angle push-in; the villagers lean forward pulling the ropes in unison, the log rollers turn slightly."
+   "image_prompt": "A closer diorama view of the wooden dugout canoe on the ocean; 17 tiny prehistoric 3D characters in animal skin clothes sit tightly in a row paddling, while a leader character at the bow forcefully throws a wooden harpoon with a bone tip at a huge whale.",
+   "hud": "놀라운 협동심",
+   "motion": "The paddlers move their oars in sync, the leader leans forward mid-throw, the harpoon travels through the air toward the whale."
   },
   {
-   "narration": "다음 편에서는 비파형 동검이 그려주는 고조선의 세력 범위를 찾아가 보겠습니다.",
-   "keyword": null,
+   "narration": "고래가 잠수하지 못하게, 작살 줄에 부표를 매달아 둔 디테일까지 보입니다.",
+   "keyword": "사냥용 부표",
+   "shot": "closeup",
+   "image_prompt": "A closeup on the miniature ocean surface; a bone harpoon is deeply stuck into the back of the whale 3D character, connected by a thick rope to a large float (buoy) bobbing on the water, preventing the whale from diving.",
+   "hud": "고도의 사냥 기술",
+   "motion": "The whale struggles slightly, creating splashes, while the buoy bobs up and down on the turbulent waves."
+  },
+  {
+   "narration": "이 엄청난 바위그림은 유네스코 세계유산으로 등재되었죠. 선사시대부터 차례대로 파헤치는 중이니까, 다음 이야기도 놓치기 싫으면 구독해 두세요.",
+   "keyword": "세계유산 등재",
    "shot": "diorama",
-   "image_prompt": "A miniature glowing topographical map of ancient East Asia; a stylized 3D character of a Gojoseon warrior in bronze armor places a giant lute-shaped bronze dagger (bipahyung donggeom) into the ground, a glowing border expanding outward from it.",
-   "hud": "다음 편 · 비파형 동검",
-   "motion": "Quick push-in to the dagger; the glowing boundary line traces across the map like magic fire."
+   "image_prompt": "A wide diorama of a lush prehistoric riverbank at sunset; several prehistoric 3D characters in animal skin clothes stand on wooden scaffolding, using stone tools to carve the whale and boat shapes into the tall Bangudae stone cliff face, while a modern glowing UNESCO World Heritage plaque stands nearby, bridging past and present.",
+   "hud": "세계유산 등재",
+   "motion": "Warm golden hour lighting shifts, the characters strike the rock with stone tools, stone dust falls softly; steady wide shot highlighting the contrast between the ancient work and the modern plaque."
+  },
+  {
+   "narration": "다음 편에서는, 머리카락보다 얇은 선 만 삼천 개를 새긴 미스터리한 청동 거울을 만나봅니다.",
+   "keyword": "13,000개의 선",
+   "shot": "closeup",
+   "image_prompt": "A closeup of a stylized 3D miniature Korean Fine Linear Bronze Mirror (Danyu-semungyeong); its circular back is covered with incredibly dense, hair-thin geometric triangular and linear patterns, gleaning slightly under soft light.",
+   "hud": "다음 편 · 청동 거울",
+   "motion": "The camera slowly revolves around the mirror, catching metallic reflections to emphasize the impossibly fine details of the 13,000 engraved lines."
   }
  ],
+ "review_notes": "- 울산 반구대 암각화의 배 그림 탑승 인원은 15명이 아닌 17명, 7명, 5명 등으로 기록되어 있어 가장 큰 인원인 '열일곱 명'으로 수정했습니다.\n- 부표의 재질이 짐승 가죽이라는 단정적인 표현은 암각화만으로는 정확히 확인하기 어려우므로 '부표'로 표현을 완화했습니다.\n- 반구대 암각화는 2025년에 이미 세계유산으로 등재되었으므로 '등재를 앞두고 있죠'를 '세계유산으로 등재되었죠'로 사실 관계와 시제를 수정했습니다.\n- 장면 5에서 내레이션의 '세계유산 등재' 사실이 시각적으로도 전달되도록 유네스코 명패를 `image_prompt`에 추가하여 직관성을 높였습니다.",
  "reviewed": false,
- "top_title": [
-  "동네 뒷산 바위가",
-  "세계유산이라고?"
- ],
- "review_notes": "1. 고인돌이 모두 강력한 권력을 가진 족장의 전유물이라는 단정적 표현을 완화하여, '거대한 돌을 옮길 충분한 노동력과 이를 지휘할 지배층의 존재'를 의미하는 것으로 수정했습니다. 2. 비파형 동검의 분포를 고조선의 직접적인 '진짜 영토'로 단정하기보다는 학계의 일반적 해석을 반영하여 '세력 범위(또는 문화권)'로 표현을 순화했습니다.",
- "script_cost_usd": 0.0976
+ "topic": "세계에서 손꼽히게 오래된 고래사냥 그림",
+ "script_cost_usd": 0.1249
 }

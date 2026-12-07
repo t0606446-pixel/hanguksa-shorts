@@ -1,77 +1,79 @@
 {
  "ep": 4,
- "era": "고조선",
- "yt_title": "수십 톤 고인돌을 들어 올린 청동기 시대의 과학",
- "description": "청동기 시대 사람들은 기중기 없이 어떻게 수십 톤에 달하는 고인돌의 덮개돌을 들어 올렸을까요? 통나무 굴림대와 흙 경사로를 이용한 놀라운 고대 토목 기술을 알아봅니다.\n\n#한국사 #고조선 #고인돌 #청동기시대 #역사쇼츠",
+ "era": "선사",
+ "yt_title": "8천 년 전 한반도 사람들도 배를 탔습니다",
+ "description": "한반도의 신석기인들은 육지로만 다녔을까요? 2004년 창녕 비봉리에서 발굴된 8,000년 전 통나무배를 통해 강과 바다를 누비던 신석기시대 사람들의 놀라운 해상 활동을 알아봅니다.\n\n#한국사 #신석기시대 #창녕비봉리 #통나무배 #역사쇼츠",
  "tags": [
-  "고조선",
-  "고인돌",
-  "청동기시대",
-  "고인돌축조"
+  "신석기시대",
+  "비봉리",
+  "통나무배",
+  "한국사"
  ],
+ "cta_text": "우리 역사 이야기를 차곡차곡 모아보고 싶으시다면, 지금 구독해 주세요.",
  "scenes": [
   {
-   "narration": "수십 톤짜리 거대한 고인돌, 마법처럼 올려진 것 같지만 사실 놀라운 과학이 숨어있습니다.",
-   "keyword": "수십 톤 고인돌",
+   "narration": "신석기시대 사람들, 걸어만 다녔을 것 같지만 사실 배를 타고 다녔습니다.",
+   "keyword": "배를 탔다",
    "shot": "diorama",
-   "image_prompt": "A giant table-style Korean dolmen (Goindol) on a grassy miniature field. Tiny stylized 3D villager characters in hemp clothes look up at the massive capstone in awe.",
-   "hud": "청동기 시대",
-   "motion": "Slow pan upwards from the tiny villagers to the massive capstone, emphasizing the sheer scale of the stone against the characters."
+   "image_prompt": "A stylized 3D character of a Neolithic Korean in rough hemp and animal skin clothing paddling a long wooden dugout canoe on a miniature sparkling blue sea, a small rocky island in the background.",
+   "hud": "신석기시대",
+   "motion": "The canoe glides smoothly forward on the water, the character rows with a wooden paddle, water splashes gently."
   },
   {
-   "narration": "먼저 둥근 통나무들을 바닥에 깔고, 밧줄로 묶은 커다란 덮개돌을 끌어서 옮겼죠.",
-   "keyword": "통나무 굴림대",
+   "narration": "이천사년, 경남 창녕 비봉리에서 아주 놀라운 유물이 땅속에서 나왔거든요.",
+   "keyword": "창녕 비봉리",
    "shot": "diorama",
-   "image_prompt": "A massive flat rock tied with thick ropes on a dirt path. Dozens of tiny 3D villagers in hemp clothes are pulling the ropes, while others slide wooden log rollers under the rock.",
-   "hud": "돌 옮기기",
-   "motion": "Tracking shot alongside the rock; villagers strain to pull, the wooden logs roll continuously underneath the heavy stone."
+   "image_prompt": "A miniature cross-section of a deep muddy excavation trench; a huge, dark, ancient wooden dugout canoe is partially exposed from the wet mud and layered clam shells, looking very old and preserved.",
+   "hud": "2004년 · 창녕",
+   "motion": "Slow camera tilt down into the earth; a soft, magical light illuminates the buried wooden boat as some mud slowly crumbles away."
   },
   {
-   "narration": "무덤 자리에는 구덩이를 파고 받침돌부터 단단히 세웁니다.",
-   "keyword": null,
-   "shot": "closeup",
-   "image_prompt": "Close-up on a miniature dirt ground where two upright supporting stones are placed deep into dug holes. Tiny 3D villager characters pack dirt and small rocks around the base with wooden sticks.",
-   "hud": "받침돌 세우기",
-   "motion": "Gentle push-in; the tiny characters tamp the ground rhythmically with their sticks to secure the stones."
+   "narration": "바로 팔천 년 전 소나무로 만든, 우리나라에서 가장 오래된 통나무배입니다.",
+   "keyword": "8,000년 전",
+   "shot": "diorama",
+   "image_prompt": "A diorama showcasing a beautifully crafted, ancient wooden dugout canoe made from a massive pine tree log, resting on a sandy shore. A stylized Neolithic character proudly gestures towards it.",
+   "hud": "가장 오래된 배",
+   "motion": "The camera slowly pans across the length of the impressive wooden canoe, highlighting its large size and U-shaped hollowed interior."
   },
   {
-   "narration": "기중기도 없던 시대, 저 무거운 돌을 어떻게 높은 곳으로 올렸을까요?",
-   "keyword": "어떻게 올렸을까",
+   "narration": "불로 나무를 태워 무르게 한 다음, 돌도끼로 속을 파낸 흔적이 그대로 남아있었죠.",
+   "keyword": "불과 돌도끼",
    "shot": "diorama",
-   "image_prompt": "The two upright support stones stand tall. The massive capstone is on the ground nearby. A chieftain 3D character in a red fur-trimmed cloak and bronze crown points at the top of the support stones, looking puzzled.",
-   "hud": "덮개돌 올리기",
-   "motion": "Fast zoom into the vertical gap between the heavy capstone on the ground and the high top of the support stones."
+   "image_prompt": "A cutaway view of the massive pine log being hollowed out; one stylized 3D character holds a burning branch to scorch the inside of the wood, while another character forcefully strikes the charred section with a stone axe tied to a wooden handle.",
+   "hud": "통나무배 제작",
+   "motion": "The first character waves the torch causing small flames and smoke, while the other swings the stone axe repeatedly; miniature wood chips fly into the air."
   },
   {
-   "narration": "받침돌 주변에 흙을 쌓아 완만한 경사로를 만들었다는 가설이 유력합니다.",
-   "keyword": "흙 경사로",
+   "narration": "이 배에 여러 명이 타고 강과 바다를 누비며 물고기를 잡았다는 해석이 있습니다.",
+   "keyword": "물고기 사냥",
    "shot": "diorama",
-   "image_prompt": "A cutaway cross-section view of an earthen ramp built around the two support stones. The dirt forms a smooth slope. Dozens of 3D villagers pull the massive capstone up the dirt slope with thick ropes.",
-   "hud": "흙 경사로",
-   "motion": "Camera orbits slowly to reveal the cross-section of the dirt ramp; the villagers heave together, slowly dragging the rock upwards."
+   "image_prompt": "A long wooden dugout canoe on a miniature river winding through a prehistoric landscape; several stylized 3D Neolithic characters inside, some paddling, one at the front thrusting a bone harpoon into the water to catch a miniature silver fish.",
+   "hud": "어로 활동",
+   "motion": "Smooth tracking shot following the boat; the character at the front stabs the water and pulls up a struggling silver fish, water drips from the harpoon."
   },
   {
-   "narration": "흙길 위로 돌을 끌어올려 덮은 뒤 흙을 파내면, 거대한 고인돌이 완성되거든요.",
-   "keyword": null,
+   "narration": "우리 역사 이야기를 차곡차곡 모아보고 싶으시다면, 지금 구독해 주세요.",
+   "keyword": "구독",
    "shot": "diorama",
-   "image_prompt": "The massive capstone is now perfectly resting on the support stones. Tiny 3D villagers use wooden shovels and woven baskets to dig away the dirt mound, revealing the completed table-style dolmen underneath.",
-   "hud": "흙 치우기",
-   "motion": "Time-lapse style fast motion; the dirt mound rapidly shrinks as characters shovel it away, leaving the imposing stone structure."
+   "image_prompt": "A peaceful miniature Neolithic settlement on a riverbank with cone-shaped thatched pit houses; the Neolithic 3D characters from the boat return carrying baskets full of fish, greeted by other villagers, warm sunset lighting.",
+   "hud": "신석기 마을",
+   "motion": "The villagers wave their hands in greeting; the sunset casts a warm golden glow over the village; gentle push-out revealing the peaceful settlement."
   },
   {
-   "narration": "다음 편에서는 고인돌의 크기를 권력이나 공동체의 힘으로 보는 이유를 알아볼게요.",
-   "keyword": "권력과 공동체의 힘",
+   "narration": "다음 편에서는 빗살무늬토기의 바닥이 왜 뾰족한지 그 비밀을 파헤쳐 볼게요.",
+   "keyword": "빗살무늬토기",
    "shot": "diorama",
-   "image_prompt": "An extremely massive dolmen dominating a miniature hilltop. The chieftain 3D character in a red fur-trimmed cloak and bronze crown stands proudly in front of it, while hundreds of villagers gather around.",
-   "hud": "다음 편 · 고인돌의 의미",
-   "motion": "Crane shot pulling back and up to show the massive size of the dolmen compared to the chieftain and the vast crowd of villagers."
+   "image_prompt": "A sandy miniature beach; a stylized 3D Neolithic character places a large, V-shaped comb-pattern pottery (Bissalmunui togi, decorated with geometric lines) directly into the soft sand, so it stands upright.",
+   "hud": "다음 편 · 토기",
+   "motion": "The character twists the pointed bottom of the pottery deep into the sand, making it stable; the camera slowly zooms in on the geometric patterns on the pottery surface."
   }
  ],
  "reviewed": false,
  "top_title": [
-  "수십 톤 덮개돌",
-  "어떻게 올렸을까"
+  "8천 년 전에도",
+  "배를 탔다고?"
  ],
- "review_notes": "장면 5: '학자가 많습니다'라는 주관적 뉘앙스의 표현을 '가설이 유력합니다'라는 객관적 표현으로 다듬었습니다. 장면 7: 고인돌을 오직 지배자의 권력 상징으로만 보는 시각 외에도, 집단 공동체의 결속력이나 상징물로 보는 학계의 다양한 해석을 반영하여 '권력이나 공동체의 힘'으로 표현을 완화했습니다.",
- "script_cost_usd": 0.0879
+ "review_notes": "1. 2004년 창녕 비봉리 유적에서 8,000년 전 소나무 통나무배가 발굴되었으며, 불에 태운 초흔과 돌자귀(돌도끼)로 가공한 흔적이 있음은 사실로 확인되었습니다.\n2. 배의 크기(폭 60cm 내외)를 고려했을 때 '대여섯 명이 탔다'는 단정적인 숫자의 근거는 다소 부족하여 '여러 명이 타고'로 수정하고, 서술을 '~라는 해석이 있습니다'로 완화했습니다.\n3. 장면 3의 이미지 프롬프트가 내레이션(통나무배입니다)과 맞지 않게 '가공 전 통나무'를 보여주고 있어, 완성된 통나무배의 모습을 직관적으로 보여주도록 수정했습니다.",
+ "topic": "8천 년 전 한반도 사람도 배를 탔다",
+ "script_cost_usd": 0.1277
 }

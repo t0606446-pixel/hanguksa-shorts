@@ -1,68 +1,80 @@
 {
  "ep": 8,
- "era": "고조선",
- "yt_title": "고조선의 팔조법, 왜 지금은 세 개만 남아있을까?",
- "description": "고조선에는 백성들을 다스리기 위한 여덟 개의 엄격한 법이 있었다고 전해집니다. 하지만 현재 우리가 알 수 있는 것은 중국의 역사서 '한서 지리지'에 기록된 단 세 개의 조항뿐인데요. 이 남은 법 조항들을 통해 고조선이 생명과 노동력을 중시하고, 사유재산이 존재했던 농경 사회였음을 알 수 있습니다.\n\n#한국사 #고조선 #팔조법 #역사쇼츠",
+ "era": "청동기",
+ "yt_title": "전 세계 고인돌의 절반이 한반도에 있는 놀라운 이유",
+ "description": "전 세계 8만여 개의 고인돌 중 절반인 4만여 개가 한반도에 있습니다. 유독 한반도가 '고인돌 왕국'이 될 수 있었던 이유는 무엇일까요? 흔한 화강암과 돌을 쪼개는 지혜, 그리고 수백 명의 인력을 동원할 수 있었던 강력한 촌장의 권력이 만든 합작품입니다.\n\n#한국사 #청동기시대 #고인돌 #세계유산 #역사쇼츠",
  "tags": [
-  "고조선",
-  "팔조법",
-  "한서지리지"
+  "고인돌",
+  "청동기",
+  "세계유산",
+  "화강암",
+  "한국사"
  ],
+ "cta_text": "한국사 이야기 계속 듣고 싶다면 구독해 주세요.",
  "scenes": [
   {
-   "narration": "고조선에는 여덟 개의 엄격한 법이 있었다고 하죠. 하지만 놀랍게도 지금 전해지는 건 단 세 개뿐입니다.",
-   "keyword": "팔조법",
+   "narration": "전 세계 고인돌 팔만여 개 중 절반인 사만여 개가 한반도에 있다는 사실, 아셨나요?",
+   "keyword": "4만여 개",
    "shot": "diorama",
-   "image_prompt": "A stylized 3D character of an ancient Gojoseon chieftain in a red cloak standing before eight large vertical wooden tablets on a grassy miniature field; suddenly five of the tablets crumble into dust, leaving only three standing.",
-   "hud": "기원전 · 고조선",
-   "motion": "Slow push-in; the chieftain watches as five wooden tablets glow and shatter into dust, the remaining three stand tall."
+   "image_prompt": "A stylized 3D miniature Earth globe focusing on the Korean peninsula; thousands of tiny Korean table-style dolmens (Goindol) pop up densely across the peninsula like mushrooms.",
+   "hud": "전 세계 절반의 고인돌",
+   "motion": "Fast zoom-in to the Korean peninsula on the globe; the tiny dolmens pop up rapidly with a subtle bounce effect."
   },
   {
-   "narration": "중국의 역사서인 한서 지리지에 딱 세 조항만 기록되어 남았거든요.",
-   "keyword": "한서 기록",
+   "narration": "왜 유독 이곳에만 무덤방을 덮는 거대한 돌무덤이 이렇게 많을까요?",
+   "keyword": "왜 많을까?",
+   "shot": "diorama",
+   "image_prompt": "A cross-section view of a massive Korean dolmen showing an underground burial chamber with a tiny bronze dagger, while the background reveals a vast valley densely packed with hundreds of similar dolmens. A giant glowing question mark hovers in the sky.",
+   "hud": "고인돌 왕국",
+   "motion": "Camera starts on the underground chamber, tilts up to the massive capstone, then racks focus to the endless field of dolmens in the background as the question mark pulses."
+  },
+  {
+   "narration": "중요한 이유 중 하나는 바로 한반도에 흔한 화강암 덕분입니다.",
+   "keyword": "화강암",
+   "shot": "diorama",
+   "image_prompt": "A massive miniature granite mountain slope showing distinct natural rock joints; tiny Bronze Age stonemason 3D characters in hemp clothes inspecting the cracks in the huge rock surface.",
+   "hud": "풍부한 화강암",
+   "motion": "Camera slowly pushes in on the stonemasons analyzing the natural rock joints, highlighting the rough texture of the granite."
+  },
+  {
+   "narration": "바위틈에 나무 쐐기를 박고 물을 부어 불리면, 수십 톤짜리 돌도 쩍 하고 떼어낼 수 있었거든요.",
+   "keyword": "채석 기술",
    "shot": "closeup",
-   "image_prompt": "A close-up of a miniature traditional Chinese bamboo slip scroll unrolling on a wooden desk. A stylized 3D character of an ancient Chinese scholar in wide-sleeved robes is painting characters on it with an ink brush.",
-   "hud": "중국 역사서 한서 지리지",
-   "motion": "The scroll unrolls slowly; the scholar's brush moves across the slips, leaving dark ink marks as the camera pans right."
+   "image_prompt": "Extreme closeup diorama of a crack in a large granite rock; a tiny stonemason 3D character in hemp clothes pours water from a clay pot onto a wooden wedge stuck deep in the crack, the wet wood swelling.",
+   "hud": "물과 나무 쐐기",
+   "motion": "Water flows onto the wood, the wooden wedge visually expands, and the huge rock suddenly splits open along the crack with a jolt."
   },
   {
-   "narration": "이 짧은 기록만으로도 당시 고조선 사회의 모습을 엿볼 수 있습니다.",
+   "narration": "게다가 농사가 잘돼서 마을마다 사람들이 빽빽하게 모여 살았습니다.",
+   "keyword": "풍부한 인구",
+   "shot": "diorama",
+   "image_prompt": "A wide view of a bustling miniature Bronze Age settlement; lush green rice fields, many tiny 3D villager characters in hemp clothes actively harvesting crops with semi-lunar stone knives, clustered thatched-roof pit houses in the background.",
+   "hud": "청동기 농경 사회",
+   "motion": "Smooth drone-like flyover across the vibrant rice fields; villagers swing their hands to harvest crops, showing a densely populated lively village."
+  },
+  {
+   "narration": "거대한 바위를 끌어올 수백 명의 인력과, 이들을 지휘할 촌장의 권력이 있었던 거죠. 한국사 이야기 계속 듣고 싶다면 구독해 주세요.",
+   "keyword": "촌장의 권력",
+   "shot": "diorama",
+   "image_prompt": "Hundreds of tiny villager 3D characters pulling thick ropes attached to a massive capstone rolling on wooden logs; a powerful chieftain 3D character wearing a bronze mirror necklace and a red cloak stands proudly on top of the moving stone, pointing his hand forward.",
+   "hud": "막강한 지배자",
+   "motion": "Dynamic tracking shot alongside the moving capstone; the villagers pull together in a rhythmic wave, the logs roll smoothly, and the chieftain gestures commandingly."
+  },
+  {
+   "narration": "다음 편에서는 고조선을 멸망으로 이끈 내부의 적을 파헤쳐 보겠습니다.",
    "keyword": null,
    "shot": "diorama",
-   "image_prompt": "A bustling Bronze Age miniature village with thatched pit houses. Stylized 3D characters of villagers in hemp clothes are carrying bundles of grain, while a chieftain in a red cloak oversees them from a slightly elevated wooden platform.",
-   "hud": "법이 말해주는 것",
-   "motion": "Crane down into the village; villagers carry grain bundles back and forth, smoke rises gently from the houses."
-  },
-  {
-   "narration": "먼저, 사람을 죽인 자는 사형에 처했습니다. 농사가 중요했던 시절이라, 사람의 생명과 노동력을 아주 귀하게 여겼죠.",
-   "keyword": "생명과 노동력",
-   "shot": "diorama",
-   "image_prompt": "A dramatic miniature village square. A stylized 3D character of a Gojoseon guard in bronze armor holds a bronze spear, pointing it at a kneeling criminal 3D character in ragged hemp clothes. Other villagers in hemp clothes watch in solemn silence.",
-   "hud": "제일조 · 사형",
-   "motion": "Slow tracking shot around the guard and criminal; the villagers shake their heads in disapproval, the guard stands firm."
-  },
-  {
-   "narration": "남을 다치게 하면 곡식으로 갚게 했는데요. 이는 개인의 재산이 있던 농경 사회였다는 증거입니다.",
-   "keyword": "사유재산",
-   "shot": "diorama",
-   "image_prompt": "Two stylized 3D characters of Gojoseon villagers in hemp clothes face each other outside a thatched house. One has a bandaged arm. The other villager is apologetically handing over several large woven baskets overflowing with golden grain to the injured one.",
-   "hud": "제이조 · 곡식 배상",
-   "motion": "Slight push-in; the uninjured villager pushes the grain baskets forward, the injured one nods slowly, golden grain shimmers."
-  },
-  {
-   "narration": "그럼 남의 물건을 훔친 사람은 어떻게 됐을까요? 다음 편에서 오십만 전의 비밀을 알려드릴게요.",
-   "keyword": null,
-   "shot": "diorama",
-   "image_prompt": "A shadowy corner of the miniature village at night. A stylized 3D character of a thief in dark hemp clothes is sneaking away with a bronze mirror. Suddenly, a bright torchlight illuminates him, and he looks back in shock.",
-   "hud": "다음 편 · 도둑질",
-   "motion": "The camera is still; the torchlight suddenly turns on, casting harsh shadows; the thief drops the mirror in surprise."
+   "image_prompt": "A cutaway view inside a miniature Gojoseon wooden palace; two high-ranking official 3D characters in colorful ancient silk robes and bronze armor fiercely pointing fingers and arguing with each other over a wooden table, dramatic shadows creeping into the room.",
+   "hud": "다음 편 · 내부의 적",
+   "motion": "Slow push-in with a dramatic tilt; the officials gesture angrily at each other, a bronze sword falls off the table, dark dramatic lighting intensifies."
   }
  ],
  "reviewed": false,
  "top_title": [
-  "고조선의 팔조법",
-  "왜 세 개만 남았을까?"
+  "세계 고인돌 절반이",
+  "한국에 있는 이유"
  ],
- "review_notes": "전반적인 역사적 사실 관계와 교과서적 해석이 잘 부합합니다. 고조선의 법 조항이 기록된 정확한 출처를 표기하기 위해 '한서'를 '한서 지리지'로 구체화하여 정확성을 높였습니다. 또한, 형식 규칙(숫자 한글 표기)을 엄격하게 적용하여 대본 내레이션은 물론 제목, 설명, HUD에 포함된 숫자(8, 3, 제1조 등)를 모두 한글로 수정했습니다.",
- "script_cost_usd": 0.0966
+ "review_notes": "1. 전 세계 고인돌 수 및 한반도 고인돌 수와 관련하여, 8만여 개 중 3만여 개가 아닌 '4만여 개'가 정설이므로 내레이션과 키워드, 상세 설명을 정확히 수정했습니다.\n2. 화강암이 고인돌 축조의 '가장 큰 이유'라는 단정적 표현은 학계의 다양한 해석(사회적, 인구적 요인 등 복합적 작용)을 고려해 '중요한 이유 중 하나'로 완화했습니다.\n3. 두 번째 장면의 시각적 요소(image_prompt, motion)가 '거대한 돌무덤(구조)'과 '이렇게 많을까요(수량)'를 모두 설명할 수 있도록 배경에 수많은 고인돌이 빽빽하게 펼쳐진 계곡의 모습을 추가했습니다.\n4. 숫자 한글 표기 규칙에 맞추어 내레이션의 숫자를 '팔만여 개', '사만여 개' 등으로 통일했습니다.",
+ "topic": "세계 고인돌의 절반 가까이가 한반도에",
+ "script_cost_usd": 0.1546
 }

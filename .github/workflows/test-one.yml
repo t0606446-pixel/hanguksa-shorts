@@ -1,12 +1,19 @@
 name: test-one-episode
 
-# Actions 탭에서 수동 실행: 1편을 실제 AI 그림 + 목소리로 만들어 다운로드할 수 있게 저장 (유튜브 업로드 안 함)
+# Actions 탭에서 수동 실행: 원하는 편 1개를 만들어 텔레그램으로 받기 (유튜브 업로드 안 함)
 on:
   workflow_dispatch:
     inputs:
       ep:
         description: "몇 편을 만들까요?"
-        default: "1"
+        default: "2"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shorts-make
+  cancel-in-progress: false
 
 jobs:
   make:
@@ -22,6 +29,10 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-noto-cjk-extra
           pip install requests pillow numpy
+      - name: 대본 쓰기 (없으면)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python write_scripts.py --upto ${{ inputs.ep }}
       - name: 영상 만들기
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -29,10 +40,21 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python daily.py --no-upload --ep ${{ inputs.ep }}
+      - name: 대본·진행 상황 저장
+        if: always()
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "shorts-bot@users.noreply.github.com"
+          for f in state.json scripts episodes_extra.json; do [ -e "$f" ] && git add "$f"; done
+          git diff --cached --quiet || git commit -m "ep${{ inputs.ep }}"
+          git pull --rebase -q || true
+          git push
       - name: 결과 영상 저장
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: shorts-ep${{ inputs.ep }}
           path: |
             out/*.mp4
             out/*.txt
+          if-no-files-found: ignore

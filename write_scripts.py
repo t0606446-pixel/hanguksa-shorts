@@ -1,0 +1,130 @@
+"""순서표(episodes.py)를 보고 아직 없는 대본을 Gemini(또는 Claude) API로 미리 써 둔다.
+  python write_scripts.py            # config의 scripts_ahead 만큼 앞서 채움
+  python write_scripts.py --upto 20  # 20편까지 채움
+대본은 scripts/epNNN.json 으로 저장되며, 올라가기 전에 사람이 열어서 고칠 수 있다."""
+import argparse, json, os, pathlib, re, sys
+import requests
+from episodes import EPISODES, NEXT_ERAS
+
+ROOT = pathlib.Path(__file__).parent
+SCRIPTS = ROOT / "scripts"
+EXTRA = ROOT / "episodes_extra.json"
+CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+
+STYLE_GUIDE = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 톤: 차분한 존댓말 해설, '~거든요', '~죠', '~습니다'.
+형식 규칙:
+- 첫 문장은 3초 안에 궁금증을 만드는 훅. "~처럼 보이지만 사실 ~", "~였을 수도 있습니다" 같은 반전형.
+- 전체 내레이션 260~360자(약 40~55초). 장면 7~9개, 장면마다 내레이션 1~2문장.
+- 마지막 장면은 다음 편 예고 한 줄(다음 편 주제는 아래에 준다).
+- 숫자는 TTS가 읽기 쉽게 한글로 풀어서(예: 천오백 년, 기원전 백팔 년).
+- keyword: 화면 위에 크게 띄울 2~8자 단어(없으면 null). 장면 절반 정도만.
+- shot: "diorama"(잘라낸 땅 위의 미니어처 장면) 또는 "closeup"(유물·재질 클로즈업). 섞어서.
+- image_prompt: 영어. 장면 묘사만(스타일 문구는 시스템이 붙임). 사람 얼굴 클로즈업, 글자, 현대 물건 금지.
+사실성 규칙(가장 중요):
+- 교과서·학계에서 널리 받아들여지는 내용만 사실로 말한다. 해석이 갈리는 내용은 "~로 보는 학자가 많습니다", "~라는 해석이 있습니다"로 표시.
+- 확실하지 않은 숫자·연도·인용은 쓰지 않는다. 지어내지 않는다.
+- 설화는 설화라고 밝힌다(예: 삼국유사에 따르면).
+출력: JSON 하나만. 스키마는 예시와 동일(ep, era, yt_title, description, tags, scenes[narration, keyword, shot, image_prompt])."""
+
+REVIEW_GUIDE = """너는 한국사 감수자다. 아래 쇼츠 대본의 사실 관계를 검토해라.
+- 틀렸거나 근거가 약한 서술을 고치고, 해석이 갈리는 부분은 표현을 완화해라.
+- 형식 규칙(길이·장면 수·숫자 한글 표기)은 유지.
+출력: 고친 대본 JSON 하나만. 맨 끝에 "review_notes" 필드(고친 점 요약, 한국어)를 추가."""
+
+
+def claude(system, user, max_tokens=4000):
+    """대본용 LLM 호출. config의 llm_provider가 gemini면 Gemini, anthropic이면 Claude."""
+    if CFG.get("llm_provider", "gemini") == "gemini":
+        r = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{CFG['gemini_text_model']}:generateContent",
+            headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"},
+            json={"systemInstruction": {"parts": [{"text": system}]},
+                  "contents": [{"role": "user", "parts": [{"text": user}]}],
+                  "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 16000}},
+            timeout=300)
+        r.raise_for_status()
+        text = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
+        m = re.search(r"\{.*\}", text, re.S)
+        if not m:
+            raise RuntimeError("JSON 없음: " + text[:300])
+        return json.loads(m.group(0))
+    r = requests.post(
+        "https://api.anthropic.com/v1/messages",
+        headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"],
+                 "anthropic-version": "2023-06-01", "content-type": "application/json"},
+        json={"model": CFG["llm_model"], "max_tokens": max_tokens, "system": system,
+              "messages": [{"role": "user", "content": user}]},
+        timeout=300)
+    r.raise_for_status()
+    text = "".join(b.get("text", "") for b in r.json()["content"])
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        raise RuntimeError("JSON 없음: " + text[:300])
+    return json.loads(m.group(0))
+
+
+def all_episodes():
+    eps = list(EPISODES)
+    if EXTRA.exists():
+        eps += [tuple(e) for e in json.loads(EXTRA.read_text(encoding="utf-8"))]
+    return eps
+
+
+def extend_outline():
+    """순서표가 끝나가면 다음 시대 주제 15개를 제안받아 붙인다."""
+    eps = all_episodes()
+    done_eras = []
+    for e in eps:
+        if e[0] not in done_eras:
+            done_eras.append(e[0])
+    nxt = next((era for era in NEXT_ERAS if era not in done_eras), None)
+    last_era = eps[-1][0]
+    target = last_era if last_era in NEXT_ERAS and sum(1 for e in eps if e[0] == last_era) < 12 else nxt
+    if target is None:
+        print("NEXT_ERAS를 모두 썼어요. episodes.py에 시대를 더 넣어주세요.")
+        return False
+    recent = "\n".join(f"- {e[0]} / {e[1]}" for e in eps[-20:])
+    out = claude(
+        "너는 한국사 쇼츠 시리즈 기획자다. 시간 순서대로, 한 편에 한 가지 '의외의 사실'을 다룬다. 널리 인정된 사실만.",
+        f"지금까지 마지막 20편:\n{recent}\n\n'{target}' 시대 주제 15개를 시간 순서로 제안해. "
+        '출력: {"items": [["시대", "주제(20자 이내)", "훅 방향"], ...]} JSON만.')
+    extra = json.loads(EXTRA.read_text(encoding="utf-8")) if EXTRA.exists() else []
+    extra += out["items"]
+    EXTRA.write_text(json.dumps(extra, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"순서표에 '{target}' {len(out['items'])}편 추가")
+    return True
+
+
+def write_one(n):
+    eps = all_episodes()
+    era, topic, angle = eps[n - 1]
+    nxt = eps[n][1] if n < len(eps) else "다음 이야기"
+    example = (SCRIPTS / "ep001.json").read_text(encoding="utf-8")
+    prev = [json.loads((SCRIPTS / f"ep{k:03d}.json").read_text(encoding="utf-8"))["yt_title"]
+            for k in range(max(1, n - 3), n) if (SCRIPTS / f"ep{k:03d}.json").exists()]
+    draft = claude(STYLE_GUIDE,
+                   f"예시 대본(1편):\n{example}\n\n"
+                   f"이번 편: {n}편 / 시대: {era} / 주제: {topic} / 훅 방향: {angle}\n"
+                   f"직전 편 제목들: {prev}\n다음 편 주제(예고용): {nxt}\n대본 JSON을 써줘. ep는 {n}.")
+    final = claude(REVIEW_GUIDE, json.dumps(draft, ensure_ascii=False))
+    final["ep"], final["era"], final["reviewed"] = n, era, False
+    (SCRIPTS / f"ep{n:03d}.json").write_text(json.dumps(final, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"ep{n:03d} 작성: {final['yt_title']}  ({final.get('review_notes', '')[:60]})")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--upto", type=int)
+    a = ap.parse_args()
+    state = json.loads((ROOT / "state.json").read_text(encoding="utf-8")) if (ROOT / "state.json").exists() else {"next_ep": 1}
+    upto = a.upto or state["next_ep"] - 1 + CFG["scripts_ahead"]
+    while len(all_episodes()) < upto + 1:
+        if not extend_outline():
+            break
+    for n in range(1, min(upto, len(all_episodes())) + 1):
+        if not (SCRIPTS / f"ep{n:03d}.json").exists():
+            write_one(n)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

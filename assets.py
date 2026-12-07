@@ -1,0 +1,138 @@
+"""장면 이미지(Gemini)와 내레이션(ElevenLabs, 글자 단위 타이밍)을 만든다.
+API 키가 없거나 --mock 이면 확인용 가짜 이미지·무음 타이밍으로 대신한다."""
+import base64, json, math, os, pathlib, subprocess, time
+import numpy as np
+import requests
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = pathlib.Path(__file__).parent
+CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+
+
+def _retry(fn, tries=4):
+    for i in range(tries):
+        try:
+            return fn()
+        except Exception as e:  # noqa
+            if i == tries - 1:
+                raise
+            wait = 5 * 2 ** i
+            print(f"  재시도 {i + 1} ({e}) {wait}s 후")
+            time.sleep(wait)
+
+
+# ── 이미지 ──────────────────────────────────────────────
+def make_image(scene, path, mock=False):
+    path = pathlib.Path(path)
+    if path.exists():
+        return path
+    st = CFG["image_style"]
+    prompt = f"{scene['image_prompt']}\n\n{st[scene.get('shot', 'diorama')]}\n{st['common']}"
+    if mock or not os.environ.get("GEMINI_API_KEY"):
+        mock_image(scene, path)
+        return path
+
+    def call():
+        model = CFG["image_model"]
+        r = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"},
+            json={"contents": [{"parts": [{"text": prompt}]}],
+                  "generationConfig": {"responseModalities": ["IMAGE"],
+                                       "imageConfig": {"aspectRatio": "9:16"}}},
+            timeout=180)
+        if r.status_code == 404:  # 모델 이름이 -preview 유무로 바뀐 경우 대비
+            alt = model[:-8] if model.endswith("-preview") else model + "-preview"
+            r = requests.post(r.url.replace(model, alt), headers=r.request.headers, data=r.request.body, timeout=180)
+        if r.status_code in (403, 429):
+            raise SystemExit(f"Gemini 이미지 권한/한도 오류({r.status_code}): API 키 프로젝트에 결제가 연결됐는지 확인하세요.\n{r.text[:300]}")
+        r.raise_for_status()
+        for part in r.json()["candidates"][0]["content"]["parts"]:
+            data = part.get("inlineData") or part.get("inline_data")
+            if data:
+                return base64.b64decode(data["data"])
+        raise RuntimeError("이미지가 응답에 없음")
+    raw = _retry(call)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(raw)
+    Image.open(tmp).convert("RGB").save(path, quality=95)
+    tmp.unlink()
+    return path
+
+
+def mock_image(scene, path):
+    """API 없이 레이아웃 확인용: 회색 배경 위 잘라낸 땅 블록(디오라마) 또는 질감 클로즈업."""
+    W, H = 1080, 1920
+    rng = np.random.default_rng(abs(hash(scene["image_prompt"])) % 2**32)
+    if scene.get("shot") == "closeup":
+        base = rng.normal(0, 1, (H // 8, W // 8))
+        img = Image.fromarray(((base - base.min()) / (np.ptp(base) + 1e-9) * 90 + 60).astype("uint8")).resize((W, H), Image.BICUBIC)
+        img = Image.merge("RGB", [img.point(lambda v: v * 1.05), img.point(lambda v: v * 0.92), img.point(lambda v: v * 0.75)])
+        img = img.filter(ImageFilter.GaussianBlur(6))
+        d = ImageDraw.Draw(img)
+        d.ellipse((W * .2, H * .32, W * .8, H * .62), fill=(120, 140, 110))
+        d.ellipse((W * .26, H * .36, W * .74, H * .58), fill=(150, 168, 132))
+        img = img.filter(ImageFilter.GaussianBlur(3))
+    else:
+        img = Image.new("RGB", (W, H), (226, 226, 222))
+        d = ImageDraw.Draw(img)
+        cx, cy, a, b, h = W / 2, H * .44, 430, 250, 260
+        top = [(cx, cy - b), (cx + a, cy), (cx, cy + b), (cx - a, cy)]
+        d.polygon([(cx - a, cy), (cx, cy + b), (cx, cy + b + h), (cx - a, cy + h)], fill=(120, 84, 56))
+        d.polygon([(cx, cy + b), (cx + a, cy), (cx + a, cy + h), (cx, cy + b + h)], fill=(98, 68, 46))
+        for k in range(1, 4):
+            y = h * k / 4
+            d.line([(cx - a, cy + y), (cx, cy + b + y), (cx + a, cy + y)], fill=(140, 104, 70), width=6)
+        d.polygon(top, fill=(108, 142, 78))
+        for _ in range(60):
+            u, v = rng.uniform(-.8, .8, 2)
+            x, y = cx + (u - v) * a / 2, cy + (u + v) * b / 2
+            d.ellipse((x - 14, y - 10, x + 14, y + 10), fill=(86, 120, 62))
+        d.ellipse((cx - a, cy + b + h + 10, cx + a, cy + b + h + 70), fill=(205, 205, 200))
+    d = ImageDraw.Draw(img)
+    f = ImageFont.truetype("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", 30, index=1) \
+        if os.path.exists("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc") else ImageFont.load_default()
+    d.text((40, H - 120), "[샘플용 가짜 그림 · 실제는 AI 이미지]", font=f, fill=(255, 255, 255, 200))
+    img.save(path, quality=92)
+
+
+# ── 내레이션 ────────────────────────────────────────────
+def make_voice(text, wav_path, align_path, mock=False):
+    """wav와 글자별 [시작, 끝] 타이밍을 만든다."""
+    wav_path, align_path = pathlib.Path(wav_path), pathlib.Path(align_path)
+    if wav_path.exists() and align_path.exists():
+        return json.loads(align_path.read_text(encoding="utf-8"))
+    if mock or not os.environ.get("ELEVENLABS_API_KEY"):
+        al = mock_alignment(text)
+        dur = al["end"][-1] + 0.5
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+                        "-t", f"{dur:.2f}", str(wav_path)], check=True)
+    else:
+        def call():
+            r = requests.post(
+                f"https://api.elevenlabs.io/v1/text-to-speech/{CFG['elevenlabs_voice_id']}/with-timestamps",
+                params={"output_format": "mp3_44100_128"},
+                headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "Content-Type": "application/json"},
+                json={"text": text, "model_id": CFG["elevenlabs_model"], "language_code": "ko",
+                      "voice_settings": CFG["voice_settings"]},
+                timeout=300)
+            r.raise_for_status()
+            return r.json()
+        res = _retry(call)
+        mp3 = wav_path.with_suffix(".mp3")
+        mp3.write_bytes(base64.b64decode(res["audio_base64"]))
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(mp3), "-ac", "1", "-ar", "44100", str(wav_path)], check=True)
+        a = res["alignment"]
+        al = {"chars": a["characters"], "start": a["character_start_times_seconds"], "end": a["character_end_times_seconds"]}
+    align_path.write_text(json.dumps(al, ensure_ascii=False), encoding="utf-8")
+    return al
+
+
+def mock_alignment(text, cps=7.2):
+    chars, start, end, t = [], [], [], 0.25
+    for ch in text:
+        d = 0.0 if ch == " " else (0.32 if ch in ",." else 1 / cps)
+        if ch == " ":
+            d = 0.05
+        chars.append(ch); start.append(t); end.append(t + d); t += d
+    return {"chars": chars, "start": start, "end": end}

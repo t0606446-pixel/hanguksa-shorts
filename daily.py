@@ -1,0 +1,96 @@
+"""하루치(3편) 만들고 예약 업로드.
+  python daily.py                  # 오늘 09/15/23시 슬롯 채우기 (GitHub Actions가 새벽에 실행)
+  python daily.py --mock --no-upload --ep 1   # API 없이 1편 템플릿 확인용 렌더
+"""
+import argparse, datetime as dt, json, pathlib, shutil, sys
+from zoneinfo import ZoneInfo
+
+from assets import make_image, make_voice
+from render import render, full_text
+
+ROOT = pathlib.Path(__file__).parent
+CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+KST = ZoneInfo(CFG["timezone"])
+STATE = ROOT / "state.json"
+WORK = ROOT / "work"
+OUT = ROOT / "out"
+
+
+def load_state():
+    if STATE.exists():
+        return json.loads(STATE.read_text(encoding="utf-8"))
+    return {"next_ep": 1, "done_slots": [], "uploads": []}
+
+
+def save_state(s):
+    STATE.write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def build(ep, mock=False):
+    script = json.loads((ROOT / "scripts" / f"ep{ep:03d}.json").read_text(encoding="utf-8"))
+    wd = WORK / f"ep{ep:03d}"
+    wd.mkdir(parents=True, exist_ok=True)
+    print(f"[ep{ep:03d}] {script['yt_title']}")
+    imgs = []
+    for i, sc in enumerate(script["scenes"]):
+        imgs.append(make_image(sc, wd / f"scene{i + 1:02d}.jpg", mock=mock))
+        print(f"  이미지 {i + 1}/{len(script['scenes'])}")
+    text, _ = full_text(script)
+    al = make_voice(text, wd / "voice.wav", wd / "align.json", mock=mock)
+    print("  내레이션 완료")
+    OUT.mkdir(exist_ok=True)
+    out = OUT / f"ep{ep:03d}.mp4"
+    dur = render(script, imgs, wd / "voice.wav", al, out, CFG["series_name"], CFG["bgm_volume_db"])
+    print(f"  렌더 완료 {dur:.1f}s → {out}")
+    return script, out
+
+
+def description(script):
+    d = script["description"].strip()
+    d += f"\n\n📚 {CFG['series_name']} #{script['ep']:03d} · {script['era']}\n매일 09:00 · 15:00 · 23:00 한국사를 한 편씩, 고조선부터 차례대로.\n※ 장면 이미지는 AI로 재현한 것으로 실제 유물·유적과 다를 수 있습니다."
+    return d
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mock", action="store_true", help="API 없이 가짜 그림·무음으로")
+    ap.add_argument("--no-upload", action="store_true")
+    ap.add_argument("--ep", type=int, help="이 편만 렌더")
+    a = ap.parse_args()
+
+    if a.ep:
+        build(a.ep, mock=a.mock)
+        return
+
+    state = load_state()
+    now = dt.datetime.now(KST)
+    today = now.date()
+    for slot in CFG["publish_slots"]:
+        key = f"{today.isoformat()} {slot}"
+        if key in state["done_slots"]:
+            continue
+        hh, mm = map(int, slot.split(":"))
+        when = dt.datetime.combine(today, dt.time(hh, mm), KST)
+        ep = state["next_ep"]
+        if not (ROOT / "scripts" / f"ep{ep:03d}.json").exists():
+            print(f"ep{ep:03d} 대본이 없어요. write_scripts.py가 먼저 돌아야 합니다.")
+            sys.exit(1)
+        script, out = build(ep, mock=a.mock)
+        if a.no_upload:
+            print("  (업로드 생략)")
+        else:
+            from upload import upload
+            future = when - now > dt.timedelta(minutes=20)
+            publish_at = when.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if future else None
+            vid = upload(out, f"{script['yt_title']} #shorts", description(script),
+                         CFG["youtube"]["base_tags"] + script.get("tags", []), CFG, publish_at)
+            print(f"  업로드 완료 https://youtube.com/shorts/{vid}  공개: {publish_at or '즉시'}")
+            state["uploads"].append({"ep": ep, "video_id": vid, "slot": key})
+        state["done_slots"].append(key)
+        state["next_ep"] = ep + 1
+        save_state(state)
+        shutil.rmtree(WORK / f"ep{ep:03d}", ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()

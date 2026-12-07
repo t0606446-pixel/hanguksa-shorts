@@ -109,15 +109,21 @@ def make_voice(text, wav_path, align_path, mock=False):
                         "-t", f"{dur:.2f}", str(wav_path)], check=True)
     else:
         def call():
-            r = requests.post(
-                f"https://api.elevenlabs.io/v1/text-to-speech/{CFG['elevenlabs_voice_id']}/with-timestamps",
-                params={"output_format": "mp3_44100_128"},
-                headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "Content-Type": "application/json"},
-                json={"text": text, "model_id": CFG["elevenlabs_model"], 
-                      "voice_settings": CFG["voice_settings"]},
-                timeout=300)
-            r.raise_for_status()
-            return r.json()
+            url = f"https://api.elevenlabs.io/v1/text-to-speech/{CFG['elevenlabs_voice_id']}/with-timestamps"
+            hdr = {"xi-api-key": os.environ["ELEVENLABS_API_KEY"].strip(), "Content-Type": "application/json"}
+            bodies = [
+                {"text": text, "model_id": CFG["elevenlabs_model"], "voice_settings": CFG["voice_settings"]},
+                {"text": text, "model_id": CFG["elevenlabs_model"]},          # 설정값 문제일 때
+                {"text": text, "model_id": "eleven_multilingual_v2"},          # 모델 문제일 때
+            ]
+            for body in bodies:
+                r = requests.post(url, params={"output_format": "mp3_44100_128"}, headers=hdr, json=body, timeout=300)
+                if r.ok:
+                    return r.json()
+                print(f"  ElevenLabs 거절 {r.status_code}: {r.text[:400]}")
+                if r.status_code not in (400, 422):
+                    break
+            raise SystemExit(f"ElevenLabs 오류 {r.status_code}: {r.text[:600]}")
         res = _retry(call)
         mp3 = wav_path.with_suffix(".mp3")
         mp3.write_bytes(base64.b64decode(res["audio_base64"]))

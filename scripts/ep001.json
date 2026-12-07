@@ -3,35 +3,89 @@
   "era": "고조선",
   "yt_title": "단군왕검은 한 사람이 아니었을 수도 있습니다",
   "description": "삼국유사에는 단군이 1,500년 동안 나라를 다스리고 1,908세까지 살았다고 적혀 있습니다. 그래서 많은 학자들은 '단군왕검'을 한 사람의 이름이 아니라, 제사장(단군)과 임금(왕검)을 합친 지도자의 칭호로 봅니다.\n\n#한국사 #고조선 #단군왕검 #역사쇼츠",
-  "tags": ["고조선", "단군", "단군왕검", "삼국유사"],
-  "scenes": [
-    {"narration": "단군 할아버지, 한 사람이 아니었을 수도 있습니다.",
-     "keyword": "단군왕검", "shot": "closeup",
-     "image_prompt": "An ancient Bronze Age stone altar on a misty mountain top, a polished bronze ceremonial mirror and a bronze dagger resting on it, morning fog drifting."},
-    {"narration": "삼국유사에 따르면 단군은 무려 천오백 년 동안 나라를 다스렸고,",
-     "keyword": "삼국유사", "shot": "closeup",
-     "image_prompt": "An old East Asian woodblock-printed book with stitched binding lying open on a dark wooden desk, candle light, dust in the air, the pages are blank and textured with no readable characters."},
-    {"narration": "천구백여덟 살까지 살았다고 하거든요.",
-     "keyword": "1,908세", "shot": "diorama",
-     "image_prompt": "A Bronze Age hilltop village with thatched pit houses and wooden fences on top of the earth block, smoke rising from hearths."},
-    {"narration": "사람이 그렇게 오래 살 수는 없겠죠. 그래서 많은 학자들은 단군왕검을 한 사람의 이름이 아니라, 직함으로 봅니다.",
-     "keyword": null, "shot": "diorama",
-     "image_prompt": "A circular stone ritual altar on a mountain summit on top of the earth block, a few tiny robed figures gathered around it, a wisp of incense smoke."},
-    {"narration": "단군은 하늘에 제사를 지내는 제사장.",
-     "keyword": "단군 = 제사장", "shot": "closeup",
-     "image_prompt": "Oxidized green bronze ritual bells with eight radiating arms and a bronze mirror on a stone altar, incense smoke rising toward a bright sky."},
-    {"narration": "왕검은 나라를 다스리는 임금.",
-     "keyword": "왕검 = 임금", "shot": "diorama",
-     "image_prompt": "A Bronze Age walled settlement with an earthen rampart, wooden palisade and a larger chieftain's hall in the center, on top of the earth block."},
-    {"narration": "제사와 정치를 한 손에 쥔 지도자를 부르던 말이었던 거죠.",
-     "keyword": null, "shot": "closeup",
-     "image_prompt": "A weathered hand holding a lute-shaped bronze dagger, an ornate bronze mirror blurred in the background, dramatic side light."},
-    {"narration": "그러니까 천오백 년은, 여러 명의 단군이 대를 이어 다스린 시간일 수 있습니다.",
-     "keyword": "여러 명의 단군", "shot": "diorama",
-     "image_prompt": "A long row of stone dolmen tombs stretching across a grassy hillside on top of the earth block, each dolmen slightly different, generations in stone."},
-    {"narration": "다음 편에서는, 곰과 호랑이 이야기에 숨은 진짜 의미를 알려드릴게요.",
-     "keyword": null, "shot": "closeup",
-     "image_prompt": "The dark entrance of a rocky cave at dusk, a small bundle of garlic and dried mugwort resting on a flat stone at the entrance, faint warm light inside."}
+  "tags": [
+    "고조선",
+    "단군",
+    "단군왕검",
+    "삼국유사"
   ],
-  "reviewed": true
+  "scenes": [
+    {
+      "narration": "단군 할아버지, 한 사람이 아니었을 수도 있습니다.",
+      "keyword": "단군왕검",
+      "shot": "diorama",
+      "image_prompt": "A stylized 3D character of an ancient Korean priest-king (Dangun) in white ritual robes and a bronze crown standing at a stone altar on a misty miniature mountain top, a round bronze mirror in his raised hands.",
+      "hud": "기원전 2333년 · 고조선",
+      "motion": "Slow push-in from wide to medium; he lifts the bronze mirror toward the sky and it catches a glint of sunlight, mist drifts across the mountain."
+    },
+    {
+      "narration": "삼국유사에 따르면 단군은 무려 천오백 년 동안 나라를 다스렸고,",
+      "keyword": "삼국유사",
+      "shot": "diorama",
+      "image_prompt": "Inside a tiny wooden Buddhist temple room: a miniature monk 3D character in gray robes (the monk Iryeon) writing with a brush at a low desk, stacks of stitched books around him, candle light; the pages show no readable characters.",
+      "hud": "고려 · 1280년대",
+      "motion": "Camera slowly orbits a little to the right; the monk dips his brush and writes, the candle flame flickers, he turns a page."
+    },
+    {
+      "narration": "천구백여덟 살까지 살았다고 하거든요.",
+      "keyword": "1,908세",
+      "shot": "diorama",
+      "image_prompt": "A Bronze Age hilltop village of thatched pit houses; an elderly priest-king 3D character with an extremely long white beard sits on a wooden throne in the center while tiny villager 3D characters in hemp clothes bow to him.",
+      "hud": "단군 · 1,500년 통치",
+      "motion": "The villagers bow in waves; time-lapse light shifts from morning to dusk while the old king stays seated; smoke rises from the hearths."
+    },
+    {
+      "narration": "사람이 그렇게 오래 살 수는 없겠죠. 그래서 많은 학자들은 단군왕검을 한 사람의 이름이 아니라, 직함으로 봅니다.",
+      "keyword": null,
+      "shot": "diorama",
+      "image_prompt": "A circular stone ritual altar on a miniature mountain summit; a crowd of tiny 3D characters in white robes around it, the priest-king 3D character raising both arms to the sky, incense smoke.",
+      "hud": "단군왕검 = ?",
+      "motion": "Slow crane-up from the crowd to the priest-king; the crowd raises their arms with him; incense smoke swirls upward."
+    },
+    {
+      "narration": "단군은 하늘에 제사를 지내는 제사장.",
+      "keyword": "단군 = 제사장",
+      "shot": "diorama",
+      "image_prompt": "The priest-king 3D character in white ritual robes shaking a Korean Bronze Age eight-pointed bronze rattle (palju-ryeong, a star-shaped bronze disc with eight small bells on its points) above a stone altar, a bronze mirror on the altar, incense smoke rising.",
+      "hud": "단군 = 제사장",
+      "motion": "He shakes the bronze rattle rhythmically, tiny bells tremble, smoke curls; gentle push-in."
+    },
+    {
+      "narration": "왕검은 나라를 다스리는 임금.",
+      "keyword": "왕검 = 임금",
+      "shot": "diorama",
+      "image_prompt": "A Bronze Age walled settlement with an earthen rampart and wooden palisade; the same priest-king 3D character now in a red fur-trimmed cloak and bronze crown stands in front of a large chieftain's hall, giving orders to tiny warrior 3D characters holding bronze spears.",
+      "hud": "왕검 = 임금",
+      "motion": "He points forward and the warriors march out through the gate in a line; banners flutter; slow lateral tracking shot."
+    },
+    {
+      "narration": "제사와 정치를 한 손에 쥔 지도자를 부르던 말이었던 거죠.",
+      "keyword": null,
+      "shot": "diorama",
+      "image_prompt": "A heroic close view of the priest-king 3D character on a hill, holding a lute-shaped bronze dagger in his right hand and a bronze mirror in his left, his white robe and red cloak together.",
+      "hud": "제사장 + 임금",
+      "motion": "Dramatic slow push-in; wind moves his robe and cloak, he raises the dagger and mirror together; light rays behind him."
+    },
+    {
+      "narration": "그러니까 천오백 년은, 여러 명의 단군이 대를 이어 다스린 시간일 수 있습니다.",
+      "keyword": "여러 명의 단군",
+      "shot": "diorama",
+      "image_prompt": "A long row of stone dolmen tombs across a grassy miniature hillside; in front of each dolmen stands a slightly different priest-king 3D character in white robes and bronze crown, from very old to young, like generations.",
+      "hud": "여러 명의 단군",
+      "motion": "Smooth tracking shot along the row of dolmens; each figurine turns its head toward the camera as it passes; soft afternoon light."
+    },
+    {
+      "narration": "다음 편에서는, 곰과 호랑이 이야기에 숨은 진짜 의미를 알려드릴게요.",
+      "keyword": null,
+      "shot": "diorama",
+      "image_prompt": "The dark entrance of a rocky miniature cave at dusk; a cute bear 3D character and a tiger 3D character sit at the entrance facing each other, a small bundle of garlic and dried mugwort on a flat stone between them, warm light inside the cave.",
+      "hud": "다음 편 · 곰과 호랑이",
+      "motion": "The bear sniffs the garlic, the tiger flicks its tail impatiently; slow push-in toward the glowing cave."
+    }
+  ],
+  "reviewed": true,
+  "top_title": [
+    "단군왕검은",
+    "한 사람이 아니다?"
+  ]
 }

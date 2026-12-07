@@ -12,9 +12,9 @@
   "llm_model": "claude-sonnet-5-5",
   "image_model": "gemini-3.1-flash-image-preview",
   "image_style": {
-    "diorama": "Photorealistic 3D render of a miniature diorama: an isometric cutaway block of earth with visible soil and rock layers, sitting on a seamless light gray studio background. Soft global illumination, gentle shadows, ultra detailed textures, tilt-shift miniature feel.",
-    "closeup": "Photorealistic cinematic extreme close-up, shallow depth of field, rich natural textures (weathered stone, aged wood, oxidized bronze), soft directional light, film-like color grading.",
-    "common": "Setting: ancient Korean history, historically plausible materials and architecture. Vertical 9:16 composition with the main subject in the center. Absolutely no text, letters, captions, logos or watermarks."
+    "diorama": "Clean stylized 3D render of an isometric miniature diorama, like a high-end city-builder game or a Blender/Octane render: a cutaway block of earth with visible soil and rock layers floating on a soft warm beige studio background. Smooth clean materials, soft global illumination, gentle ambient occlusion shadows, slight tilt-shift. Use cutaway / cross-section views when it helps show what is inside (inside houses, walls, tombs, underground).",
+    "closeup": "Clean stylized 3D render, close camera inside the same miniature diorama world: smooth clean materials, soft global illumination, shallow depth of field. It must clearly be a 3D miniature world, never a real photo.",
+    "common": "Setting: Korean history with historically accurate Korean costumes, armor, artifacts and architecture. People are small stylized 3D characters (simple friendly faces, game-like proportions) whose role is instantly readable from costume: generals in ornate Korean lamellar armor, helmet and red cape; kings in red royal robes with crown; priests in white ritual robes; monks in gray robes; commoners in plain hemp clothes. Premium, polished look, not cheap or plastic-toy-like. NOT photorealistic: no real human skin, no live action, no photographs. Vertical 9:16 composition, main subject centered, empty sky or background space at the top third for titles. Absolutely no text, letters, captions, logos or watermarks."
   },
   "tts_provider": "elevenlabs",
   "elevenlabs_voice_id": "hjCvGtSCRPyjYwe2lDf1",
@@ -38,5 +38,13 @@
       "한국사공부"
     ]
   },
-  "bgm_volume_db": -24
+  "bgm_volume_db": -24,
+  "video": {
+    "enabled": true,
+    "model": "gemini-omni-1.2-flash",
+    "resolution": "360p",
+    "animate_scenes": 3,
+    "default_motion": "Slow cinematic camera dolly-in; the miniature figurines move naturally and subtly (robes and banners sway, small gestures), smoke and mist drift.",
+    "motion_style": "Keep the exact same clean stylized 3D miniature diorama look as the first frame, like a smooth game-engine or Blender animation: continuous cinematic camera move (fly-in, orbit or crane), characters animate naturally. Never turn it into real people or live action. No text, no captions, no subtitles, no logos. Silent, no music."
+  }
 }

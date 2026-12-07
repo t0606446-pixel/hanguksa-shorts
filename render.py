@@ -67,6 +67,32 @@ def chunks(text, al, maxlen=9):
     return res
 
 
+def scene_timing(script, al, vdur):
+    _, offsets = full_text(script)
+    starts = [0.0] + [first_time(al, o) - 0.15 for o in offsets[1:]]
+    total = max(vdur, al["end"][-1]) + 0.9
+    ends = starts[1:] + [total]
+    return starts, ends, total
+
+
+class ClipReader:
+    """AI 영상 클립을 1080x1920/30fps 프레임으로 차례대로 읽는다(필요한 만큼만)."""
+    def __init__(self, path):
+        vf = f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps={FPS}"
+        self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(path), "-an", "-vf", vf,
+                                   "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+        self.k, self.last = -1, None
+
+    def get(self, k):
+        while self.k < k:
+            buf = self.p.stdout.read(W * H * 3)
+            if len(buf) < W * H * 3:
+                break  # 클립이 짧으면 마지막 프레임 유지
+            self.last = Image.frombytes("RGB", (W, H), buf)
+            self.k += 1
+        return self.last
+
+
 # ── 그래픽 조각 ────────────────────────────────────────
 def text_sprite(txt, size, fill=(255, 255, 255, 255), stroke=10, shadow=14, maxw=W - 120):
     f = font(size)
@@ -93,6 +119,35 @@ def pill_sprite(txt):
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((0, 0, w - 1, h - 1), radius=31, fill=(0, 0, 0, 120))
     d.text((24 - bb[0], (h - (bb[3] - bb[1])) / 2 - bb[1]), txt, font=f, fill=(255, 255, 255, 235))
+    return img
+
+
+def hud_sprite(main, sub):
+    f1, f2 = font(44, "bold"), font(28, "bold")
+    b1, b2 = f1.getbbox(main), (f2.getbbox(sub) if sub else (0, 0, 0, 0))
+    w = max(b1[2] - b1[0], b2[2] - b2[0]) + 80
+    h = 120
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(sh)
+    d.text(((w - (b1[2] - b1[0])) / 2 - b1[0], 18 - b1[1]), main, font=f1, fill=(0, 0, 0, 200))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+    d = ImageDraw.Draw(img)
+    d.text(((w - (b1[2] - b1[0])) / 2 - b1[0], 14 - b1[1]), main, font=f1, fill=(255, 214, 140, 255))
+    if sub:
+        d.text(((w - (b2[2] - b2[0])) / 2 - b2[0], 76 - b2[1]), sub, font=f2, fill=(255, 255, 255, 170))
+    return img
+
+
+def title_sprite(lines):
+    """상단 고정 제목 2줄 (노랑 / 빨강, 굵은 테두리)"""
+    cols = [(255, 222, 0, 255), (255, 70, 70, 255)]
+    parts = [text_sprite(t, 86, fill=cols[k % 2], stroke=9, shadow=10, maxw=W - 100) for k, t in enumerate(lines)]
+    h = sum(p.height for p in parts) - 40 * (len(parts) - 1)
+    img = Image.new("RGBA", (W, h), (0, 0, 0, 0))
+    y = 0
+    for p in parts:
+        img.alpha_composite(p, ((W - p.width) // 2, y)); y += p.height - 40
     return img
 
 
@@ -202,26 +257,34 @@ def write_wav(path, x):
 
 
 # ── 렌더 ──────────────────────────────────────────────
-def render(script, images, voice_wav, al, out_path, series_name="한국사 한 컷", bgm_db=-24, only_frames=None):
+def render(script, images, voice_wav, al, out_path, series_name="한국사 한 컷", bgm_db=-24, only_frames=None, clips=None):
     text, offsets = full_text(script)
     voice = read_wav(voice_wav)
     vdur = len(voice) / SR
-    starts = [0.0] + [first_time(al, o) - 0.15 for o in offsets[1:]]
-    total = max(vdur, al["end"][-1]) + 0.9
-    ends = starts[1:] + [total]
+    starts, ends, total = scene_timing(script, al, vdur)
+    clips = clips or [None] * len(images)
+    readers = {}
     caps = chunks(text, al)
 
     ims = [prep_image(p) for p in images]
     kinds = [(script["ep"] + i) % 4 for i in range(len(ims))]
-    kw = [text_sprite(sc["keyword"], 150, fill=(255, 255, 255, 235), stroke=6, shadow=18) if sc.get("keyword") else None
+    kw = [text_sprite(sc["keyword"], 120, fill=(255, 255, 255, 240), stroke=5, shadow=20) if sc.get("keyword") else None
           for sc in script["scenes"]]
-    cap_sprites = {c[0]: text_sprite(c[0], 84) for c in caps}
-    pill = pill_sprite(f"{series_name} #{script['ep']:03d} · {script['era']}")
+    cap_sprites = {c[0]: text_sprite(c[0], 70, stroke=6, shadow=12) for c in caps}
+    title = title_sprite(script["top_title"]) if script.get("top_title") else None
+    sub = "" if script.get("top_title") else f"{series_name} #{script['ep']:03d}"
+    huds = [hud_sprite(sc.get("hud") or script["era"], sub) for sc in script["scenes"]]
 
     def scene_frame(i, t):
+        lt = max(0.0, t - starts[i] + XFADE / 2)
+        if clips[i]:
+            if i not in readers:
+                readers[i] = ClipReader(clips[i])
+            fr = readers[i].get(int(lt * FPS))
+            if fr is not None:
+                return fr
         d0 = ends[i] - starts[i] + XFADE
-        u = min(1, max(0, (t - starts[i] + XFADE / 2) / d0))
-        return kenburns(ims[i], u, kinds[i])
+        return kenburns(ims[i], min(1, lt / d0), kinds[i])
 
     def frame(t):
         i = max(k for k in range(len(starts)) if starts[k] <= t + 1e-6)
@@ -235,7 +298,12 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
         img = img.convert("RGBA")
         # 아래쪽 살짝 어둡게 (자막 가독성)
         img.alpha_composite(GRAD)
-        img.alpha_composite(pill, ((W - pill.width) // 2, 150))
+        hs = huds[i]
+        if title is not None:
+            img.alpha_composite(title, (0, 120))
+            img.alpha_composite(hs, ((W - hs.width) // 2, 120 + title.height - 10))
+        else:
+            img.alpha_composite(hs, ((W - hs.width) // 2, 170))
         # 키워드
         if kw[i] is not None:
             lt = t - starts[i]
@@ -246,7 +314,7 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
                 sp = sp.resize((int(sp.width * s), int(sp.height * s)), Image.BICUBIC)
             if a < 1:
                 sp = sp.copy(); sp.putalpha(sp.getchannel("A").point(lambda v: int(v * a)))
-            img.alpha_composite(sp, ((W - sp.width) // 2, 330 - sp.height // 2 + int((1 - a) * 20)))
+            img.alpha_composite(sp, ((W - sp.width) // 2, (640 if title is not None else 400) - sp.height // 2 + int((1 - a) * 20)))
         # 자막
         for label, s0, e0 in caps:
             if s0 <= t < e0:
@@ -255,7 +323,7 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
                 if lt < 0.12:
                     sc = 0.86 + 0.14 * (lt / 0.12)
                     sp = sp.resize((int(sp.width * sc), int(sp.height * sc)), Image.BICUBIC)
-                img.alpha_composite(sp, ((W - sp.width) // 2, 1190 - sp.height // 2))
+                img.alpha_composite(sp, ((W - sp.width) // 2, 1280 - sp.height // 2))
                 break
         return img.convert("RGB")
 
@@ -274,6 +342,8 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
     for f in range(nf):
         ff.stdin.write(frame(f / FPS).tobytes())
     ff.stdin.close()
+    for r in readers.values():
+        r.p.kill()
     if ff.wait() != 0:
         raise RuntimeError("ffmpeg 실패")
     tmp.rename(out_path)

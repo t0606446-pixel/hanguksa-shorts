@@ -96,6 +96,67 @@ def mock_image(scene, path):
     img.save(path, quality=92)
 
 
+# ── AI 영상 (그림 → 움직이는 클립) ────────────────────────
+def _find_video_b64(obj):
+    if isinstance(obj, dict):
+        if obj.get("type") == "video" and obj.get("data"):
+            return obj["data"]
+        for v in obj.values():
+            r = _find_video_b64(v)
+            if r:
+                return r
+    elif isinstance(obj, list):
+        for v in obj:
+            r = _find_video_b64(v)
+            if r:
+                return r
+    return None
+
+
+def make_clip(scene, image_path, seconds, path, mock=False):
+    """장면 그림을 첫 프레임으로 seconds초짜리 미니어처 영상 클립 생성 (Gemini Omni Flash)."""
+    path = pathlib.Path(path)
+    if path.exists():
+        return path
+    vc = CFG["video"]
+    seconds = int(min(15, max(3, math.ceil(seconds))))
+    motion = scene.get("motion") or vc["default_motion"]
+    prompt = (f"{seconds} second, 9:16 vertical video. Use the image as the first frame. {motion} "
+              f"{vc['motion_style']}")
+    if mock or not os.environ.get("GEMINI_API_KEY"):
+        # 확인용: 천천히 다가가는 카메라
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", str(image_path), "-t", str(seconds),
+                        "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+                               "zoompan=z='1+0.0015*on':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=720x1280:fps=30",
+                        "-pix_fmt", "yuv420p", str(path)], check=True)
+        return path
+    img_b64 = base64.b64encode(pathlib.Path(image_path).read_bytes()).decode()
+
+    def call():
+        r = requests.post(
+            "https://generativelanguage.googleapis.com/v1beta/interactions",
+            headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"].strip(), "Content-Type": "application/json"},
+            json={"model": vc["model"],
+                  "input": [{"type": "image", "data": img_b64, "mime_type": "image/jpeg"},
+                            {"type": "text", "text": prompt}],
+                  "response_format": {"type": "video", "aspect_ratio": "9:16",
+                                      "duration": f"{seconds}s", "resolution": vc["resolution"]},
+                  "background": False, "store": False, "stream": False},
+            timeout=900)
+        if 400 <= r.status_code < 500 and r.status_code != 429:
+            raise SystemExit(f"Gemini 영상 오류 {r.status_code}: {r.text[:600]}")
+        r.raise_for_status()
+        data = _find_video_b64(r.json())
+        if not data:
+            raise RuntimeError("응답에 영상이 없음: " + r.text[:300])
+        return base64.b64decode(data)
+    raw = _retry(call, tries=3)
+    tmp = path.with_suffix(".part.mp4")
+    tmp.write_bytes(raw)
+    tmp.rename(path)
+    return path
+
+
 # ── 내레이션 ────────────────────────────────────────────
 def make_voice(text, wav_path, align_path, mock=False):
     """wav와 글자별 [시작, 끝] 타이밍을 만든다."""

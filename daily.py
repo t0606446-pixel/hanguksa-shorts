@@ -5,8 +5,8 @@
 import argparse, datetime as dt, json, pathlib, shutil, sys
 from zoneinfo import ZoneInfo
 
-from assets import make_image, make_voice
-from render import render, full_text
+from assets import make_image, make_voice, make_clip
+from render import render, full_text, scene_timing, read_wav, SR, XFADE
 
 ROOT = pathlib.Path(__file__).parent
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -39,16 +39,28 @@ def build(ep, mock=False):
     for i, sc in enumerate(script["scenes"]):
         imgs.append(make_image(sc, wd / f"scene{i + 1:02d}.jpg", mock=mock))
         print(f"  이미지 {i + 1}/{len(script['scenes'])}")
+    clips = [None] * len(imgs)
+    if CFG.get("video", {}).get("enabled"):
+        vdur = len(read_wav(wd / "voice.wav")) / SR
+        starts, ends, _ = scene_timing(script, al, vdur)
+        n_anim = CFG["video"].get("animate_scenes", "all")
+        n_anim = len(imgs) if n_anim == "all" else int(n_anim)
+        for i, sc in enumerate(script["scenes"]):
+            if i >= n_anim:
+                break  # 나머지 장면은 그림 + 카메라 무빙
+            need = ends[i] - starts[i] + XFADE + 0.4
+            clips[i] = make_clip(sc, imgs[i], need, wd / f"clip{i + 1:02d}.mp4", mock=mock)
+            print(f"  영상 {i + 1}/{len(imgs)} ({need:.1f}s)")
     OUT.mkdir(exist_ok=True)
     out = OUT / f"ep{ep:03d}.mp4"
-    dur = render(script, imgs, wd / "voice.wav", al, out, CFG["series_name"], CFG["bgm_volume_db"])
+    dur = render(script, imgs, wd / "voice.wav", al, out, CFG["series_name"], CFG["bgm_volume_db"], clips=clips)
     print(f"  렌더 완료 {dur:.1f}s → {out}")
     return script, out
 
 
 def description(script):
     d = script["description"].strip()
-    d += f"\n\n📚 {CFG['series_name']} #{script['ep']:03d} · {script['era']}\n매일 09:00 · 15:00 · 23:00 한국사를 한 편씩, 고조선부터 차례대로.\n※ 장면 이미지는 AI로 재현한 것으로 실제 유물·유적과 다를 수 있습니다."
+    d += f"\n\n📚 {CFG['series_name']} #{script['ep']:03d} · {script['era']}\n고조선부터 차례대로, 한 장면씩 쌓아가는 한국사.\n※ 장면 이미지는 AI로 재현한 것으로 실제 유물·유적과 다를 수 있습니다."
     return d
 
 

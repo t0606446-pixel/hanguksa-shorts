@@ -28,12 +28,19 @@ def _retry(fn, tries=4):
 
 
 # ── 이미지 ──────────────────────────────────────────────
-def make_image(scene, path, mock=False):
+def make_image(scene, path, mock=False, ref=None):
+    """ref: 앞 장면 그림. 넣으면 같은 그림체·같은 인물 얼굴/복장으로 이어 그림."""
     path = pathlib.Path(path)
     if path.exists():
         return path
     st = CFG["image_style"]
     prompt = f"{scene['image_prompt']}\n\n{st[scene.get('shot', 'diorama')]}\n{st['common']}"
+    parts = [{"text": prompt}]
+    if ref and pathlib.Path(ref).exists():
+        parts = [{"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(pathlib.Path(ref).read_bytes()).decode()}},
+                 {"text": "The image above is the previous scene of the same short film. Create a NEW scene (new composition and camera angle) "
+                          "that keeps exactly the same art style, color palette, lighting, materials and the same character designs "
+                          "(same faces, hair and costumes) for any recurring character. Do not copy the layout.\n\nNEW SCENE:\n" + prompt}]
     if mock or not os.environ.get("GEMINI_API_KEY"):
         mock_image(scene, path)
         return path
@@ -43,7 +50,7 @@ def make_image(scene, path, mock=False):
         r = requests.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"},
-            json={"contents": [{"parts": [{"text": prompt}]}],
+            json={"contents": [{"parts": parts}],
                   "generationConfig": {"responseModalities": ["IMAGE"],
                                        "imageConfig": {"aspectRatio": "9:16"}}},
             timeout=180)

@@ -58,5 +58,6 @@
     },
     "text_usd_per_m_in": 2.0,
     "text_usd_per_m_out": 12.0
-  }
+  },
+  "fact_check_search": true
 }

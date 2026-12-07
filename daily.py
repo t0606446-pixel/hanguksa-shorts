@@ -26,8 +26,35 @@ def save_state(s):
     STATE.write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+CTA_LINES = [
+    "고조선부터 차례대로 쌓아가는 중이니까, 다음 이야기 놓치기 싫으면 구독해 두세요.",
+    "여기까지 재밌으셨다면 좋아요 한 번 눌러주세요. 다음 편 만드는 데 큰 힘이 됩니다.",
+    "역사 순서대로 하나씩 올라가고 있어요. 구독해 두시면 다음 장면이 바로 이어집니다.",
+    "이런 이야기 좋아하신다면 좋아요, 궁금한 인물이 있다면 댓글로 남겨주세요.",
+    "구독 눌러두시면, 반만년 역사를 처음부터 같이 걸어갈 수 있어요.",
+    "재밌게 보셨다면 좋아요와 구독, 그게 다음 편을 만드는 힘이 됩니다.",
+]
+
+
+def add_cta(script):
+    """대본에 구독·좋아요 멘트가 없으면 마지막(예고) 장면 바로 앞에 자연스럽게 한 문장 넣기"""
+    if script.get("cta_text"):
+        return script
+    for sc in script["scenes"]:
+        if any(k in sc["narration"] for k in ("구독", "좋아요")):
+            script["cta_text"] = next((x for x in sc["narration"].replace("!", ".").split(".") if "구독" in x or "좋아요" in x), "").strip()
+            return script
+    line = CTA_LINES[(script["ep"] - 1) % len(CTA_LINES)]
+    target = script["scenes"][-2] if len(script["scenes"]) >= 2 else script["scenes"][-1]
+    target["narration"] = target["narration"].rstrip() + " " + line
+    script["cta_text"] = line
+    return script
+
+
 def build(ep, mock=False):
     script = json.loads((ROOT / "scripts" / f"ep{ep:03d}.json").read_text(encoding="utf-8"))
+    if CFG.get("cta", True):
+        script = add_cta(script)
     wd = WORK / f"ep{ep:03d}"
     wd.mkdir(parents=True, exist_ok=True)
     print(f"[ep{ep:03d}] {script['yt_title']}")
@@ -38,7 +65,8 @@ def build(ep, mock=False):
     print("  내레이션 완료")
     imgs = []
     for i, sc in enumerate(script["scenes"]):
-        imgs.append(make_image(sc, wd / f"scene{i + 1:02d}.jpg", mock=mock))
+        ref = imgs[0] if (imgs and CFG.get("style_reference", True)) else None  # 1장면 그림을 기준으로 통일
+        imgs.append(make_image(sc, wd / f"scene{i + 1:02d}.jpg", mock=mock, ref=ref))
         print(f"  이미지 {i + 1}/{len(script['scenes'])}")
     clips = [None] * len(imgs)
     if CFG.get("video", {}).get("enabled"):

@@ -14,10 +14,20 @@ LLM_USD = [0.0]
 
 STYLE_GUIDE = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 톤: 차분한 존댓말 해설, '~거든요', '~죠', '~습니다'.
 형식 규칙:
+- 주제는 '와 의외다' 포인트 하나에 집중. 교과서 설명조 금지, 시청자가 몰랐을 디테일(숫자, 기록 속 한 줄, 발굴 뒷이야기)을 꼭 넣는다.
 - 첫 문장은 3초 안에 궁금증을 만드는 훅. "~처럼 보이지만 사실 ~", "~였을 수도 있습니다" 같은 반전형.
-- 전체 내레이션 220~300자(약 35~45초). 장면 5~6개, 장면마다 내레이션 1~3문장. 앞 3장면이 영상으로 움직이니 가장 볼거리 있는 장면을 앞에 둔다.
+- 전체 내레이션 220~300자(약 35~45초). 장면 6~7개, 장면마다 내레이션 1~2문장(3~7초). 앞 3장면이 영상으로 움직이니 가장 볼거리 있는 장면을 앞에 둔다.
+- [그림-말 일치, 가장 중요] 화면은 그 순간 들리는 말을 그대로 보여준다. 장면을 나누는 기준은 '그림이 바뀌어야 하는 지점'.
+  · 내레이션에 나오는 주어(누가)·대상(무엇을)·장소(어디서)가 image_prompt에 반드시 그대로 등장한다.
+  · 내레이션의 동사(다스렸다, 쌓았다, 쳐들어왔다)가 motion에 동작으로 나온다.
+  · 숫자·개념("천오백 년", "제사장")은 눈에 보이게 바꾼다: 세월=해와 달이 빠르게 지나감·노인이 됨, 많다=줄지어 선 무리, 비교=나란히 두 개.
+  · 한 장면에 서로 다른 그림 두 개를 말하지 않는다(두 개면 장면을 나눈다).
+  · 장면이 바뀔 때도 같은 주인공·같은 장소는 같은 모습으로 이어지게 묘사한다.
 - 마지막 장면은 다음 편 예고 한 줄(다음 편 주제는 아래에 준다).
-- 숫자는 TTS가 읽기 쉽게 한글로 풀어서(예: 천오백 년, 기원전 백팔 년).
+- 마지막 장면 바로 앞 장면 끝에 구독·좋아요 멘트를 딱 한 문장, 이야기 흐름에 녹여서 넣는다(매 편 표현을 다르게, 강요·구걸 말투 금지).
+  예: "고조선부터 차례대로 쌓아가는 중이니까, 다음 이야기 놓치기 싫으면 구독해 두세요." 그 문장을 최상위 필드 "cta_text"에도 그대로 적는다.
+- narration 속 숫자는 TTS가 읽기 쉽게 한글로 풀어서(예: 천오백 년, 기원전 백팔 년). 자막에는 시스템이 자동으로 1,500년처럼 숫자로 바꿔 보여준다.
+- 화면에 글자로만 보이는 hud·top_title·keyword는 아라비아 숫자로(예: "기원전 108년", "1,500년").
 - keyword: 자막 바로 위에 노란 라벨로 띄울 2~8자 핵심어(없으면 null). 장면 절반 정도만.
 - shot: "diorama"(잘라낸 땅 위의 미니어처 장면) 또는 "closeup"(유물·재질 클로즈업). 섞어서.
 - image_prompt: 영어. 장면 묘사만(미니어처 스타일 문구는 시스템이 붙임). 장면마다 '누가 무엇을 하는지' 한눈에 보이게 쓴다.
@@ -35,22 +45,31 @@ STYLE_GUIDE = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 톤:
 - 설화는 설화라고 밝힌다(예: 삼국유사에 따르면).
 출력: JSON 하나만. 스키마는 예시와 동일(ep, era, yt_title, description, tags, scenes[narration, keyword, shot, image_prompt])."""
 
-REVIEW_GUIDE = """너는 한국사 감수자다. 아래 쇼츠 대본의 사실 관계를 검토해라.
+REVIEW_GUIDE = """너는 한국사 감수자다. 아래 쇼츠 대본의 사실 관계를 구글 검색으로 하나하나 확인해라(사료명, 연도, 숫자, 인물, 지명).
+- 검색으로 확인되지 않는 주장은 빼거나 "~라는 기록이 있습니다", "~라는 해석이 있습니다"로 낮춰라.
 - 틀렸거나 근거가 약한 서술을 고치고, 해석이 갈리는 부분은 표현을 완화해라.
 - 형식 규칙(길이·장면 수·숫자 한글 표기)은 유지.
+- 장면마다 "이 그림만 보고도 지금 나오는 말이 무슨 뜻인지 알겠는가?"를 확인해서, 아니면 image_prompt·motion을 말과 맞게 고쳐라.
 출력: 고친 대본 JSON 하나만. 맨 끝에 "review_notes" 필드(고친 점 요약, 한국어)를 추가."""
 
 
-def claude(system, user, max_tokens=4000):
-    """대본용 LLM 호출. config의 llm_provider가 gemini면 Gemini, anthropic이면 Claude."""
+def claude(system, user, max_tokens=4000, search=False):
+    """대본용 LLM 호출. config의 llm_provider가 gemini면 Gemini, anthropic이면 Claude.
+    search=True면 Gemini가 구글 검색으로 사실을 확인하면서 답한다(감수용)."""
     if CFG.get("llm_provider", "gemini") == "gemini":
+        gen = {"maxOutputTokens": 16000}
+        body = {"systemInstruction": {"parts": [{"text": system}]},
+                "contents": [{"role": "user", "parts": [{"text": user}]}], "generationConfig": gen}
+        if search:
+            body["tools"] = [{"google_search": {}}]
+        else:
+            gen["responseMimeType"] = "application/json"
         r = requests.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{CFG['gemini_text_model']}:generateContent",
             headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"},
-            json={"systemInstruction": {"parts": [{"text": system}]},
-                  "contents": [{"role": "user", "parts": [{"text": user}]}],
-                  "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 16000}},
-            timeout=300)
+            json=body, timeout=300)
+        if search and r.status_code == 400:  # 검색 도구를 못 쓰는 경우 검색 없이
+            return claude(system, user, max_tokens, search=False)
         r.raise_for_status()
         um = r.json().get("usageMetadata", {})
         pr = CFG["pricing"]
@@ -98,7 +117,9 @@ def extend_outline():
         return False
     recent = "\n".join(f"- {e[0]} / {e[1]}" for e in eps[-20:])
     out = claude(
-        "너는 한국사 쇼츠 시리즈 기획자다. 시간 순서대로, 한 편에 한 가지 '의외의 사실'을 다룬다. 널리 인정된 사실만.",
+        "너는 한국사 쇼츠 시리즈 기획자다. 시간 순서대로, 한 편에 한 가지 '와, 이런 게 있었어?' 싶은 의외의 사실을 다룬다. "
+        "교과서 단골(왕 업적 나열, 누구나 아는 전투)은 피하고 생활사·기묘한 기록·발굴 뒷이야기·숫자로 놀라운 사실·통념 뒤집기를 고른다. "
+        "실록·삼국사기·중국 사서 등 사료나 발굴로 확인되는 것만. 해석이 갈리는 건 훅 방향에 '해석'이라고 적는다.",
         f"지금까지 마지막 20편:\n{recent}\n\n'{target}' 시대 주제 15개를 시간 순서로 제안해. "
         '출력: {"items": [["시대", "주제(20자 이내)", "훅 방향"], ...]} JSON만.')
     extra = json.loads(EXTRA.read_text(encoding="utf-8")) if EXTRA.exists() else []
@@ -120,8 +141,8 @@ def write_one(n):
                    f"예시 대본(1편):\n{example}\n\n"
                    f"이번 편: {n}편 / 시대: {era} / 주제: {topic} / 훅 방향: {angle}\n"
                    f"직전 편 제목들: {prev}\n다음 편 주제(예고용): {nxt}\n대본 JSON을 써줘. ep는 {n}.")
-    final = claude(REVIEW_GUIDE, json.dumps(draft, ensure_ascii=False))
-    final["ep"], final["era"], final["reviewed"] = n, era, False
+    final = claude(REVIEW_GUIDE, json.dumps(draft, ensure_ascii=False), search=CFG.get("fact_check_search", True))
+    final["ep"], final["era"], final["reviewed"], final["topic"] = n, era, False, topic
     final["script_cost_usd"] = round(LLM_USD[0], 4)
     (SCRIPTS / f"ep{n:03d}.json").write_text(json.dumps(final, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"ep{n:03d} 작성: {final['yt_title']}  ({final.get('review_notes', '')[:60]})")
@@ -136,9 +157,17 @@ def main():
     while len(all_episodes()) < upto + 1:
         if not extend_outline():
             break
-    for n in range(1, min(upto, len(all_episodes())) + 1):
-        if not (SCRIPTS / f"ep{n:03d}.json").exists():
-            write_one(n)
+    eps = all_episodes()
+    for n in range(1, min(upto, len(eps)) + 1):
+        f = SCRIPTS / f"ep{n:03d}.json"
+        if f.exists():
+            if n <= 2:
+                continue
+            old = json.loads(f.read_text(encoding="utf-8"))
+            if old.get("topic") == eps[n - 1][1] or old.get("reviewed"):
+                continue  # 순서표 주제 그대로거나 사람이 확인한 대본이면 유지
+            print(f"ep{n:03d}: 주제가 바뀌어 새로 씀")
+        write_one(n)
 
 
 if __name__ == "__main__":

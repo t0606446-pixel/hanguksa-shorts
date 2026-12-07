@@ -31,13 +31,14 @@ def build(ep, mock=False):
     wd = WORK / f"ep{ep:03d}"
     wd.mkdir(parents=True, exist_ok=True)
     print(f"[ep{ep:03d}] {script['yt_title']}")
+    # 목소리 먼저: 실패해도 그림 값(유료)을 안 쓰게
+    text, _ = full_text(script)
+    al = make_voice(text, wd / "voice.wav", wd / "align.json", mock=mock)
+    print("  내레이션 완료")
     imgs = []
     for i, sc in enumerate(script["scenes"]):
         imgs.append(make_image(sc, wd / f"scene{i + 1:02d}.jpg", mock=mock))
         print(f"  이미지 {i + 1}/{len(script['scenes'])}")
-    text, _ = full_text(script)
-    al = make_voice(text, wd / "voice.wav", wd / "align.json", mock=mock)
-    print("  내레이션 완료")
     OUT.mkdir(exist_ok=True)
     out = OUT / f"ep{ep:03d}.mp4"
     dur = render(script, imgs, wd / "voice.wav", al, out, CFG["series_name"], CFG["bgm_volume_db"])

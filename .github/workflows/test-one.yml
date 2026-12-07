@@ -1,5 +1,6 @@
 name: test-one-episode
 
+# Actions 탭에서 수동 실행: 1편을 실제 AI 그림 + 목소리로 만들어 다운로드할 수 있게 저장 (유튜브 업로드 안 함)
 on:
   workflow_dispatch:
     inputs:

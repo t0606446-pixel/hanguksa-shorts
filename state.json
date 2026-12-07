@@ -1,14 +1,22 @@
 {
- "next_ep": 4,
+ "next_ep": 3,
+ "skip_eps": [
+  4
+ ],
  "done_slots": [],
  "uploads": [
   {
    "ep": 1,
    "video_id": "manual",
    "slot": "수동 업로드"
+  },
+  {
+   "ep": 2,
+   "video_id": "manual",
+   "slot": "수동 업로드"
   }
  ],
  "costs_krw": {
-  "2026-12": 1633
+  "2026-12": 4000
  }
 }

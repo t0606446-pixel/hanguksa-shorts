@@ -40,3 +40,12 @@ def send(out_mp4, title, card_text):
     except Exception as e:  # 알림 실패가 제작을 막지 않게
         print("  텔레그램 전송 실패:", e)
         return False
+
+
+def send_text(text):
+    tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(), os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if tok and chat:
+        try:
+            requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", data={"chat_id": chat, "text": text[:4000]}, timeout=60)
+        except Exception as e:
+            print("  텔레그램 전송 실패:", e)

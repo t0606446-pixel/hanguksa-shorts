@@ -137,10 +137,15 @@ def write_one(n):
     prev = [json.loads((SCRIPTS / f"ep{k:03d}.json").read_text(encoding="utf-8"))["yt_title"]
             for k in range(max(1, n - 3), n) if (SCRIPTS / f"ep{k:03d}.json").exists()]
     LLM_USD[0] = 0.0
+    prev_teaser = ""
+    pf = SCRIPTS / f"ep{n - 1:03d}.json"
+    if pf.exists():
+        prev_teaser = json.loads(pf.read_text(encoding="utf-8"))["scenes"][-1]["narration"]
     draft = claude(STYLE_GUIDE,
                    f"예시 대본(1편):\n{example}\n\n"
                    f"이번 편: {n}편 / 시대: {era} / 주제: {topic} / 훅 방향: {angle}\n"
-                   f"직전 편 제목들: {prev}\n다음 편 주제(예고용): {nxt}\n대본 JSON을 써줘. ep는 {n}.")
+                   f"직전 편 제목들: {prev}\n직전 편 마지막 예고(시청자에게 이미 약속한 내용, 이번 편이 반드시 이 내용이어야 함): {prev_teaser}\n"
+                   f"다음 편 주제(예고용): {nxt}\n대본 JSON을 써줘. ep는 {n}.")
     final = claude(REVIEW_GUIDE, json.dumps(draft, ensure_ascii=False), search=CFG.get("fact_check_search", True))
     final["ep"], final["era"], final["reviewed"], final["topic"] = n, era, False, topic
     final["script_cost_usd"] = round(LLM_USD[0], 4)

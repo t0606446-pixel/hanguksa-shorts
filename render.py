@@ -64,8 +64,8 @@ def chunks(text, al, maxlen=9):
         if cur and cur_len + clean_len > maxlen:
             out.append(cur); cur = []
         cur.append(w)
-        if w[0].endswith((",", ".", "?", "!")):
-            out.append(cur); cur = []
+        if w[0].endswith((".", "?", "!")) or (w[0].endswith(",") and len(w[0].strip(",")) >= 3 and sum(len(x[0]) for x in cur) >= 6):
+            out.append(cur); cur = []  # 쉼표에서는 너무 짧은 조각('비,')만 남지 않게
     if cur:
         out.append(cur)
     res = []
@@ -246,6 +246,18 @@ def kenburns(im, t, kind):
     return im.transform((W, H), Image.EXTENT, box, Image.BICUBIC)
 
 
+def kenburns_close(im, t, kind):
+    """같은 그림의 가운데를 1.35배 당겨서 다른 컷처럼"""
+    iw, ih = im.size
+    base_w, base_h = iw / 1.16, ih / 1.16
+    z = 1.35 + 0.06 * t
+    dx = (-0.03 + 0.06 * t) if kind % 2 else (0.03 - 0.06 * t)
+    cw, ch = base_w / z, base_h / z
+    cx = min(max(iw / 2 + dx * base_w, cw / 2), iw - cw / 2)
+    cy = min(max(ih * 0.56, ch / 2), ih - ch / 2)  # 인물이 있는 아래쪽 중심
+    return im.transform((W, H), Image.EXTENT, (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2), Image.BICUBIC)
+
+
 # ── 오디오 ─────────────────────────────────────────────
 SR = 44100
 
@@ -363,6 +375,11 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
             if fr is not None:
                 return fr
         d0 = ends[i] - starts[i] + XFADE
+        if d0 > 4.8:  # 긴 정지 장면은 두 컷으로: 전체 → 가까이
+            half = d0 / 2
+            if lt < half:
+                return kenburns(ims[i], lt / half, kinds[i])
+            return kenburns_close(ims[i], (lt - half) / half, (kinds[i] + 1) % 4)
         return kenburns(ims[i], min(1, lt / d0), kinds[i])
 
     def frame(t):

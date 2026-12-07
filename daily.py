@@ -148,6 +148,17 @@ def main():
         hh, mm = map(int, slot.split(":"))
         when = dt.datetime.combine(today, dt.time(hh, mm), KST)
         ep = state["next_ep"]
+        while ep in state.get("skip_eps", []):  # 이미 만들어 둔 편은 건너뛰기
+            ep += 1
+        month = now.strftime("%Y-%m")
+        spent = state.get("costs_krw", {}).get(month, 0)
+        budget = CFG.get("monthly_budget_krw")
+        if budget and spent + 1200 > budget:  # 한 편 더 만들면 예산을 넘으면 멈춤
+            msg = f"⛔ 이번 달 예산 {budget:,}원에 도달해서 제작을 멈췄어요 (현재 약 {spent:,}원). 다음 달 1일에 자동으로 다시 시작해요."
+            print(msg)
+            from notify import send_text
+            send_text(msg)
+            break
         if not (ROOT / "scripts" / f"ep{ep:03d}.json").exists():
             print(f"ep{ep:03d} 대본이 없어요. write_scripts.py가 먼저 돌아야 합니다.")
             sys.exit(1)

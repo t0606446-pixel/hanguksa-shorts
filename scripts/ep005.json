@@ -1,0 +1,70 @@
+{
+ "ep": 5,
+ "era": "고조선",
+ "yt_title": "수십 톤 고인돌 하나로 알 수 있는 족장의 진짜 권력",
+ "description": "거대한 고인돌의 덮개돌은 단순한 무덤 뚜껑이 아닙니다. 무거운 돌을 옮기기 위해 동원된 사람의 수가 곧 그 통치자의 막강한 권력을 의미했죠. 팔십 톤짜리 고인돌을 만들기 위해서는 과연 몇 명의 사람들이 필요했을까요?\n\n#한국사 #고조선 #청동기시대 #고인돌 #역사쇼츠",
+ "tags": [
+  "고조선",
+  "청동기시대",
+  "고인돌",
+  "군장",
+  "권력"
+ ],
+ "scenes": [
+  {
+   "narration": "거대한 고인돌 덮개돌, 단순한 무덤 뚜껑처럼 보이지만 사실 권력의 크기를 보여주는 성적표였습니다.",
+   "keyword": "권력의 크기",
+   "shot": "diorama",
+   "image_prompt": "A massive table-style dolmen on a grassy miniature hill; a stylized 3D character of a powerful Bronze Age chieftain in a red fur-trimmed cloak and a bronze mirror on his chest stands proudly on top of the huge capstone, looking down at his territory.",
+   "hud": "청동기 시대 · 한반도",
+   "motion": "Slow crane-up from the base of the dolmen to the chieftain; he raises a bronze dagger, wind blows his red cloak."
+  },
+  {
+   "narration": "수십 톤짜리 돌을 옮기려면 대체 몇 명이 필요할까요? 보통 돌 일 톤당 어른 열 명이 필요하다고 추정합니다.",
+   "keyword": "1톤 = 10명",
+   "shot": "diorama",
+   "image_prompt": "A huge, rough miniature stone block on rolling wooden logs; ten tiny stylized 3D characters of Bronze Age villagers in hemp clothes are pulling it with thick ropes, straining with effort, a wooden lever is placed nearby.",
+   "hud": "돌 1톤 = 어른 10명",
+   "motion": "Slow push-in; the villagers pull the ropes in unison, the stone shifts slightly forward on the rolling logs."
+  },
+  {
+   "narration": "만약 팔십 톤짜리 돌이라면 끄는 사람만 팔백 명이 매달려야 했죠.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "An extreme wide aerial view of a miniature Bronze Age landscape; a gargantuan stone block being pulled by a massive crowd of hundreds of tiny villager 3D characters in hemp clothes holding countless ropes, looking like a vast army of workers on a dirt path.",
+   "hud": "80톤 = 800명",
+   "motion": "Smooth drone-like sweeping shot over the massive crowd pulling the ropes; dust kicks up from their feet."
+  },
+  {
+   "narration": "이들을 먹이고 통솔하는 인원과 가족까지 합치면 그 집단의 규모는 수천 명에 달했을 겁니다.",
+   "keyword": "수천 명의 규모",
+   "shot": "diorama",
+   "image_prompt": "A sprawling miniature Bronze Age settlement with dozens of thatched pit houses along a river; female and elderly villager 3D characters in hemp clothes are cooking meat over large hearths and carrying clay pots, preparing a feast for the workers.",
+   "hud": "거대한 집단 규모",
+   "motion": "Slow tracking shot across the bustling village; smoke rises from the hearths, villagers carry pots of food."
+  },
+  {
+   "narration": "동원할 수 있는 사람의 수가 곧 그 족장의 막강한 권력을 의미했던 셈이죠.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "The powerful chieftain 3D character in a red cloak and a round bronze mirror on his chest standing on an elevated wooden platform; below him, a massive crowd of villager 3D characters bows deeply in reverence; a completed dolmen stands proudly in the background.",
+   "hud": "족장의 권력",
+   "motion": "The camera pushes in slowly on the chieftain as he stands tall; the crowd below bows in waves."
+  },
+  {
+   "narration": "다음 편에서는 전 세계 고인돌의 절반 가까이가 왜 한반도에 있는지 알려드릴게요.",
+   "keyword": "고인돌 천국",
+   "shot": "diorama",
+   "image_prompt": "A miniature map-like landscape of the Korean peninsula densely packed with hundreds of tiny Bronze Age dolmens scattered across the green mountains and rivers; warm golden hour light casting long shadows from the stones.",
+   "hud": "다음 편 · 고인돌 천국",
+   "motion": "Fast drone-like pull-out to reveal the entire peninsula dotted with countless dolmens; the shadows slowly lengthen."
+  }
+ ],
+ "reviewed": false,
+ "top_title": [
+  "고인돌 크기가",
+  "권력의 크기?"
+ ],
+ "review_notes": "1번 씬의 이미지 프롬프트에서 청동기 시대 군장의 복식과 거리가 먼 '청동 왕관'을 '청동 거울'로 수정했습니다. 2번 씬의 단정적 표현인 '봅니다'를 '추정합니다'로 완화했습니다. 4번 씬의 '마을 규모'를 부양 가족 등을 포함하는 포괄적인 의미인 '집단의 규모'로 수정하여 역사적 정확성을 높였습니다. 6번 씬의 '절반'이라는 표현은 통계 해석에 따라 이견이 있을 수 있어 '절반 가까이가'로 완화했습니다.",
+ "script_cost_usd": 0.0873
+}

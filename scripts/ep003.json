@@ -1,0 +1,70 @@
+{
+ "ep": 3,
+ "era": "고조선",
+ "yt_title": "환웅이 데려온 신하들, 단순한 날씨 요정이 아니었다?",
+ "description": "단군신화에 등장하는 풍백, 우사, 운사는 왜 하필 날씨를 다스리는 신이었을까요? 이는 고조선이 농사를 짓고 살아가는 농경 중심 사회였음을 보여주는 아주 중요한 단서입니다.\n\n#한국사 #고조선 #단군신화 #환웅 #역사쇼츠",
+ "tags": [
+  "고조선",
+  "환웅",
+  "풍백우사운사",
+  "단군신화",
+  "농경사회"
+ ],
+ "scenes": [
+  {
+   "narration": "환웅이 하늘에서 데려온 바람, 비, 구름의 신. 이들은 단순한 날씨 요정이 아니었습니다.",
+   "keyword": "날씨 요정?",
+   "shot": "diorama",
+   "image_prompt": "A miniature scene of stylized 3D characters floating down from fluffy white clouds to a green mountain peak; in the center, Hwanung in grand white robes, flanked by three minister 3D characters in flowing colorful robes holding a fan, a wooden rain stick, and swirling fabric.",
+   "hud": "기원전 이천삼백삼십삼 년 · 태백산",
+   "motion": "Slow tilt-down with the floating characters; the ministers wave their fan and fabrics, the fluffy clouds part gently."
+  },
+  {
+   "narration": "삼국유사에 따르면 환웅은 풍백, 우사, 운사를 거느리고 인간 세상에 내려왔다고 하거든요.",
+   "keyword": "풍백·우사·운사",
+   "shot": "diorama",
+   "image_prompt": "A stylized 3D character of Hwanung standing on a mountaintop altar under a large sacred tree (Shindansu), handing bronze ritual items to the three minister 3D characters who bow deeply before him.",
+   "hud": "풍백 · 우사 · 운사",
+   "motion": "Slow push-in; Hwanung lowers his hand to give the items, the ministers bow their heads, the leaves of the sacred tree rustle."
+  },
+  {
+   "narration": "왜 하필 날씨를 다스리는 신하들이었을까요? 당시 사회가 농경을 매우 중요하게 여겼음을 보여주는 단서입니다.",
+   "keyword": "농경 사회",
+   "shot": "diorama",
+   "image_prompt": "A lush Bronze Age miniature farming village; tiny villager 3D characters in hemp clothes harvesting golden rice stalks with half-moon-shaped stone knives (ban-dal-dol-kal); the three ministers stand on a hill in the background pointing at the sky.",
+   "hud": "농경 사회 고조선",
+   "motion": "Low angle tracking shot across the rice field; the villagers saw the stalks with stone knives, the ministers above gesture as a gentle rain falls."
+  },
+  {
+   "narration": "씨를 뿌리고 추수하려면 날씨의 변화를 아는 것이 생존과 직결된 문제였죠.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "Cross-section cutaway of a Bronze Age pit house; inside, villager 3D characters in hemp clothes store grains in plain earthen pottery (minmuni-togi); outside, dark clouds gather and one minister 3D character blows a horn to warn them.",
+   "hud": "생존의 열쇠, 날씨",
+   "motion": "The camera pans from the dark sky to the cross-section inside; the minister blows his horn, the villagers quickly cover the pots."
+  },
+  {
+   "narration": "그래서 학자들은 이들을 날씨를 주관하는 주술사이자, 농경 사회의 부족장이나 관리들로 해석하기도 합니다.",
+   "keyword": "핵심 관리",
+   "shot": "closeup",
+   "image_prompt": "Extreme close-up of a miniature Bronze Age ceremonial bronze mirror and a half-moon-shaped stone knife resting on a wooden table, with the blurry figures of Hwanung and the three ministers in the background.",
+   "hud": "신화 속 숨은 역사",
+   "motion": "Slow focus pull from the blurry figures in the back to the bronze mirror and stone knife in the foreground; warm light catches the bronze surface."
+  },
+  {
+   "narration": "다음 편에서는, 수십 톤짜리 거대한 고인돌을 당시 사람들이 어떻게 세웠는지 알아볼게요.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "A huge miniature stone block of a dolmen resting on log rollers; dozens of tiny villager 3D characters in hemp clothes pulling thick ropes, with one chieftain 3D character on top waving a flag.",
+   "hud": "다음 편 · 고인돌",
+   "motion": "The villagers lean back and pull the ropes in unison, the chieftain waves the flag vigorously; slow zoom out to show the massive scale."
+  }
+ ],
+ "reviewed": false,
+ "top_title": [
+  "환웅의 세 신하",
+  "진짜 정체는?"
+ ],
+ "review_notes": "1. HUD에 기재된 숫자 '2333'을 숫자 한글 표기 규칙에 맞춰 '이천삼백삼십삼'으로 수정했습니다. 2. 3번 장면에서 '고조선이 농사를 가장 중요하게 여겼기 때문'이라는 단정적인 표현을 '당시 사회가 농경을 매우 중요하게 여겼음을 보여주는 단서'로 수정하여 시대적 배경을 더 정확히 반영했습니다. 3. 5번 장면에서 이들을 '제사장이자 핵심 관리'로 단정하는 서술을 '주술사이자 부족장이나 관리들로 해석하기도 합니다'로 수정하여 학계의 다양한 해석을 반영하고 단정적인 어조를 완화했습니다.",
+ "script_cost_usd": 0.0873
+}

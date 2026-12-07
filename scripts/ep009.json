@@ -1,0 +1,70 @@
+{
+ "ep": 9,
+ "era": "고조선",
+ "yt_title": "고조선에서 물건을 훔치면 일어나는 무서운 일",
+ "description": "고조선의 8조법 중 '도둑질한 자는 노비로 삼고, 용서받고자 하면 50만 전을 내야 한다'는 조항이 있습니다. 이 짧은 문장 속에 고조선이 사유재산, 계급, 화폐를 가진 꽤 발전된 국가였다는 사실이 숨어 있습니다.\n\n#한국사 #고조선 #8조법 #역사쇼츠",
+ "tags": [
+  "고조선",
+  "8조법",
+  "팔조법",
+  "노비",
+  "50만전"
+ ],
+ "scenes": [
+  {
+   "narration": "고조선에선 남의 물건을 훔치면 평생 그 집의 노비가 되어야 했습니다.",
+   "keyword": "도둑 = 노비",
+   "shot": "diorama",
+   "image_prompt": "A stylized 3D character of a commoner in hemp clothes sneaking a miniature sack of grain from a raised wooden storehouse; the owner, a stylized 3D character in silk-like traditional robes, stands behind him pointing a finger sternly.",
+   "hud": "기원전 · 고조선",
+   "motion": "Slow push-in; the thief character drops the sack in surprise, the owner points firmly."
+  },
+  {
+   "narration": "팔조법에 남의 물건을 훔친 자는 노비로 삼는다고 명확히 기록되어 있거든요.",
+   "keyword": "팔조법",
+   "shot": "diorama",
+   "image_prompt": "The same commoner character in hemp clothes, now with a rope tied loosely around his waist, scrubbing a wooden floor on his knees while the noble owner character watches over him.",
+   "hud": "8조법 (팔조법)",
+   "motion": "Camera slowly tracks left; the commoner scrubs the floor back and forth, the owner nods."
+  },
+  {
+   "narration": "만약 노비 신분에서 벗어나고 싶다면, 무려 오십만 전이라는 거금을 내야 했죠.",
+   "keyword": "50만 전",
+   "shot": "closeup",
+   "image_prompt": "A macro closeup of a large pile of ancient bronze coins with square holes stacked high on a miniature wooden table; a tiny stylized 3D commoner hand in hemp sleeve reaches out to place one more coin on top.",
+   "hud": "오십만 전",
+   "motion": "Macro depth of field; the hand drops the coin, the pile shifts slightly and sparkles."
+  },
+  {
+   "narration": "이 짧은 법 조항은 고조선 사회의 놀라운 비밀들을 알려줍니다.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "A cross-section cutaway view of a bustling miniature Gojoseon village showing different activities: one stylized 3D character locking a wooden chest, another giving orders to workers, and a merchant trading grain for bronze coins.",
+   "hud": "법에 숨겨진 비밀",
+   "motion": "Slow crane down revealing the bustling village layers; characters trade and lock chests."
+  },
+  {
+   "narration": "개인 재산이 있었고, 신분 계급이 나뉘었으며, 화폐나 그에 준하는 교환 수단이 쓰였다는 증거거든요.",
+   "keyword": "재산·계급·화폐",
+   "shot": "diorama",
+   "image_prompt": "A stylized 3D character of a Gojoseon noble sitting on a mat surrounded by bronze mirrors and bronze daggers, holding a string of bronze coins, while a kneeling stylized 3D commoner in hemp clothes looks on respectfully.",
+   "hud": "체계적인 국가",
+   "motion": "Slow orbit around the noble; he proudly lifts the string of coins; the commoner bows his head."
+  },
+  {
+   "narration": "다음 편에서는 고조선의 왕위를 빼앗은 의문의 남자, 위만에 대해 알아보겠습니다.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "A mysterious stylized 3D character (Wiman) wearing a topknot and foreign-style armor with a white cape crossing a miniature border river on a tiny wooden boat, looking determined.",
+   "hud": "다음 편 · 위만",
+   "motion": "Slow push-in on Wiman's face; the boat gently rocks on the water, the cape flutters in the wind."
+  }
+ ],
+ "reviewed": false,
+ "top_title": [
+  "도둑질하면",
+  "50만 전을 내라?"
+ ],
+ "review_notes": "1. 1번 씬의 '감옥에 갇히는 대신'이라는 불필요한 가정을 삭제하고 기록에 근거하여 명확히 전달하도록 수정했습니다. 2. 5번 씬의 '화폐가 널리 쓰였다'는 단정적 표현을 '50만 전'의 실체가 화폐인지 가치 척도인지에 대한 학계의 해석이 갈리는 점을 반영하여 '화폐나 그에 준하는 교환 수단이 쓰였다'로 완화했습니다.",
+ "script_cost_usd": 0.1012
+}

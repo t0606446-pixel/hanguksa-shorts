@@ -1,0 +1,70 @@
+{
+ "ep": 10,
+ "era": "고조선",
+ "yt_title": "상투를 틀고 도망친 남자, 위만은 누구였나",
+ "description": "기원전 195년 무렵, 무리를 이끌고 고조선으로 넘어온 위만. 중국의 역사서인 사기(史記)에 따르면 그는 상투를 틀고 오랑캐의 옷을 입었다고 합니다. 당시 한족의 고유한 복장이나 풍습과는 달랐기 때문에, 학계에서는 위만을 고조선 계통의 유민으로 보는 시각도 있습니다.\n\n#한국사 #고조선 #위만조선 #위만 #상투 #역사쇼츠",
+ "tags": [
+  "고조선",
+  "위만",
+  "위만조선",
+  "상투",
+  "준왕"
+ ],
+ "scenes": [
+  {
+   "narration": "상투를 틀고 고조선으로 도망쳐 온 남자, 중국 기록엔 연나라 사람이라지만 고조선 계통이었을지도 모릅니다.",
+   "keyword": "위만",
+   "shot": "diorama",
+   "image_prompt": "A stylized 3D character of an ancient warrior (Wiman) with a distinct Korean topknot and white hemp clothes, standing on a miniature misty riverbank looking toward a wooden fortress, holding a bronze sword.",
+   "hud": "기원전 195년 무렵",
+   "motion": "Slow push-in; he looks back over his shoulder as mist rolls over the river, then firmly turns his head forward."
+  },
+  {
+   "narration": "기원전 백구십오 년 무렵, 위만이라는 인물이 천여 명의 무리를 이끌고 고조선으로 넘어옵니다.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "A stylized 3D character of the warrior (Wiman) with a topknot leading a group of tiny 3D characters in hemp clothes across a shallow miniature river; they carry small bundles and primitive weapons.",
+   "hud": "천여 명의 무리",
+   "motion": "Lateral tracking shot following the group as they cross the river; the followers wade through rippling miniature water."
+  },
+  {
+   "narration": "중국의 역사서에는 그가 상투를 틀고 오랑캐의 옷을 입었다고 기록되어 있거든요.",
+   "keyword": "상투와 오랑캐 옷",
+   "shot": "diorama",
+   "image_prompt": "A cross-section of a miniature ancient Chinese study room. A stylized 3D character of an ancient Chinese historian (Sima Qian) in Han dynasty robes writing on a miniature unrolled bamboo slip scroll with a small brush.",
+   "hud": "사기(史記)의 기록",
+   "motion": "Camera orbits slowly from a slightly high angle; he writes on the bamboo slips, a tiny candle flame flickers beside him."
+  },
+  {
+   "narration": "당시 한족의 고유한 풍습과는 달랐거든요. 그래서 위만을 고조선 계통 유민으로 보는 시각도 있습니다.",
+   "keyword": "고조선 유민?",
+   "shot": "diorama",
+   "image_prompt": "Two stylized 3D characters standing side by side for a visual comparison on a pedestal: one Chinese soldier in a typical Han dynasty cap and armor, and the other (Wiman) with a bare topknot and traditional white hemp clothes.",
+   "hud": "중국인? 조선인?",
+   "motion": "Fast zoom-in on the topknot of Wiman; the Chinese soldier figurine fades slightly into the shadows."
+  },
+  {
+   "narration": "고조선의 준왕은 그를 믿고 국경 수비를 맡겼지만, 위만은 세력을 키워 결국 왕위를 빼앗고 맙니다.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "Inside a cutaway miniature wooden throne room of Gojoseon; the warrior Wiman, now wearing a red cloak and iron armor, points his sword at a stylized 3D character of the old king (King Jun) in royal robes who is fleeing down the steps.",
+   "hud": "왕위를 빼앗은 위만",
+   "motion": "Dramatic tilt-down; Wiman confidently steps onto the throne platform, while the old king hurries away in panic."
+  },
+  {
+   "narration": "다음 편에서는 위만이 가져온 강력한 철기가 고조선을 어떻게 싹 바꿔놓았는지 알려드릴게요.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "A cutaway view of a miniature ancient blacksmith forge; a stylized 3D character of a Gojoseon blacksmith hammering a glowing red iron sword on an anvil, surrounded by tiny scattered iron tools.",
+   "hud": "다음 편 · 철기의 도입",
+   "motion": "Close push-in on the glowing iron sword; bright orange sparks burst dynamically with each strike of the hammer."
+  }
+ ],
+ "reviewed": false,
+ "top_title": [
+  "상투 틀고 도망친",
+  "위만은 누구인가"
+ ],
+ "review_notes": "1. 위만의 망명 시기는 기원전 195년 무렵이므로 연도를 수정함(기원전 194년은 왕위 찬탈 연도). 2. 중국인도 상투를 틀었으나 형태(추결)가 달랐다는 점을 반영하여 '당시 중국인들은 상투를 틀지 않았습니다'라는 단정적 서술을 '당시 한족의 고유한 풍습과는 달랐거든요'로 수정함. 3. 학계의 해석이 갈리는 부분이므로 단정적인 표현을 '고조선 계통이었을지도 모릅니다', '시각도 있습니다' 등으로 완화함.",
+ "script_cost_usd": 0.1048
+}

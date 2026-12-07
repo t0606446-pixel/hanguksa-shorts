@@ -1,0 +1,68 @@
+{
+ "ep": 8,
+ "era": "고조선",
+ "yt_title": "고조선의 팔조법, 왜 지금은 세 개만 남아있을까?",
+ "description": "고조선에는 백성들을 다스리기 위한 여덟 개의 엄격한 법이 있었다고 전해집니다. 하지만 현재 우리가 알 수 있는 것은 중국의 역사서 '한서 지리지'에 기록된 단 세 개의 조항뿐인데요. 이 남은 법 조항들을 통해 고조선이 생명과 노동력을 중시하고, 사유재산이 존재했던 농경 사회였음을 알 수 있습니다.\n\n#한국사 #고조선 #팔조법 #역사쇼츠",
+ "tags": [
+  "고조선",
+  "팔조법",
+  "한서지리지"
+ ],
+ "scenes": [
+  {
+   "narration": "고조선에는 여덟 개의 엄격한 법이 있었다고 하죠. 하지만 놀랍게도 지금 전해지는 건 단 세 개뿐입니다.",
+   "keyword": "팔조법",
+   "shot": "diorama",
+   "image_prompt": "A stylized 3D character of an ancient Gojoseon chieftain in a red cloak standing before eight large vertical wooden tablets on a grassy miniature field; suddenly five of the tablets crumble into dust, leaving only three standing.",
+   "hud": "기원전 · 고조선",
+   "motion": "Slow push-in; the chieftain watches as five wooden tablets glow and shatter into dust, the remaining three stand tall."
+  },
+  {
+   "narration": "중국의 역사서인 한서 지리지에 딱 세 조항만 기록되어 남았거든요.",
+   "keyword": "한서 기록",
+   "shot": "closeup",
+   "image_prompt": "A close-up of a miniature traditional Chinese bamboo slip scroll unrolling on a wooden desk. A stylized 3D character of an ancient Chinese scholar in wide-sleeved robes is painting characters on it with an ink brush.",
+   "hud": "중국 역사서 한서 지리지",
+   "motion": "The scroll unrolls slowly; the scholar's brush moves across the slips, leaving dark ink marks as the camera pans right."
+  },
+  {
+   "narration": "이 짧은 기록만으로도 당시 고조선 사회의 모습을 엿볼 수 있습니다.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "A bustling Bronze Age miniature village with thatched pit houses. Stylized 3D characters of villagers in hemp clothes are carrying bundles of grain, while a chieftain in a red cloak oversees them from a slightly elevated wooden platform.",
+   "hud": "법이 말해주는 것",
+   "motion": "Crane down into the village; villagers carry grain bundles back and forth, smoke rises gently from the houses."
+  },
+  {
+   "narration": "먼저, 사람을 죽인 자는 사형에 처했습니다. 농사가 중요했던 시절이라, 사람의 생명과 노동력을 아주 귀하게 여겼죠.",
+   "keyword": "생명과 노동력",
+   "shot": "diorama",
+   "image_prompt": "A dramatic miniature village square. A stylized 3D character of a Gojoseon guard in bronze armor holds a bronze spear, pointing it at a kneeling criminal 3D character in ragged hemp clothes. Other villagers in hemp clothes watch in solemn silence.",
+   "hud": "제일조 · 사형",
+   "motion": "Slow tracking shot around the guard and criminal; the villagers shake their heads in disapproval, the guard stands firm."
+  },
+  {
+   "narration": "남을 다치게 하면 곡식으로 갚게 했는데요. 이는 개인의 재산이 있던 농경 사회였다는 증거입니다.",
+   "keyword": "사유재산",
+   "shot": "diorama",
+   "image_prompt": "Two stylized 3D characters of Gojoseon villagers in hemp clothes face each other outside a thatched house. One has a bandaged arm. The other villager is apologetically handing over several large woven baskets overflowing with golden grain to the injured one.",
+   "hud": "제이조 · 곡식 배상",
+   "motion": "Slight push-in; the uninjured villager pushes the grain baskets forward, the injured one nods slowly, golden grain shimmers."
+  },
+  {
+   "narration": "그럼 남의 물건을 훔친 사람은 어떻게 됐을까요? 다음 편에서 오십만 전의 비밀을 알려드릴게요.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "A shadowy corner of the miniature village at night. A stylized 3D character of a thief in dark hemp clothes is sneaking away with a bronze mirror. Suddenly, a bright torchlight illuminates him, and he looks back in shock.",
+   "hud": "다음 편 · 도둑질",
+   "motion": "The camera is still; the torchlight suddenly turns on, casting harsh shadows; the thief drops the mirror in surprise."
+  }
+ ],
+ "reviewed": false,
+ "top_title": [
+  "고조선의 팔조법",
+  "왜 세 개만 남았을까?"
+ ],
+ "review_notes": "전반적인 역사적 사실 관계와 교과서적 해석이 잘 부합합니다. 고조선의 법 조항이 기록된 정확한 출처를 표기하기 위해 '한서'를 '한서 지리지'로 구체화하여 정확성을 높였습니다. 또한, 형식 규칙(숫자 한글 표기)을 엄격하게 적용하여 대본 내레이션은 물론 제목, 설명, HUD에 포함된 숫자(8, 3, 제1조 등)를 모두 한글로 수정했습니다.",
+ "script_cost_usd": 0.0966
+}

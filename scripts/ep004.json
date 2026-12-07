@@ -1,0 +1,77 @@
+{
+ "ep": 4,
+ "era": "고조선",
+ "yt_title": "수십 톤 고인돌을 들어 올린 청동기 시대의 과학",
+ "description": "청동기 시대 사람들은 기중기 없이 어떻게 수십 톤에 달하는 고인돌의 덮개돌을 들어 올렸을까요? 통나무 굴림대와 흙 경사로를 이용한 놀라운 고대 토목 기술을 알아봅니다.\n\n#한국사 #고조선 #고인돌 #청동기시대 #역사쇼츠",
+ "tags": [
+  "고조선",
+  "고인돌",
+  "청동기시대",
+  "고인돌축조"
+ ],
+ "scenes": [
+  {
+   "narration": "수십 톤짜리 거대한 고인돌, 마법처럼 올려진 것 같지만 사실 놀라운 과학이 숨어있습니다.",
+   "keyword": "수십 톤 고인돌",
+   "shot": "diorama",
+   "image_prompt": "A giant table-style Korean dolmen (Goindol) on a grassy miniature field. Tiny stylized 3D villager characters in hemp clothes look up at the massive capstone in awe.",
+   "hud": "청동기 시대",
+   "motion": "Slow pan upwards from the tiny villagers to the massive capstone, emphasizing the sheer scale of the stone against the characters."
+  },
+  {
+   "narration": "먼저 둥근 통나무들을 바닥에 깔고, 밧줄로 묶은 커다란 덮개돌을 끌어서 옮겼죠.",
+   "keyword": "통나무 굴림대",
+   "shot": "diorama",
+   "image_prompt": "A massive flat rock tied with thick ropes on a dirt path. Dozens of tiny 3D villagers in hemp clothes are pulling the ropes, while others slide wooden log rollers under the rock.",
+   "hud": "돌 옮기기",
+   "motion": "Tracking shot alongside the rock; villagers strain to pull, the wooden logs roll continuously underneath the heavy stone."
+  },
+  {
+   "narration": "무덤 자리에는 구덩이를 파고 받침돌부터 단단히 세웁니다.",
+   "keyword": null,
+   "shot": "closeup",
+   "image_prompt": "Close-up on a miniature dirt ground where two upright supporting stones are placed deep into dug holes. Tiny 3D villager characters pack dirt and small rocks around the base with wooden sticks.",
+   "hud": "받침돌 세우기",
+   "motion": "Gentle push-in; the tiny characters tamp the ground rhythmically with their sticks to secure the stones."
+  },
+  {
+   "narration": "기중기도 없던 시대, 저 무거운 돌을 어떻게 높은 곳으로 올렸을까요?",
+   "keyword": "어떻게 올렸을까",
+   "shot": "diorama",
+   "image_prompt": "The two upright support stones stand tall. The massive capstone is on the ground nearby. A chieftain 3D character in a red fur-trimmed cloak and bronze crown points at the top of the support stones, looking puzzled.",
+   "hud": "덮개돌 올리기",
+   "motion": "Fast zoom into the vertical gap between the heavy capstone on the ground and the high top of the support stones."
+  },
+  {
+   "narration": "받침돌 주변에 흙을 쌓아 완만한 경사로를 만들었다는 가설이 유력합니다.",
+   "keyword": "흙 경사로",
+   "shot": "diorama",
+   "image_prompt": "A cutaway cross-section view of an earthen ramp built around the two support stones. The dirt forms a smooth slope. Dozens of 3D villagers pull the massive capstone up the dirt slope with thick ropes.",
+   "hud": "흙 경사로",
+   "motion": "Camera orbits slowly to reveal the cross-section of the dirt ramp; the villagers heave together, slowly dragging the rock upwards."
+  },
+  {
+   "narration": "흙길 위로 돌을 끌어올려 덮은 뒤 흙을 파내면, 거대한 고인돌이 완성되거든요.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "The massive capstone is now perfectly resting on the support stones. Tiny 3D villagers use wooden shovels and woven baskets to dig away the dirt mound, revealing the completed table-style dolmen underneath.",
+   "hud": "흙 치우기",
+   "motion": "Time-lapse style fast motion; the dirt mound rapidly shrinks as characters shovel it away, leaving the imposing stone structure."
+  },
+  {
+   "narration": "다음 편에서는 고인돌의 크기를 권력이나 공동체의 힘으로 보는 이유를 알아볼게요.",
+   "keyword": "권력과 공동체의 힘",
+   "shot": "diorama",
+   "image_prompt": "An extremely massive dolmen dominating a miniature hilltop. The chieftain 3D character in a red fur-trimmed cloak and bronze crown stands proudly in front of it, while hundreds of villagers gather around.",
+   "hud": "다음 편 · 고인돌의 의미",
+   "motion": "Crane shot pulling back and up to show the massive size of the dolmen compared to the chieftain and the vast crowd of villagers."
+  }
+ ],
+ "reviewed": false,
+ "top_title": [
+  "수십 톤 덮개돌",
+  "어떻게 올렸을까"
+ ],
+ "review_notes": "장면 5: '학자가 많습니다'라는 주관적 뉘앙스의 표현을 '가설이 유력합니다'라는 객관적 표현으로 다듬었습니다. 장면 7: 고인돌을 오직 지배자의 권력 상징으로만 보는 시각 외에도, 집단 공동체의 결속력이나 상징물로 보는 학계의 다양한 해석을 반영하여 '권력이나 공동체의 힘'으로 표현을 완화했습니다.",
+ "script_cost_usd": 0.0879
+}

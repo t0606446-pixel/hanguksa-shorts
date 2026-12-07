@@ -1,0 +1,62 @@
+{
+ "ep": 2,
+ "era": "고조선",
+ "yt_title": "단군신화 속 곰과 호랑이는 진짜 동물이 아니었습니다",
+ "description": "쑥과 마늘을 먹고 사람이 된 곰, 그리고 동굴을 뛰쳐나간 호랑이. 이 이야기는 단순한 옛날이야기가 아니라, 당시 한반도에 살던 부족들의 통합 과정을 보여주는 역사적 기록입니다. 곰 부족과 호랑이 부족의 진짜 의미를 알아봅니다.\n\n#한국사 #고조선 #단군신화 #토테미즘 #역사쇼츠",
+ "tags": [
+  "고조선",
+  "단군신화",
+  "토테미즘",
+  "웅녀",
+  "환웅"
+ ],
+ "scenes": [
+  {
+   "narration": "쑥과 마늘을 먹고 사람이 된 곰 이야기, 사실 진짜 동물이 아니었을 가능성이 높습니다.",
+   "keyword": "곰과 호랑이",
+   "shot": "diorama",
+   "image_prompt": "Inside a cross-section miniature cave; a cute stylized 3D bear character holding a bundle of green mugwort and garlic, suddenly morphing into a stylized 3D human woman in primitive hemp clothes; magical glowing dust swirls, warm light inside.",
+   "hud": "기원전 이천삼백삼십삼 년 즈음",
+   "motion": "Slow push-in into the cutaway cave; the bear drops the mugwort, glowing particles swirl around it as it transitions to a human."
+  },
+  {
+   "narration": "학자들은 이를 토테미즘으로 봅니다. 특정 동물을 수호신으로 믿는 부족들이었다는 거죠.",
+   "keyword": "토테미즘",
+   "shot": "diorama",
+   "image_prompt": "A miniature Bronze Age tribal village; a group of stylized 3D characters in hemp clothes gathers around a large wooden totem pole carved with a bear's head, raising their hands in prayer.",
+   "hud": "신화의 진짜 의미",
+   "motion": "Camera orbits around the totem pole; the villagers bow repeatedly, the wooden bear head casts a long shadow in the afternoon sun."
+  },
+  {
+   "narration": "환웅 세력이 처음 나타났을 때, 원래 그곳엔 곰 부족과 호랑이 부족이 있었습니다.",
+   "keyword": "곰 부족과 호랑이 부족",
+   "shot": "diorama",
+   "image_prompt": "A miniature landscape split in two; on the left, villagers wearing bear-fur cloaks, on the right, villagers wearing tiger-fur cloaks, both groups looking cautiously at a glowing stylized 3D character of Hwanung in divine white robes descending from a stylized cloud.",
+   "hud": "새로운 세력의 등장",
+   "motion": "Hwanung slowly descends from the cloud; the bear tribe looks up in awe, while the tiger tribe steps back defensively."
+  },
+  {
+   "narration": "환웅은 곰 부족과 연합했지만, 호랑이 부족과는 맺어지지 못했습니다. 호랑이가 동굴을 뛰쳐나간 건 이 연합에서 밀려난 역사를 뜻한다고 해석되기도 하죠.",
+   "keyword": "호랑이의 이탈",
+   "shot": "diorama",
+   "image_prompt": "Hwanung in white robes shakes hands with the chief of the Bear tribe in a bear-fur cloak. In the background, the chief of the Tiger tribe in a tiger-fur cloak angrily turns his back and walks away into the miniature forest.",
+   "hud": "호랑이는 왜 도망쳤나",
+   "motion": "Camera focuses on the handshake in the foreground, then racks focus to the Tiger chief stomping away into the woods."
+  },
+  {
+   "narration": "다음 편에서는 환웅이 하늘에서 데려온 바람, 비, 구름 신하들의 정체를 알아볼게요.",
+   "keyword": "풍백·우사·운사",
+   "shot": "diorama",
+   "image_prompt": "Three stylized 3D characters floating on small miniature clouds above a Bronze Age village; one holds a wind sack, one holds a rain-making bowl, and one holds a cloud-shaped staff, all wearing colorful ancient robes.",
+   "hud": "다음 편 · 세 신하",
+   "motion": "Slow crane-up; the wind sack flutters, water drops fall from the bowl, mist gathers around the cloud staff."
+  }
+ ],
+ "reviewed": false,
+ "top_title": [
+  "단군신화 속 곰",
+  "진짜 동물이 아니다?"
+ ],
+ "review_notes": "1. 숫자 한글 표기 규칙에 따라 첫 번째 장면 HUD의 '2333년'을 '이천삼백삼십삼 년'으로 수정했습니다. 2. 호랑이 부족이 연합을 '거부했다'고 단정하기보다는 부족 간 결합 과정에서 '맺어지지 못했거나 밀려났다'는 학계의 다수 해석을 반영하여 네 번째 장면의 내레이션 표현을 완화했습니다.",
+ "script_cost_usd": 0.0733
+}

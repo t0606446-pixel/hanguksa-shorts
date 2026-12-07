@@ -1,0 +1,72 @@
+{
+ "ep": 6,
+ "era": "고조선",
+ "yt_title": "한반도가 전 세계 고인돌의 절반을 차지하는 이유",
+ "description": "우리나라 곳곳에서 흔하게 볼 수 있는 고인돌. 사실 한반도에는 전 세계 고인돌의 절반 가까운 약 4만 개가 몰려 있습니다. 풍부한 자연환경을 바탕으로 인구가 많았고, 거대한 돌을 옮길 수 있는 노동력과 이를 지휘할 지배층이 존재했기 때문이라는 해석이 있습니다. 고창, 화순, 강화의 고인돌은 그 가치를 인정받아 유네스코 세계유산으로도 지정되었습니다.\n\n#한국사 #고조선 #고인돌 #세계유산 #역사쇼츠",
+ "tags": [
+  "고조선",
+  "고인돌",
+  "청동기시대",
+  "세계유산",
+  "고창",
+  "화순",
+  "강화"
+ ],
+ "scenes": [
+  {
+   "narration": "동네 뒷산 바위처럼 굴러다니지만, 사실 전 세계가 인정한 엄청난 유적입니다.",
+   "keyword": "고인돌 유적",
+   "shot": "diorama",
+   "image_prompt": "A huge tabletop style table-type dolmen covered in moss on a grassy miniature hillside, looking like a common boulder; stylized 3D characters of ancient villagers in hemp clothes resting casually under its shadow.",
+   "hud": "기원전 1000년경",
+   "motion": "Fast zoom out to reveal the enormous size of the dolmen compared to the tiny villagers; golden light shines on the massive stone."
+  },
+  {
+   "narration": "한반도에는 전 세계 고인돌의 절반인 약 사만 개가 몰려 있거든요. 그야말로 고인돌 왕국이죠.",
+   "keyword": "고인돌 4만 개",
+   "shot": "diorama",
+   "image_prompt": "A miniature map-like landscape of the Korean peninsula completely dotted with thousands of tiny table-type and go-board type dolmens; a stylized 3D character of a Bronze Age chieftain standing on the southern tip looking proudly over the stones.",
+   "hud": "고인돌 왕국",
+   "motion": "High angle drone-like pan across the peninsula; the tiny dolmens pop up one by one like glowing mushrooms."
+  },
+  {
+   "narration": "고창, 화순, 강화의 고인돌 유적은 유네스코 세계유산으로까지 지정되었습니다.",
+   "keyword": "세계유산 지정",
+   "shot": "closeup",
+   "image_prompt": "Extreme close-up on the rough stone texture of a massive tabletop dolmen's capstone; miniature stylized 3D characters of Bronze Age chieftains in red fur-trimmed cloaks standing proudly on top of it, holding bronze daggers.",
+   "hud": "고창·화순·강화",
+   "motion": "Slow tilt down from the chieftains on the top edge to the massive supporting stones; sunlight highlights the rough, ancient texture."
+  },
+  {
+   "narration": "왜 이렇게 고인돌이 많을까요? 농사짓기 좋은 환경 덕분에 많은 사람이 모여 살았기 때문이라는 해석이 있습니다.",
+   "keyword": "풍부한 농업",
+   "shot": "diorama",
+   "image_prompt": "A bustling miniature Bronze Age farming village; fields of golden rice, stylized 3D characters of villagers in hemp clothes harvesting crops with semi-lunar stone knives, pit houses in the background.",
+   "hud": "인구 밀집 지역",
+   "motion": "Slow tracking shot over the golden fields; villagers repeatedly swing their stone knives to cut rice stalks, warm sunlight."
+  },
+  {
+   "narration": "그만큼 거대한 돌을 옮길 노동력이 충분했고, 이를 지휘할 지배층이 존재했다는 뜻이기도 합니다.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "Hundreds of tiny villager 3D characters in hemp clothes pulling thick ropes tied to a gigantic stone slab on log rollers; a powerful chieftain 3D character in a red fur-trimmed cloak stands on a mound giving orders with a raised bronze dagger.",
+   "hud": "지배층의 등장",
+   "motion": "Dynamic low angle push-in; the villagers lean forward pulling the ropes in unison, the log rollers turn slightly."
+  },
+  {
+   "narration": "다음 편에서는 비파형 동검이 그려주는 고조선의 세력 범위를 찾아가 보겠습니다.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "A miniature glowing topographical map of ancient East Asia; a stylized 3D character of a Gojoseon warrior in bronze armor places a giant lute-shaped bronze dagger (bipahyung donggeom) into the ground, a glowing border expanding outward from it.",
+   "hud": "다음 편 · 비파형 동검",
+   "motion": "Quick push-in to the dagger; the glowing boundary line traces across the map like magic fire."
+  }
+ ],
+ "reviewed": false,
+ "top_title": [
+  "동네 뒷산 바위가",
+  "세계유산이라고?"
+ ],
+ "review_notes": "1. 고인돌이 모두 강력한 권력을 가진 족장의 전유물이라는 단정적 표현을 완화하여, '거대한 돌을 옮길 충분한 노동력과 이를 지휘할 지배층의 존재'를 의미하는 것으로 수정했습니다. 2. 비파형 동검의 분포를 고조선의 직접적인 '진짜 영토'로 단정하기보다는 학계의 일반적 해석을 반영하여 '세력 범위(또는 문화권)'로 표현을 순화했습니다.",
+ "script_cost_usd": 0.0976
+}

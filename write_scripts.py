@@ -245,6 +245,9 @@ def claude(system, user, max_tokens=4000, search=False):
         LLM_USD[0] += um.get("promptTokenCount", 0) / 1e6 * pr["text_usd_per_m_in"] + \
             (um.get("candidatesTokenCount", 0) + um.get("thoughtsTokenCount", 0)) / 1e6 * pr["text_usd_per_m_out"]
         cand = r.json()["candidates"][0]
+        if search:  # 구글 검색 사용료도 비용에 넣음(검색어 1개당 약 $0.014)
+            q = (cand.get("groundingMetadata") or {}).get("webSearchQueries") or []
+            LLM_USD[0] += len(q) * CFG["pricing"].get("search_usd_per_query", 0.014)
         text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []))
         try:
             return parse_json(text)
@@ -404,28 +407,22 @@ def check_models(script, topic, rounds=2, max_objects=3):
     def fix(item):  # 물건 하나 확인(물건끼리는 동시에 → 시간 절약)
         key, (name, holders) = item
         import props as _P
-        parts = holders[0]["parts"]
-        for rnd in range(rounds + 1):
-            issues = _P.float_issues(parts)  # 코드로 잰 '떠 있는 부품'(그림만 봐선 놓치기 쉬움)
-            if rnd == rounds and not issues:
-                break
+        parts = _P.snap_parts(holders[0]["parts"])  # 떠 있는 부품은 코드로 먼저 붙임(공짜)
+        for rnd in range(rounds):
             try:
                 png = preview.png_bytes({"parts": parts})
-                note = ("\n\n자동 검사(정확한 측정값) — 반드시 고칠 것:\n- " + "\n- ".join(issues)) if issues else ""
                 ref = ""
                 if hero and hero[0] != name and json.dumps(parts, ensure_ascii=False) != hero[1]:
                     ref = (f"\n\n참고 - 이번 편 원래 물건 '{hero[0]}'의 parts(이 모형이 그 변형이면 색·재질·구조를 이것과 맞추고 말한 부분만 다르게):\n{hero[1]}")
                 res = gemini_vision(CHECK_GUIDE.replace("{name}", f"{name} (주제: {topic})"),
-                                    "parts JSON:\n" + json.dumps(parts, ensure_ascii=False) + note + ref, png)
+                                    "parts JSON:\n" + json.dumps(parts, ensure_ascii=False) + ref, png)
             except Exception as e:
                 print(f"  모형 확인 건너뜀({name}): {e}")
                 break
             if isinstance(res.get("parts"), list) and res["parts"]:
-                parts = res["parts"]
-            left = _P.float_issues(parts)
-            ok = bool(res.get("ok")) and not left
-            print(f"  모형 확인 {name} {rnd + 1}차: {'OK' if ok else '수정'} — {str(res.get('why', ''))[:50]}{' / 떠 있음 ' + str(len(left)) + '곳' if left else ''}")
-            if ok or (rnd >= rounds - 1 and not left):
+                parts = _P.snap_parts(res["parts"])
+            print(f"  모형 확인 {name} {rnd + 1}차: {'OK' if res.get('ok') else '수정'} — {str(res.get('why', ''))[:60]}")
+            if res.get("ok"):
                 break
         return holders, parts
 
@@ -625,6 +622,10 @@ def main():
     a = ap.parse_args()
     sf = ROOT / CFG.get("state_file", "state.json")
     state = json.loads(sf.read_text(encoding="utf-8")) if sf.exists() else {"next_ep": 1}
+    cap = CFG.get("credit_budget_krw")
+    if cap and not a.upto and state.get("costs_total_krw", 0) + 1300 > cap * 0.9:
+        print("충전액 한도에 가까워서 대본을 새로 쓰지 않아요.")
+        return 0
     upto = a.upto or state["next_ep"] - 1 + CFG["scripts_ahead"]
     while len(all_episodes()) < upto + 1:
         if not extend_outline():

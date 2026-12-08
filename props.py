@@ -666,3 +666,52 @@ def float_issues(parts, tol=0.04):
             gap = min((max([0.0] + [max(o[2][i] - b[3][i], b[2][i] - o[3][i]) for i in range(3)]) for o in (bs[k] for k in seen)), default=0)
             issues.append(f"{b[1]}(parts[{b[0]}])이 다른 부품과 안 닿고 떠 있음(약 {gap:.2f} 떨어짐)")
     return issues
+
+
+def snap_parts(parts, tol=0.04, rounds=6):
+    """떠 있는 부품을 코드로 바로 붙임(AI를 다시 부르지 않아 공짜).
+    1) 전체를 땅(y=0)에 내림 2) 안 닿은 부품은 가장 가까운 닿은 부품 쪽으로 틈만큼 옮김"""
+    import copy
+    parts = copy.deepcopy(parts)
+
+    def shift(pt, d):
+        pt["pos"] = [float(v) + float(dd) for v, dd in zip((pt.get("pos") or [0, 0, 0])[:3], d)]
+        if pt.get("to") is not None:
+            pt["to"] = [float(v) + float(dd) for v, dd in zip(pt["to"][:3], d)]
+    bs = part_boxes(parts)
+    if not bs:
+        return parts
+    ymin = min(b[2][1] for b in bs)
+    if abs(ymin) > tol:
+        for pt in parts[:40]:
+            shift(pt, (0, -ymin, 0))
+    for _ in range(rounds):
+        bs = part_boxes(parts)
+        touch = lambda a, b: all(a[2][i] <= b[3][i] + tol and b[2][i] <= a[3][i] + tol for i in range(3))
+        seen = {i for i, b in enumerate(bs) if b[2][1] <= tol}
+        stack = list(seen)
+        while stack:
+            i = stack.pop()
+            for j, b in enumerate(bs):
+                if j not in seen and touch(bs[i], b):
+                    seen.add(j); stack.append(j)
+        loose = [j for j in range(len(bs)) if j not in seen]
+        if not loose:
+            break
+        for j in loose:
+            b = bs[j]
+            best = None
+            for k in seen:
+                o = bs[k]
+                d = [0.0, 0.0, 0.0]
+                for i in range(3):  # 축마다 틈(겹치면 0)
+                    if b[2][i] > o[3][i]:
+                        d[i] = o[3][i] - b[2][i]
+                    elif b[3][i] < o[2][i]:
+                        d[i] = o[2][i] - b[3][i]
+                dist = sum(v * v for v in d)
+                if best is None or dist < best[0]:
+                    best = (dist, d)
+            if best:
+                shift(parts[b[0]], best[1])
+    return parts

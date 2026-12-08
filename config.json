@@ -19,7 +19,7 @@
     "common": "Setting: Korean history. Costumes, tools and architecture must match the exact era of the scene (Neolithic: fur and hemp clothing, no metal; Bronze Age: hemp and bronze; Three Kingdoms and later: era-appropriate robes and armor). Only include the people the scene describes. Never add kings, crowned figures, armored generals or soldiers unless the scene explicitly mentions them. People are small stylized 3D characters with simple friendly faces; when a role is mentioned, make it instantly readable from costume. Premium, polished look, not cheap or plastic-toy-like. NOT photorealistic: no real human skin, no live action, no photographs. Vertical 9:16 composition: keep the main subject and every face in the LOWER 60% of the frame; the top 35% must be plain empty background (sky or studio backdrop) because titles cover it. Absolutely no text, letters, carved inscriptions, symbols, captions, logos or watermarks anywhere (also not on stones, signs or books)."
   },
   "tts_provider": "elevenlabs",
-  "elevenlabs_voice_id": "k8cFOyAg7B9qwBlDDNTC",
+  "elevenlabs_voice_id": "hjCvGtSCRPyjYwe2lDf1",
   "elevenlabs_model": "eleven_flash_v2_5",
   "voice_settings": {
     "stability": 0.55,

@@ -204,6 +204,9 @@ def countup_label(label, u):
         v = int(tok.replace(",", ""))
         if v < 100:
             return tok
+        nxt = m.string[m.end():m.end() + 2]
+        if nxt.startswith(("년", "세기", "월", "일", "대")) or m.string[max(0, m.start() - 4):m.start()].strip().endswith(("기원전", "서기")):
+            return tok  # 연도·날짜는 숫자가 굴러가면 '376년 전'처럼 틀린 해로 보여서 고정
         cur = int(v * (1 - (1 - u) ** 3))
         return f"{cur:,}" if "," in tok else str(cur)
     return NUM_TOKEN.sub(rep, label)
@@ -520,6 +523,24 @@ def drum_pulse(d, bpm=100):
     return out
 
 
+def loudnorm(wav, target=-14.0):
+    """쇼츠 표준 음량(-14 LUFS)으로 맞춤. 다른 쇼츠보다 소리가 작으면 바로 넘겨짐"""
+    try:
+        out = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af",
+                              f"loudnorm=I={target}:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                             capture_output=True, text=True).stderr
+        j = json.loads(out[out.rindex("{"):out.rindex("}") + 1])
+        dst = wav.with_name(wav.stem + ".norm.wav")
+        af = (f"loudnorm=I={target}:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
+              f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav), "-af", af, "-ar", str(SR), str(dst)], check=True)
+        wav.unlink()
+        return dst
+    except Exception as e:
+        print("  음량 맞추기 생략:", e)
+        return wav
+
+
 def mix_audio(voice, total, boundaries, seed, bgm_db, events=None):
     n = int(total * SR)
     v = np.zeros(n); v[:min(n, len(voice))] = voice[:n]
@@ -765,6 +786,7 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
               "dings": [cta_span[0] + 0.85, cta_span[0] + 1.55] if cta_span else [],
               "mid": starts[3] if len(starts) > 4 else None, "reveal": starts[4] if len(starts) > 4 else None}
     write_wav(mixwav, mix_audio(voice, total, starts[1:], script["ep"], bgm_db, events))
+    mixwav = loudnorm(mixwav)
     tmp = out_path.with_name(out_path.stem + ".partial.mp4")
     nf = int(total * FPS)
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",

@@ -64,5 +64,6 @@ jobs:
           path: |
             out/*.mp4
             out/*.txt
+            out/*.jpg
           retention-days: 7
           if-no-files-found: ignore

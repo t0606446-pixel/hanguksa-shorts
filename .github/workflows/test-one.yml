@@ -57,4 +57,5 @@ jobs:
           path: |
             out/*.mp4
             out/*.txt
+            out/*.jpg
           if-no-files-found: ignore

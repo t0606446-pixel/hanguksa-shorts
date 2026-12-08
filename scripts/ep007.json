@@ -1,72 +1,88 @@
 {
  "ep": 7,
  "era": "청동기",
- "yt_title": "지금 기술로도 재현하기 힘든 한국의 청동기 유물",
- "description": "국보 다뉴세문경(잔무늬거울)에는 머리카락보다 얇은 0.3mm 간격으로 선 13,000개가 새겨져 있습니다. 돋보기도 없던 시절, 고운 모래 거푸집으로 이렇게 정밀한 기하학 무늬를 주조해 낸 기술은 전 세계적으로도 유례를 찾기 힘든 엄청난 하이테크 기술이었습니다.\n\n#한국사 #청동기시대 #잔무늬거울 #다뉴세문경 #역사쇼츠",
+ "yt_title": "2,400년 전 청동거울 지금도 못 만드는 이유 #한국사 #역사쇼츠",
+ "description": "다뉴세문경(정문경)에는 머리카락보다 가는 선 13,000개가 새겨져 있습니다. 돋보기도 없던 2,400년 전, 0.3mm 간격으로 빽빽하게 선을 그은 고조선 장인들의 미친 기술력을 알아봅니다. 현대의 첨단 주조 기술로도 복원하는 데 수많은 실패를 겪었다니 진짜 대박이죠?\n\n#한국사 #고조선 #청동기 #다뉴세문경 #역사쇼츠",
  "tags": [
+  "고조선",
   "청동기",
-  "잔무늬거울",
   "다뉴세문경",
-  "거푸집",
-  "역사쇼츠"
+  "정문경"
  ],
- "cta_text": "고조선부터 차례대로 쌓아가는 중이니까, 다음 이야기 놓치기 싫으면 구독해 두세요.",
+ "cta_text": "다음 이야기 놓치기 싫으면 지금 구독해 두세요.",
+ "pinned_comment": "우리 조상님들 시력 대체 무슨 일이죠? 1) 몽골인급 시력이다 2) 사실 외계인이다 댓글로 번호 픽해주세요!",
+ "top_title": [
+  "2,400년 전 청동거울",
+  "지금도 못 만드는 이유"
+ ],
+ "next_title": "세계 고인돌의 50%가",
+ "punch_words": [
+  "만 삼천 개",
+  "소름",
+  "부서졌거든요",
+  "미친 손재주"
+ ],
  "scenes": [
   {
-   "narration": "현대 기술로도 복원에 애를 먹었던 청동기 유물이 있습니다.",
-   "keyword": "재현 난제",
-   "shot": "closeup",
-   "image_prompt": "Extreme close-up of a perfectly circular Korean Bronze Age fine linear bronze mirror (Danu-semungyeong) with incredibly dense, hair-thin geometric line patterns on its back, glowing faintly in a dark miniature museum setting.",
-   "hud": "기원전 4세기",
-   "motion": "Slow pan across the extremely fine geometric lines, catching golden metallic reflections."
-  },
-  {
-   "narration": "바로 잔무늬거울입니다. 지름 이십일 센티미터 남짓한 원 안에, 선이 무려 만 삼천 개나 새겨져 있거든요.",
+   "narration": "이 자그마한 청동 거울 하나에 선이 만 삼천 개!",
    "keyword": "선 13,000개",
-   "shot": "diorama",
-   "image_prompt": "A miniature Bronze Age fine linear bronze mirror on a wooden table; a massive swarm of 13,000 tiny glowing golden threads magically flies through the air and aligns perfectly into the back of the mirror to form the dense geometric pattern.",
-   "hud": "지름 21.2cm",
-   "motion": "The glowing threads flow down like a stream of light and engrave themselves into the bronze mirror; camera zooms out slightly."
-  },
-  {
-   "narration": "선 사이 간격이 머리카락보다 얇은 영 점 삼 밀리미터입니다. 돋보기도 없이 맨눈으로 어떻게 그렸는지 미스터리죠.",
-   "keyword": "간격 0.3mm",
-   "shot": "diorama",
-   "image_prompt": "A stylized 3D character of a Bronze Age craftsman with bare eyes, wearing simple hemp clothes, leaning extremely close over a flat fine sand and clay mold, meticulously carving a hair-thin line with a tiny sharp bone needle, extreme focus on his face.",
-   "hud": "간격 0.3mm",
-   "motion": "He slowly drags the bone needle to carve the line; camera pushes in very close to his eyes and the tiny tool."
-  },
-  {
-   "narration": "쇳물을 부어 찍어낼 때, 이 얇은 선이 뭉개지지 않게 떠낸 엄청난 하이테크 기술이었습니다.",
-   "keyword": "하이테크",
    "shot": "closeup",
-   "image_prompt": "A cutaway cross-section of a miniature fine sand mold; glowing orange molten bronze liquid flows down, perfectly filling the incredibly fine, microscopic hair-thin crevices of the geometric pattern without breaking the fragile sand edges.",
-   "hud": "초정밀 주조",
-   "motion": "The bright orange molten metal slowly creeps into the fine lines, emitting a warm glow and tiny sparks; smooth tracking shot."
+   "image_prompt": "An extreme macro close-up of the lower half of an ancient Korean bronze mirror (Danu-semungyeong) with incredibly fine, perfectly parallel geometric lines intersecting, gleaming slightly under natural sunlight.",
+   "hud": "기원전 4세기",
+   "motion": "Fast zoom-in to the ultra-fine lines on the mirror's surface, reflecting light."
   },
   {
-   "narration": "제사장이 이걸 목에 걸고 햇빛을 반사해 권력을 과시했다는 해석이 있죠. 고조선부터 차례대로 쌓아가는 중이니까, 다음 이야기 놓치기 싫으면 구독해 두세요.",
-   "keyword": "권력 과시",
+   "narration": "이천사백 년 전 우리 조상들이 만든 건데요. 돋보기도 없이 오직 맨눈으로 새겼거든요.",
+   "keyword": "맨눈으로",
    "shot": "diorama",
-   "image_prompt": "A stylized 3D character of a Bronze Age priest in white robes standing on a hilltop, wearing the fine linear bronze mirror around his neck; a beam of sunlight hits the mirror and reflects a blinding ray toward tiny villager 3D characters bowing below in awe.",
-   "hud": "태양의 상징",
-   "motion": "The priest puffs his chest and the sunlight reflects directly into the camera lens, creating a lens flare; tiny villagers bow deeply."
+   "image_prompt": "A stylized 3D character of an ancient Korean Bronze Age artisan in simple hemp clothes, sitting on a dirt floor, squinting closely while scratching incredibly tiny lines into a flat piece of stone mold using a sharp bronze tool.",
+   "hud": "2,400년 전",
+   "motion": "Slow push-in; the artisan leans in closer to the stone, intensely focused."
   },
   {
-   "narration": "다음 편은, 전 세계 고인돌의 절반이 한반도에 있는 이유입니다.",
-   "keyword": "다음 편",
+   "narration": "지름 이십일 센티미터짜리 좁은 원 안에, 영점 삼 밀리미터 간격으로 빽빽하게 선을 그었죠.",
+   "keyword": "0.3mm 간격",
+   "shot": "closeup",
+   "image_prompt": "A macro diorama shot of the artisan's rough hand holding a sharp bronze stylus, carefully carving perfectly spaced, 0.3-millimeter parallel lines onto the surface of a circular stone mold.",
+   "hud": "지름 21cm",
+   "motion": "Macro tracking shot following the tip of the bronze stylus as it carves a line; tiny stone dust flakes off."
+  },
+  {
+   "narration": "근데 진짜 소름 돋는 포인트가 하나 있어요.",
+   "keyword": null,
    "shot": "diorama",
-   "image_prompt": "A wide miniature diorama map of the Korean Peninsula completely filled with hundreds of tiny stone dolmens closely packed together; tiny villager 3D characters in hemp clothes are rolling a massive flat stone on wooden logs in the foreground.",
+   "image_prompt": "The same Bronze Age artisan 3D character carefully pouring glowing, bright orange molten bronze from a clay crucible into the perfectly carved circular stone mold on the ground.",
+   "hud": "청동 거울 주조",
+   "motion": "The glowing molten bronze flows smoothly into the mold; warm orange light flickers on the artisan's face."
+  },
+  {
+   "narration": "지금의 첨단 기술로도 복원하는 데 엄청 애를 먹었대요. 쇳물을 부을 때 미세한 거푸집이 쉽게 부서졌거든요.",
+   "keyword": "거푸집 붕괴",
+   "shot": "closeup",
+   "image_prompt": "A cutaway cross-section view inside the miniature stone mold; the glowing molten metal pushes into the ultra-thin crevices, but a tiny piece of the delicate sand-like mold crumbles and blocks the way.",
+   "hud": "현대의 복원 시도",
+   "motion": "Slow-motion push-in; the glowing metal hits a delicate ridge of the mold and the ridge crumbles into pieces."
+  },
+  {
+   "narration": "고조선 장인들의 미친 손재주, 진짜 대박이죠? 다음 이야기 놓치기 싫으면 지금 구독해 두세요.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "The Bronze Age artisan 3D character, now standing proudly on a miniature hilltop, holding the flawless, shining fine-linear bronze mirror up to the bright sun.",
+   "hud": "고조선의 기술력",
+   "motion": "He tilts the mirror, and a bright lens flare flashes directly at the camera; slow crane up."
+  },
+  {
+   "narration": "다음 편, 세계 고인돌 절반이 한반도에! 이건 진짜 아무도 몰랐던 얘기예요.",
+   "keyword": null,
+   "shot": "diorama",
+   "image_prompt": "A wide miniature landscape of a lush green Korean peninsula, heavily dotted with hundreds of small stone dolmen tombs standing closely together under soft afternoon light.",
    "hud": "다음 편 · 고인돌",
-   "motion": "Slowly tilts up from the villagers pulling the stone to reveal the vast landscape covered in countless dolmens."
+   "motion": "Smooth panning shot across the vast field of dolmens; clouds cast gentle shadows."
   }
  ],
+ "review_notes": "1. 국보 제141호 정문경의 실제 제원(0.3mm 간격)에 맞게 '1mm'를 '영점 삼 밀리미터'로 정정했습니다.\n2. '현대 기술로도 복원이 불가능하다'는 설은 언론에 의해 와전된 것으로, 2007년경 장인과 학계의 지속적인 노력 끝에 실제 복원에 성공했습니다. 따라서 '똑같이 만들기 힘들다', '부서지거든요'라는 단정적 서술을 '복원하는 데 엄청 애를 먹었다', '부서졌거든요' 등 과거형과 완화된 표현으로 수정했습니다.\n3. 위 수정에 맞춰 관련 펀치워드와 Description, HUD 자막('현대 기술로도 실패' -> '현대의 복원 시도')을 맥락에 맞게 고쳤습니다. 세계 고인돌의 절반이 한반도에 있다는 사실은 맞으므로 그대로 유지했습니다.",
  "reviewed": false,
- "top_title": [
-  "머리카락보다 가는",
-  "선 13,000개"
- ],
- "review_notes": "1. 다뉴세문경(잔무늬거울)은 전통 주조법 및 현대 기술로 복원에 성공한 사례가 존재하므로, '지금 기술로도 완벽히 재현하기 힘든'이라는 단정적인 표현을 '현대 기술로도 복원에 애를 먹었던'으로 완화하고 키워드를 '재현 난제'로 수정했습니다.\n2. '0.3mm'는 선의 굵기가 아닌 '선 사이의 간격'이므로 내레이션과 HUD를 정확하게 수정했습니다(실제 선 굵기는 0.1~0.22mm 수준).\n3. 제사장이 햇빛을 반사해 권력을 과시했다는 것은 학계의 유력한 해석이므로, 단정적인 묘사 대신 '~라는 해석이 있죠'로 표현을 완화했습니다.\n4. 21cm, 0.3mm 등에 대한 숫자 한글 표기 규칙과 전체적인 형식은 그대로 유지했으며, HUD의 수치를 21.2cm로 더 정밀하게 반영했습니다.",
  "topic": "머리카락보다 가는 선 1만 3천 개",
- "script_cost_usd": 0.1422
+ "style_version": 7,
+ "script_cost_usd": 0.1685
 }

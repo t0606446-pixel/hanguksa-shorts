@@ -352,7 +352,7 @@ def s_counter(sc, t, dur, objs):
     st.prop(sc.get("object") or objs.get("_hero_spec"), 0, 0.4, HERO_S, max(0.02, min(1.08, back(t / 0.5))))
     im = st.draw()
     title(im, t, sc.get("label", ""))
-    v_ = sc["value"] * u
+    v_ = sc["value"] * u if abs(float(sc["value"])) > 20 else sc["value"]  # 작은 수는 0부터 세지 않고 바로(0홉 같은 화면 방지)
     val = bignum(round(v_) if float(sc["value"]).is_integer() else v_) + sc.get("unit", "")
     pop = 1 + 0.15 * max(0, 1 - abs(t - (0.3 + dur * 0.6)) / 0.25)
     card(im, CX, CARD_Y, val, 112, TERRA, scale=ease((t - 0.2) / 0.3) * pop)
@@ -752,9 +752,14 @@ def s_row(sc, t, dur, objs):
      "zone":"주차 한 칸","zone_m":[2.5,5.0](칸 실제 가로·세로 m),"item_m":1.0(물건 하나 실제 길이 m),
      "b":{"object":모형,"count":4,"gap":1.05,"label":"막힌 카트"}}
     zone이 있으면 실제 크기 비율의 칸을 그리고, 그 안에 여러 줄로 채운다(칸마다 하나씩)."""
-    rows = [dict(object=sc.get("object") or objs.get("_hero_spec"), count=sc.get("count", 6), gap=sc.get("gap", 0.4),
-                 label=sc.get("row_label", ""))]
-    if isinstance(sc.get("b"), dict):
+    if isinstance(sc.get("groups"), list) and sc["groups"]:  # 나눠 놓기: [{"count":3,"label":"A"},{"count":3,"label":"B"},{"count":1.5,"label":"남음"}]
+        base = sc.get("object") or objs.get("_hero_spec")
+        rows = [dict(object=g.get("object") or base, count=float(g.get("count", 1)), gap=g.get("gap", sc.get("gap", 1.05)),
+                     label=g.get("label", "")) for g in sc["groups"][:4] if isinstance(g, dict)]
+    else:
+        rows = [dict(object=sc.get("object") or objs.get("_hero_spec"), count=sc.get("count", 6), gap=sc.get("gap", 0.4),
+                     label=sc.get("row_label", ""))]
+    if isinstance(sc.get("b"), dict) and not sc.get("groups"):
         b = sc["b"]
         rows.append(dict(object=b.get("object") or rows[0]["object"], count=b.get("count", 3), gap=b.get("gap", 1.05),
                          label=b.get("label", "")))
@@ -772,12 +777,12 @@ def s_row(sc, t, dur, objs):
             zw_m = bw0 / max(0.05, bd0) * item_m * 1.6
         wpm = 7.0 / zl_m  # 칸 세로가 화면 속 7칸
         sep_m = zw_m + 1.2
-        centers = [0.0] if len(rows) == 1 else [sep_m / 2, -sep_m / 2]
+        centers = [0.0] if len(rows) == 1 else ([sep_m / 2, -sep_m / 2] if len(rows) == 2 else [(len(rows) - 1) / 2 * sep_m - k * sep_m for k in range(len(rows))])
         for r, cxm in zip(rows, centers):
             bw, bh, bd = PR_bbox(r["object"])
             f = item_m / max(0.05, bd)  # 모형 단위 → m
             iw, il = bw * f, item_m
-            n = int(max(1, min(30, r["count"])))
+            n = int(max(1, min(30, math.ceil(float(r["count"]) - 1e-6))))
             gap = float(max(0.12, min(1.6, r["gap"])))
             step = il * gap
             cap = max(1, int((zl_m - 0.1 - il) / max(0.05, step)) + 1)  # 한 줄(앞→뒤)에 실제로 들어가는 수
@@ -794,12 +799,18 @@ def s_row(sc, t, dur, objs):
             items.append((pos, f * wpm))
             spots.append(((cxm - zw_m / 2) * wpm, (cxm + zw_m / 2) * wpm, -zl_m / 2 * wpm, zl_m / 2 * wpm))
     else:
-        lays = [_row_layout(r["object"], r["count"], r["gap"]) for r in rows]
+        lays = [_row_layout(r["object"], math.ceil(float(r["count"]) - 1e-6), r["gap"]) for r in rows]
         Lmax = max(l[4] for l in lays)
         wsum = sum(l[0] for l in lays) * 1.5
         scale = min(HERO_S, 7.0 / max(0.5, Lmax), 4.2 / max(0.5, wsum))
         L0 = Lmax * scale
-        xs = [0.0] if len(rows) == 1 else [(lays[0][0] + lays[1][0]) / 2 * scale * 0.65, -(lays[0][0] + lays[1][0]) / 2 * scale * 0.65]
+        if len(rows) == 1:
+            xs = [0.0]
+        elif len(rows) == 2:
+            xs = [(lays[0][0] + lays[1][0]) / 2 * scale * 0.65, -(lays[0][0] + lays[1][0]) / 2 * scale * 0.65]
+        else:  # 여러 무리: 왼쪽부터 순서대로
+            w_ = max(l[0] for l in lays) * scale * 1.5
+            xs = [(k - (len(rows) - 1) / 2) * w_ for k in range(len(rows))]
         for (bw, bd, n, gap, L1), x in zip(lays, xs):
             z_front = L0 / 2 - bd * scale / 2
             items.append(([(x, z_front - j * bd * gap * scale) for j in range(n)], scale))
@@ -844,15 +855,21 @@ def s_row(sc, t, dur, objs):
     shown = []
     for r, (pos, k) in zip(rows, items):
         n = len(pos)
+        cnt = float(r["count"])
+        frac = cnt - math.floor(cnt + 1e-6)
         k_show = int(n * ease((t - 0.25) / k_t) + 0.999)
         for j in range(k_show):
             x, z = pos[j]
-            st.prop(r["object"], x, z, k, max(0.02, min(1.0, back((t - 0.25 - j * k_t / n) / 0.3 + 1))), norm=False)
-        shown.append(k_show)
+            g = max(0.02, min(1.0, back((t - 0.25 - j * k_t / n) / 0.3 + 1)))
+            if j == n - 1 and frac > 0.05:  # 반 잔·반 개처럼 남는 몫은 작게
+                g *= 0.5 + 0.5 * frac
+            st.prop(r["object"], x, z, k, g, norm=False)
+        shown.append(cnt if k_show >= n else min(k_show, math.floor(cnt + 1e-6)))
     im = st.draw()
     unit = sc.get("unit", "")
     for ri, (r, k_show, (pos, k)) in enumerate(zip(rows, shown, items)):
-        lab = (r["label"] + "  " if r["label"] else "") + f"{k_show}{unit}"
+        num = (f"{k_show:g}" if isinstance(k_show, float) else str(k_show))
+        lab = (r["label"] + "  " if r["label"] else "") + f"{num}{unit}"
         if spots:
             x0, x1, z0, z1 = spots[ri]
             px, py = st.p((x0 + x1) / 2, 0.0, z1 + 0.3)

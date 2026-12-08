@@ -115,6 +115,8 @@ def card(im, cx, y, text, size, fg=INK, bg=CREAM, pad=26, scale=1.0, anchor="top
     if cx < -w / 4 or cx > W + w / 4 or y < 120 or y > H - 120:
         return 0  # 가리키는 대상이 화면 밖이면 그리지 않음
     cx = max(w / 2 + 20, min(W - w / 2 - 20, cx))
+    if DARK and y + h > CAP_TOP:  # 아래 자막과 겹치지 않게 위로 올림
+        y = CAP_TOP - h
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
     if DARK:  # 알약 모양: 기본은 흰 테두리 남색, 강조는 파랑
@@ -132,6 +134,7 @@ def card(im, cx, y, text, size, fg=INK, bg=CREAM, pad=26, scale=1.0, anchor="top
     return h
 
 
+CAP_TOP = 1360  # 자막 두 줄이 시작되는 높이(그 위까지만 이름표)
 TITLE_DELAY = [0.0]
 OUTRO = [0.0]  # 장면 끝 0.4초: 이름표·카드·돋보기·물건이 같이 쏙 사라짐(0→1)
 
@@ -606,12 +609,13 @@ def s_row(sc, t, dur, objs):
                          label=b.get("label", "")))
     lays = [_row_layout(r["object"], r["count"], r["gap"]) for r in rows]
     Lmax = max(l[4] for l in lays)
-    wsum = sum(l[0] for l in lays) * 1.35
+    wsum = sum(l[0] for l in lays) * 1.5
     scale = min(HERO_S, 7.0 / max(0.5, Lmax), 4.2 / max(0.5, wsum))
     L0 = Lmax * scale
-    xs = [0.0] if len(rows) == 1 else [-lays[0][0] * scale * 0.7, lays[1][0] * scale * 0.7]
-    if len(rows) == 2:  # 뒤에 그린 줄이 왼쪽: 비교 대상(b)이 왼쪽, 주인공이 오른쪽
-        xs = [lays[1][0] * scale * 0.68, -lays[0][0] * scale * 0.68]
+    xs = [0.0]
+    if len(rows) == 2:  # 비교 대상(b)이 왼쪽, 주인공이 오른쪽. 두 줄 사이 여유를 둬서 안 겹치게
+        sep = (lays[0][0] + lays[1][0]) / 2 * scale * 1.3
+        xs = [sep / 2, -sep / 2]
     i = sc.get("_i", 0); side = -1 if i % 2 else 1
     u = ease(t / max(0.1, dur))
     cam = dict(target=(sum(xs) / len(xs) * 0.3, 0.6, 0), dist=max(11.0, L0 * 1.55 + 5) - 1.2 * u, azim=-28 * side + 6 * side * u, elev=lerp(36, 30, u), fov=34)

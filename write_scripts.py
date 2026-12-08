@@ -141,7 +141,7 @@ STYLE_GUIDE_LAB = """너는 유튜브 쇼츠 채널 '왜그런지 연구소'의 
   · 물건이 바뀌면 모형도 바뀐다(막힌 통 얘기면 막힌 통 모형). 말에 없는 물건을 화면에 넣지 않는다.
 - 중간 훅 한 번("근데 진짜 재밌는 건요" 같은 말, 매번 다르게). 반전은 남한테 말하고 싶은 한 문장.
 - 끝에서 둘째 장면 끝에 구독 멘트 한 문장(cta_text에도 똑같이).
-- 마지막 장면: kind "object", 다음 편 물건 + label "다음 편: ○○", 문장은 "다음 편, ○○." 20자 이내.
+- 마지막 장면: kind "object", 다음 편 물건 + label "다음 편: ○○", 문장은 "다음 편, ○○." 20자 이내. 이 장면 모형은 다음 편 물건 하나만(예: 소주병만, 이번 편 물건과 섞지 않기), name도 그 물건 이름.
 [장면 kind와 필드 - 이것만. 모든 장면에 "narration" 필수]
 - object: {"label": "14자 이내", "callouts": ["10자 이내", ...최대 3개], "object": 모형}
 - explode: {"label": "...", "object": 모형(부품 여러 개로 조립된 것), "callouts": ["부품 이름 8자 이내", ...최대 3개]}
@@ -155,7 +155,7 @@ STYLE_GUIDE_LAB = """너는 유튜브 쇼츠 채널 '왜그런지 연구소'의 
 [효과음] 배경음악 없이 물건 소리로 간다. 장면 전환의 작은 휙 소리는 자동. 그 장면 말과 딱 맞는 물건 소리가 있을 때만 "sfx": 이름 을 넣는다(카트 얘기면 rattle, 탄산이면 fizz). 목록: {SFX}. 한 편에 2~3번, 억지로 넣지 않기.
 [모형 만들기 - 가장 중요]
 - 모형은 두 가지 중 하나: (1) 기본 모형 {"prop": 이름, 옵션} — 목록: {CATALOG}
-  (2) 도형 조립 {"parts": [부품, ...]} — 부품 종류:
+  (2) 도형 조립 {"name": "물건 이름(예: 마트 카트, 막힌 카트)", "parts": [부품, ...]} — name 꼭 넣기. 부품 종류:
     · box: {"shape":"box","pos":[x,y,z],"size":[가로,높이,깊이]}  (pos는 바닥 가운데)
     · cyl: {"shape":"cyl","pos":..,"size":[반지름,높이],"r_top":(선택)} 세운 원통·깔때기
     · cone / ball {"size":[반지름],"squash":(선택)} / disc {"size":[반지름,두께]}(z쪽을 보는 세운 원판)
@@ -335,10 +335,18 @@ def gemini_vision(system, text, png):
     body = {"systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"inline_data": {"mime_type": "image/png", "data": base64.b64encode(png).decode()}},
                                                      {"text": text}]}],
-            "generationConfig": {"maxOutputTokens": 30000, "responseMimeType": "application/json"}}
-    r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                      headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"},
-                      json=body, timeout=300)
+            "generationConfig": {"maxOutputTokens": 30000, "responseMimeType": "application/json",
+                                 "thinkingConfig": {"thinkingLevel": CFG.get("model_check_thinking", "low")}}}
+    import time
+    for k in range(4):  # 동시에 보내다 한도(429)나 서버 오류에 걸리면 잠깐 쉬고 다시
+        r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                          headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"},
+                          json=body, timeout=300)
+        if r.status_code == 400 and "thinking" in r.text.lower() and "thinkingConfig" in body["generationConfig"]:
+            body["generationConfig"].pop("thinkingConfig"); continue  # 이 모델이 설정을 모르면 빼고 다시
+        if r.status_code not in (429, 500, 502, 503, 504):
+            break
+        time.sleep(10 * (k + 1))
     r.raise_for_status()
     um = r.json().get("usageMetadata", {}); pr = CFG["pricing"]
     LLM_USD[0] += um.get("promptTokenCount", 0) / 1e6 * pr["text_usd_per_m_in"] + \
@@ -347,7 +355,7 @@ def gemini_vision(system, text, png):
     return parse_json("".join(p.get("text", "") for p in cand.get("content", {}).get("parts", [])))
 
 
-def check_models(script, topic, rounds=2, max_objects=4):
+def check_models(script, topic, rounds=2, max_objects=3):
     """대본 속 조립 모형을 실제로 그려 보고, AI가 그림을 보며 물건처럼 보이게 고친다."""
     if not CFG.get("model_check", True):
         return
@@ -357,9 +365,9 @@ def check_models(script, topic, rounds=2, max_objects=4):
     def walk(o, name):
         if isinstance(o, dict):
             nm = o.get("label") or name
-            if isinstance(o.get("parts"), list):
+            if isinstance(o.get("parts"), list) and not o.get("_checked"):
                 key = json.dumps(o["parts"], sort_keys=True)
-                found.setdefault(key, [nm, []])[1].append(o)
+                found.setdefault(key, [o.get("name") or nm, []])[1].append(o)
             for v in o.values():
                 walk(v, nm)
         elif isinstance(o, list):
@@ -369,7 +377,9 @@ def check_models(script, topic, rounds=2, max_objects=4):
                 walk(v, name)
     walk(script.get("scenes", []), topic)
     items = sorted(found.items(), key=lambda kv: -len(kv[1][1]))[:max_objects]
-    for key, (name, holders) in items:
+
+    def fix(item):  # 물건 하나 확인(물건끼리는 동시에 → 시간 절약)
+        key, (name, holders) = item
         parts = holders[0]["parts"]
         for rnd in range(rounds):
             try:
@@ -384,8 +394,103 @@ def check_models(script, topic, rounds=2, max_objects=4):
                 parts = res["parts"]
             if res.get("ok"):
                 break
-        for h in holders:
-            h["parts"] = parts
+        return holders, parts
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for holders, parts in ex.map(fix, items):
+            for h in holders:
+                h["parts"][:] = list(parts)  # 같은 목록을 고쳐 씀(감수 쪽 자리표시와 연결돼 있음)
+
+
+# ── 모형 보관함: 한 번 확인한 모형은 저장해 두고 다음 편부터 그대로 씀(시간·비용 절약, 같은 물건은 늘 같은 모양) ──
+MODELS = ROOT / "models_lib"
+
+
+def _mkey(name):
+    return re.sub(r"[^0-9A-Za-z가-힣]", "", str(name or ""))[:40]
+
+
+def lib_names():
+    return sorted(p.stem for p in MODELS.glob("*.json")) if MODELS.exists() else []
+
+
+def lib_resolve(script):
+    """대본 속 {"model": "이름"} → 보관함의 parts로 채움(확인 끝난 모형이라 다시 확인 안 함)"""
+    def walk(o):
+        if isinstance(o, dict):
+            if o.get("model") and not o.get("parts"):
+                f = MODELS / f"{_mkey(o['model'])}.json"
+                if f.exists():
+                    o["parts"] = json.loads(f.read_text(encoding="utf-8"))["parts"]
+                    o["name"] = o.get("name") or o["model"]
+                    o["_checked"] = True
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(script)
+
+
+def lib_save(script):
+    MODELS.mkdir(exist_ok=True)
+
+    def walk(o):
+        if isinstance(o, dict):
+            if isinstance(o.get("parts"), list) and o.get("name") and not o.get("_checked"):
+                f = MODELS / f"{_mkey(o['name'])}.json"
+                if _mkey(o["name"]) and not f.exists():
+                    f.write_text(json.dumps({"name": o["name"], "parts": o["parts"]}, ensure_ascii=False), encoding="utf-8")
+            o.pop("_checked", None)
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(script)
+
+
+def strip_parts(script):
+    """감수(사실 확인)에는 모형 좌표가 필요 없음 → 빼고 보내서 입력·출력을 크게 줄임. 나중에 다시 끼움"""
+    store = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            out = {}
+            for k, v in o.items():
+                if k == "parts" and isinstance(v, list):
+                    store.append(v); out[k] = f"@M{len(store) - 1}"
+                else:
+                    out[k] = walk(v)
+            return out
+        if isinstance(o, list):
+            return [walk(v) for v in o]
+        return o
+    return walk(script), store
+
+
+def restore_parts(reviewed, draft, store):
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in list(o.items()):
+                if isinstance(v, str) and re.fullmatch(r"@M\d+", v):
+                    i = int(v[2:])
+                    o[k] = store[i] if i < len(store) else []
+                else:
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(reviewed)
+    # 감수가 모형 칸을 지웠거나 장면 구조를 바꿨으면 초안 것을 그대로 가져옴
+    ds, rs = draft.get("scenes", []), reviewed.get("scenes", [])
+    for i, sc in enumerate(rs):
+        if i < len(ds) and sc.get("kind") == ds[i].get("kind"):
+            for key in ("object", "left", "right", "steps", "b", "ref"):
+                if key in ds[i] and json.dumps(sc.get(key), ensure_ascii=False).count("parts") < json.dumps(ds[i][key], ensure_ascii=False).count("parts"):
+                    sc[key] = ds[i][key]
+    return reviewed
 
 
 def write_one(n):
@@ -409,15 +514,30 @@ def write_one(n):
     import props as _PR
     import sfx as _SFX
     guide = STYLE_GUIDE_LAB.replace("{CATALOG}", _PR.CATALOG).replace("{SFX}", _SFX.NAMES) if LAB else (STYLE_GUIDE_MG if MG else STYLE_GUIDE)
+    names = lib_names()
+    lib_line = (f"\n저장된 모형(이미 확인 끝남): {names[:300]}\n목록에 있는 물건은 parts 대신 {{\"model\": \"이름\"}} 한 줄로 쓴다(변형이 필요하면 새로 parts로)."
+                if names and LAB else "")
     draft = claude(guide,
                    f"예시 대본:\n{example}\n\n"
                    f"이번 편: {n}편 / {'코너' if LAB else '시대'}: {era} / 주제: {topic} / 훅 방향: {angle}\n"
                    f"직전 편 제목들: {prev}\n직전 편 마지막 예고(시청자에게 이미 약속한 내용, 이번 편이 반드시 이 내용이어야 함): {prev_teaser}\n"
-                   f"다음 편 주제(예고용): {nxt}\n대본 JSON을 써줘. ep는 {n}.")
-    final = claude(REVIEW_GUIDE, json.dumps(draft, ensure_ascii=False), search=CFG.get("fact_check_search", True))
+                   f"다음 편 주제(예고용): {nxt}{lib_line}\n대본 JSON을 써줘. ep는 {n}.")
+    if LAB:
+        lib_resolve(draft)
+    slim, store = strip_parts(draft)
+    # 감수(구글 검색)와 모형 확인은 서로 상관없어서 동시에 돌림 → 시간 절약
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        fut_rev = ex.submit(claude, REVIEW_GUIDE + "\n- \"@M숫자\" 값은 모형 자리표시다. 그대로 두어라.",
+                            json.dumps(slim, ensure_ascii=False), 4000, CFG.get("fact_check_search", True))
+        fut_chk = ex.submit(check_models, draft, topic) if LAB else None
+        final = fut_rev.result()
+        if fut_chk:
+            fut_chk.result()
+    final = restore_parts(final, draft, store)  # store는 draft와 같은 리스트라 확인·수정된 모형이 들어감
     final["ep"], final["era"], final["reviewed"], final["topic"] = n, era, False, topic
     if LAB:
-        check_models(final, topic)
+        lib_save(final)
     if MG:
         final["format"] = "mg"
     final["style_version"] = STYLE_VERSION

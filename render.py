@@ -1158,8 +1158,17 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
                            "-r", str(FPS), "-i", "-", "-i", str(mixwav), "-c:v", "libx264", "-preset", "veryfast",
                            "-crf", "19", "-maxrate", "7M", "-bufsize", "14M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest",
                            "-movflags", "+faststart", str(tmp)], stdin=subprocess.PIPE)
-    for f in range(nf):
-        ff.stdin.write(frame(f / FPS).tobytes())
+    workers = min(8, os.cpu_count() or 1)
+    if MG and workers > 1:  # 모션그래픽은 프레임끼리 독립이라 CPU 여러 개로 동시에 그림(같은 그림, 시간만 단축)
+        import multiprocessing as _mp
+        global _FRAME_FN
+        _FRAME_FN = frame
+        with _mp.get_context("fork").Pool(workers) as pool:
+            for buf in pool.imap(_frame_bytes, range(nf), chunksize=4):
+                ff.stdin.write(buf)
+    else:
+        for f in range(nf):
+            ff.stdin.write(frame(f / FPS).tobytes())
     ff.stdin.close()
     for r in readers.values():
         r.p.kill()
@@ -1168,6 +1177,13 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
     tmp.rename(out_path)
     mixwav.unlink()
     return total
+
+
+_FRAME_FN = None
+
+
+def _frame_bytes(f):
+    return _FRAME_FN(f / FPS).tobytes()
 
 
 def _grad():

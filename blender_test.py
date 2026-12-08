@@ -6,7 +6,8 @@ from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 OUT = pathlib.Path(argv[0]); OUT.mkdir(parents=True, exist_ok=True)
-FILES = argv[1:]
+ENGINE = argv[1]  # cycles / eevee / workbench (방식마다 따로 실행: 하나가 죽어도 나머지는 그려짐)
+FILES = argv[2:]
 
 
 def B(x, y, z):
@@ -36,7 +37,8 @@ def mat(col, glassy=False):
     m = bpy.data.materials.new("m"); m.use_nodes = True
     p = m.node_tree.nodes["Principled BSDF"]
     p.inputs["Base Color"].default_value = hexcol(col)
-    gray = abs(hexcol(col)[0] - hexcol(col)[1]) < 0.03 and abs(hexcol(col)[1] - hexcol(col)[2]) < 0.03 and hexcol(col)[0] > 0.25
+    c_ = hexcol(col)
+    gray = max(c_[:3]) - min(c_[:3]) < 0.06 and c_[0] > 0.2  # 무채색 밝은 색 = 금속(철사·뚜껑)
     p.inputs["Roughness"].default_value = 0.28 if gray else 0.45
     p.inputs["Metallic"].default_value = 0.85 if gray else 0.0
     if glassy:
@@ -141,7 +143,7 @@ def scene_setup(engine):
     w.node_tree.nodes["Background"].inputs[0].default_value = (0.012, 0.018, 0.045, 1)
     w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
     # 바닥(그림자 받는 판): 배경과 같은 남색
-    bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, 0))
+    bpy.ops.mesh.primitive_plane_add(size=2000, location=(0, 0, 0))
     g = bpy.context.object
     gm = bpy.data.materials.new("g"); gm.use_nodes = True
     gm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.018, 0.026, 0.06, 1)
@@ -160,7 +162,7 @@ def scene_setup(engine):
 def add_camera(sc, parts):
     import bmesh  # noqa
     pts = [o.matrix_world @ Vector(c) for o in sc.objects if o.type == "MESH" and o.name != "Plane" for c in o.bound_box]
-    pts = [p for p in pts if abs(p.x) < 25]
+    pts = [p for p in pts if abs(p.x) < 50 and abs(p.y) < 50]
     if not pts:
         pts = [Vector((0, 0, 0)), Vector((0, 0, 2))]
     lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
@@ -200,16 +202,16 @@ def render(path, parts, engine):
     return time.time() - t
 
 
-report = []
+ENG = {"cycles": "CYCLES", "eevee": "BLENDER_EEVEE_NEXT", "workbench": "BLENDER_WORKBENCH"}[ENGINE]
 for f in FILES:
     spec = json.load(open(f, encoding="utf-8"))
     parts = spec.get("parts", [])
     name = pathlib.Path(f).stem
-    for engine, tag in (("CYCLES", "cycles"), ("BLENDER_EEVEE_NEXT", "eevee"), ("BLENDER_WORKBENCH", "workbench")):
-        try:
-            sec = render(OUT / f"{name}_{tag}.png", parts, engine)
-            report.append(f"{name} {tag}: {sec:.1f}초")
-        except Exception as e:
-            report.append(f"{name} {tag}: 실패 ({str(e)[:80]})")
-        print(report[-1])
-(OUT / "report.txt").write_text("\n".join(report), encoding="utf-8")
+    try:
+        sec = render(OUT / f"{name}_{ENGINE}.png", parts, ENG)
+        line = f"{name} {ENGINE}: {sec:.1f}초"
+    except Exception as e:
+        line = f"{name} {ENGINE}: 실패 ({str(e)[:80]})"
+    print(line)
+    with open(OUT / "report.txt", "a", encoding="utf-8") as fp:  # 한 장 끝날 때마다 바로 적음
+        fp.write(line + "\n")

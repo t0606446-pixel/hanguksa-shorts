@@ -990,7 +990,9 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
         if MG:
             import mg
             dsc = ends[i] - starts[i] + XFADE
-            return mg.frame(dict(script["scenes"][i], _i=i, _last=(i == len(script["scenes"]) - 1)), lt, dsc, images[i] or {})
+            scn = script["scenes"]
+            same = i > 0 and scn[i].get("kind", "object") == "object" and json.dumps(scn[i].get("object"), sort_keys=True) == json.dumps(scn[i - 1].get("object"), sort_keys=True)
+            return mg.frame(dict(scn[i], _i=i, _last=(i == len(scn) - 1), _same_prev=same), lt, dsc, images[i] or {})
         if clips[i]:
             if i not in readers:
                 readers[i] = ClipReader(clips[i])

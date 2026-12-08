@@ -227,15 +227,19 @@ def _shot(sc, t, dur):
         size_ = max(hh, ww * 1.5)  # 넓적한 물건(그릇 등)도 화면 안에(세로 화면은 가로 폭이 좁음)
     except Exception:
         hh, size_ = 3.0, 3.0
+    if k == "object" and sc.get("_same_prev"):  # 바로 앞 장면과 같은 물건이면 다른 구도(낮은 각도로 반대편에서 가까이)
+        dmin = max(10.0, 2.9 * size_)
+        return dict(target=(0, hh * 0.45, 0.4), dist=dmin + 3 * (1 - q), azim=base_az + 150 * side + side * 18 * u, elev=lerp(6, 12, u), fov=30)
     if k == "object":  # 멀리서 → 확 다가가 클로즈업, 살짝 돌기
         dmin = max(13.0, 3.7 * size_)
         return dict(target=(0, lerp(1.0, hh * 0.5, q), 0.4), dist=lerp(dmin + 14, dmin, q) - 1.0 * u, azim=base_az + side * 14 * u, elev=lerp(30, 16, q), fov=30)
     if k == "explode":  # 낮은 각도에서 크게 돌며 부품을 올려다봄
         dmin = max(15.0, 3.9 * size_)
         return dict(target=(0, hh * 0.55, 0.4), dist=lerp(dmin + 4, dmin, u), azim=base_az + side * 45 * u, elev=lerp(18, 8, u), fov=32)
-    if k == "zoom":  # 디테일 쪽으로 쭉 밀고 들어감
+    if k == "zoom":  # 디테일 쪽으로 쭉 밀고 들어감(물건 크기에 맞춰 윗부분이 잘리지 않게)
         zy = sc.get("zoom_at", [0.5, 0.4])[1]
-        return dict(target=(-0.8, lerp(1.5, 4.0 * (1 - zy) + 0.3, q), 0.4), dist=lerp(26, 13, u), azim=base_az + side * 8 * u, elev=lerp(28, 14, u), fov=30)
+        dmin = max(13.0, 3.9 * size_)
+        return dict(target=(-0.8, lerp(hh * 0.5, hh * (1 - zy) * 0.7 + hh * 0.15, q), 0.4), dist=lerp(dmin + 12, dmin, u), azim=base_az + side * 8 * u, elev=lerp(28, 14, u), fov=30)
     if k == "counter":  # 위에서 내려다보다 정면으로
         dmin = max(15.0, 3.7 * size_)
         return dict(target=(0, hh * 0.5, 0.4), dist=lerp(dmin + 6, dmin, u), azim=base_az, elev=lerp(55, 20, q), fov=30)
@@ -408,7 +412,7 @@ def s_zoom(sc, t, dur, objs):
         fy = h * (1 - zy)
         R = int(210 * min(1, p) * (1 - OUTRO[0]))
         if R > 10:
-            close = Stage(sc, t, dur, cam=dict(target=(-0.8, fy, 0.4), dist=6.0, azim=AZ[sc.get("_i", 0) % len(AZ)] + 15, elev=12, fov=26),
+            close = Stage(sc, t, dur, cam=dict(target=(-0.8, fy, 0.4), dist=max(5.0, 1.9 * h), azim=AZ[sc.get("_i", 0) % len(AZ)] + 15, elev=12, fov=26),
                           size=(2 * R, 2 * R))
             close.prop(spec, -0.8, 0.4, HERO_S, 1.0)
             disk = close.draw().convert("RGBA")

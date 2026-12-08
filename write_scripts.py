@@ -172,11 +172,29 @@ REVIEW_GUIDE = """너는 감수자다(한국사면 역사 감수, 생활·과학
 출력: 고친 대본 JSON 하나만. 맨 끝에 "review_notes" 필드(고친 점 요약, 한국어)를 추가."""
 
 
+def parse_json(text):
+    """LLM이 준 JSON을 최대한 살려서 읽는다(코드블록·주석·끝 쉼표·숫자 앞 + 등)."""
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        raise ValueError("JSON 없음: " + text[:200])
+    t = m.group(0)
+    try:
+        return json.loads(t)
+    except json.JSONDecodeError:
+        pass
+    t = re.sub(r"(?m)^\s*//.*$", "", t)                 # 줄 주석
+    t = re.sub(r"(?m)([,\]}\"\d])[ \t]+//[^\n]*$", r"\1", t)  # 줄 끝 주석
+    t = re.sub(r",(\s*[}\]])", r"\1", t)               # 끝 쉼표
+    t = re.sub(r"([\[,:]\s*)\+(\d)", r"\1\2", t)        # +1.2 → 1.2
+    t = re.sub(r"([}\]\"\d])(\s*\n\s*)([\"{\[])", r"\1,\2\3", t)  # 줄바꿈에서 빠진 쉼표
+    return json.loads(t)
+
+
 def claude(system, user, max_tokens=4000, search=False):
     """대본용 LLM 호출. config의 llm_provider가 gemini면 Gemini, anthropic이면 Claude.
     search=True면 Gemini가 구글 검색으로 사실을 확인하면서 답한다(감수용)."""
     if CFG.get("llm_provider", "gemini") == "gemini":
-        gen = {"maxOutputTokens": 16000}
+        gen = {"maxOutputTokens": 40000}
         body = {"systemInstruction": {"parts": [{"text": system}]},
                 "contents": [{"role": "user", "parts": [{"text": user}]}], "generationConfig": gen}
         if search:
@@ -194,11 +212,21 @@ def claude(system, user, max_tokens=4000, search=False):
         pr = CFG["pricing"]
         LLM_USD[0] += um.get("promptTokenCount", 0) / 1e6 * pr["text_usd_per_m_in"] + \
             (um.get("candidatesTokenCount", 0) + um.get("thoughtsTokenCount", 0)) / 1e6 * pr["text_usd_per_m_out"]
-        text = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
-        m = re.search(r"\{.*\}", text, re.S)
-        if not m:
-            raise RuntimeError("JSON 없음: " + text[:300])
-        return json.loads(m.group(0))
+        cand = r.json()["candidates"][0]
+        text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []))
+        try:
+            return parse_json(text)
+        except Exception as e:
+            _try = getattr(claude, "_try", 0)
+            print(f"  JSON 깨짐({cand.get('finishReason')}): {e} → 다시 요청 ({_try + 1}/3)")
+            if _try >= 2:
+                raise
+            claude._try = _try + 1
+            try:
+                return claude(system, user + "\n\n(주의: 올바른 JSON 하나만, 쉼표·따옴표 빠짐없이, 주석 없이. 너무 길면 parts 개수를 줄여라.)",
+                              max_tokens, search)
+            finally:
+                claude._try = _try
     r = requests.post(
         "https://api.anthropic.com/v1/messages",
         headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"],

@@ -62,7 +62,11 @@ PAT = re.compile(r"(?<![가-힣])((?:기원전|서기)\s*)?([" + NUM_CHARS + r"]
 def fmt(text):
     def rep(m):
         pre, word, cnt = m.group(1) or "", m.group(2), m.group(3)
+        approx = ""
         n = parse_number(word)
+        if n is None and word.endswith("여") and len(word) > 1:  # '삼백육십여 가지' → 360여 가지
+            approx, word = "여", word[:-1]
+            n = parse_number(word)
         if n is None:
             return m.group(0)
         has_sino = any(c in "일이삼사오육칠팔구십백천만억" for c in word) and parse_sino(word.rstrip("하나둘셋넷다섯여섯일곱여덟아홉")) is not None
@@ -75,7 +79,7 @@ def fmt(text):
         s = f"{n}" if (pre or (cnt == "년" and 1000 <= n <= 2100 and pre)) else f"{n:,}"
         if pre:
             s = f"{n}"
-        return f"{pre}{s}{cnt}"
+        return f"{pre}{s}{approx}{' ' if approx else ''}{cnt}"
     return PAT.sub(rep, text)
 
 

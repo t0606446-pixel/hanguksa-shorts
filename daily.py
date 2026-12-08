@@ -55,6 +55,9 @@ def build(ep, mock=False):
     script = json.loads((ROOT / "scripts" / f"ep{ep:03d}.json").read_text(encoding="utf-8"))
     if CFG.get("cta", True):
         script = add_cta(script)
+    sig = CFG.get("signature_outro")
+    if sig and sig not in script["scenes"][-1]["narration"]:
+        script["scenes"][-1]["narration"] = script["scenes"][-1]["narration"].rstrip() + " " + sig
     wd = WORK / f"ep{ep:03d}"
     wd.mkdir(parents=True, exist_ok=True)
     print(f"[ep{ep:03d}] {script['yt_title']}")
@@ -77,7 +80,7 @@ def build(ep, mock=False):
         for i, sc in enumerate(script["scenes"]):
             if i >= n_anim:
                 break  # 나머지 장면은 그림 + 카메라 무빙
-            need = ends[i] - starts[i] + XFADE + 0.4
+            need = min(ends[i] - starts[i] + XFADE + 0.4, CFG["video"].get("clip_max_sec", 15))  # 짧게 만들고 나머지는 클로즈업 컷
             clips[i] = make_clip(sc, imgs[i], need, wd / f"clip{i + 1:02d}.mp4", mock=mock)
             print(f"  영상 {i + 1}/{len(imgs)} ({need:.1f}s)")
     OUT.mkdir(exist_ok=True)
@@ -115,6 +118,11 @@ def cost_report(script, state=None):
 def deliver(script, out, hint=None, state=None):
     """업로드 정보(제목·설명·태그) 파일로 저장 + 비용 + 텔레그램으로 휴대폰에 보내기"""
     from notify import upload_card, save_card, send
+    prev = ROOT / "scripts" / f"ep{script['ep'] - 1:03d}.json"
+    if prev.exists():
+        script["_prev_title"] = json.loads(prev.read_text(encoding="utf-8")).get("yt_title", "")
+    if not script.get("pinned_comment"):
+        script["pinned_comment"] = "여러분은 이 사실, 알고 계셨나요? 🤔 댓글로 알려주세요"
     tags = CFG["youtube"]["base_tags"] + script.get("tags", [])
     title, card = upload_card(script, description(script), tags, hint)
     card += "\n" + cost_report(script, state)
@@ -153,7 +161,7 @@ def main():
         month = now.strftime("%Y-%m")
         spent = state.get("costs_krw", {}).get(month, 0)
         budget = CFG.get("monthly_budget_krw")
-        if budget and spent + 1200 > budget:  # 한 편 더 만들면 예산을 넘으면 멈춤
+        if budget and spent + 2600 > budget:  # 한 편 더 만들면 예산을 넘으면 멈춤
             msg = f"⛔ 이번 달 예산 {budget:,}원에 도달해서 제작을 멈췄어요 (현재 약 {spent:,}원). 다음 달 1일에 자동으로 다시 시작해요."
             print(msg)
             from notify import send_text

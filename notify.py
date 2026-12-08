@@ -11,6 +11,10 @@ def upload_card(script, description, tags, publish_hint=None):
     if publish_hint:
         lines.append(f"⏰ 예약: {publish_hint}")
     lines += ["", "▼ 제목 (길게 눌러 복사)", title, "", "▼ 설명", description, "", "▼ 태그", tag_line]
+    if script.get("pinned_comment"):
+        lines += ["", "📌 고정 댓글 (올린 뒤 댓글로 달고 '고정')", script["pinned_comment"]]
+    if script.get("_prev_title"):
+        lines += ["", "🔗 관련 동영상에 걸 것 (이전 편)", script["_prev_title"]]
     return title, "\n".join(lines)
 
 

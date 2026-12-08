@@ -96,6 +96,15 @@ def build(ep, mock=False):
     out = OUT / f"ep{ep:03d}.mp4"
     dur = render(script, imgs, wd / "voice.wav", al, out, CFG["series_name"], CFG["bgm_volume_db"], clips=clips)
     print(f"  렌더 완료 {dur:.1f}s → {out}")
+    try:  # 썸네일: 첫 장면 그림 + 상단 띠 제목 (영상과 같은 디자인)
+        from thumb import make_thumb
+        from numfmt import fmt as _nf
+        from PIL import Image as _Im
+        lines = [_nf(x) for x in (script.get("top_title") or [script["yt_title"][:14]])][:2]
+        make_thumb(_Im.open(imgs[0]), lines, ep, out.with_name(out.stem + "_썸네일.jpg"), CFG["series_name"], crop_cy=0.75)
+        print("  썸네일 완료")
+    except Exception as e:
+        print("  썸네일 생략:", e)
     if CFG.get("make_reels", True):
         render_reels(script, imgs, wd / "voice.wav", al, OUT / f"ep{ep:03d}_릴스.mp4", CFG["series_name"], CFG["bgm_volume_db"], clips=clips)
         print("  릴스 버전 완료")
@@ -140,7 +149,8 @@ def deliver(script, out, hint=None, state=None):
     card += "\n" + cost_report(script, state)
     save_card(out, card)
     send(out, title, card)
-    from notify import send_reels
+    from notify import send_reels, send_photo
+    send_photo(out.with_name(out.stem + "_썸네일.jpg"), "🖼 썸네일 (업로드할 때 '썸네일 → 사진'에서 이걸 고르세요)")
     send_reels(out.with_name(out.stem + "_릴스.mp4"))
 
 

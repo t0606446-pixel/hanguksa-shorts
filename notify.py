@@ -66,3 +66,16 @@ def send_reels(path):
                           files={"video": (pathlib.Path(path).name, f, "video/mp4")}, timeout=300)
     except Exception as e:
         print("  릴스 전송 실패:", e)
+
+
+def send_photo(path, caption=""):
+    tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(), os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not (tok and chat and pathlib.Path(path).exists()):
+        return
+    try:
+        with open(path, "rb") as f:  # 압축 없는 원본으로 받도록 문서로 전송
+            requests.post(f"https://api.telegram.org/bot{tok}/sendDocument",
+                          data={"chat_id": chat, "caption": caption},
+                          files={"document": (pathlib.Path(path).name, f, "image/jpeg")}, timeout=120)
+    except Exception as e:
+        print("  썸네일 전송 실패:", e)

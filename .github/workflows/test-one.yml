@@ -24,11 +24,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: 도구 설치
+      - name: ffmpeg 보관본 꺼내기
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: ~/ffmpeg
+          key: ffmpeg-static-8.1
+
+      - name: 도구 설치 (ffmpeg은 처음 한 번만 받고 그다음부턴 보관본 사용)
         run: |
-          sudo apt-get update -y
-          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
+          if [ ! -x ~/ffmpeg/ffmpeg ]; then
+            mkdir -p ~/ffmpeg
+            if curl -fsSL --retry 3 https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz -o /tmp/ff.tar.xz; then
+              tar -xJf /tmp/ff.tar.xz -C /tmp && cp /tmp/ffmpeg-*/bin/ffmpeg /tmp/ffmpeg-*/bin/ffprobe ~/ffmpeg/
+            fi
+          fi
+          if [ -x ~/ffmpeg/ffmpeg ]; then
+            echo "$HOME/ffmpeg" >> $GITHUB_PATH
+          else
+            sudo apt-get update -y && sudo apt-get install -y --no-install-recommends ffmpeg   # 받기 실패하면 예전 방식
+          fi
           pip install requests pillow numpy
+
       - name: 효과음 준비 (없는 것만 한 번 만들고, 있으면 건너뜀)
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}

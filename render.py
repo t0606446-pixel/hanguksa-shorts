@@ -1,6 +1,6 @@
 """대본 + 이미지 + 내레이션 → 1080x1920 쇼츠 mp4.
 화면: 천천히 줌·패닝되는 장면 그림, 위쪽 큰 키워드, 가운데 굵은 자막(말하는 타이밍에 맞춰 2~3어절씩)."""
-import json, math, os, pathlib, subprocess, wave
+import json, math, os, pathlib, re, subprocess, wave
 import numpy as np
 from numfmt import fmt as numfmt, PAT as NUMPAT
 from linebreak import group as linebreak_group
@@ -9,6 +9,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 W, H, FPS = 1080, 1920, 30
 XFADE = 0.30
 ROOT = pathlib.Path(__file__).parent
+PLATFORM = "shorts"  # "reels"면 구독 대신 팔로우 버튼
+TITLE_BAND = True  # 상단 검은 띠 고정 제목
 
 
 FONT_DIR = pathlib.Path(__file__).parent / "fonts"
@@ -64,7 +66,8 @@ def chunks(text, al, maxlen=9):
         s = first_time(al, c[0][1])
         e = al["end"][min(c[-1][2] - 1, len(al["end"]) - 1)] + 0.12
         label = numfmt(" ".join(x[0] for x in c).rstrip(",."))
-        res.append([label, s, e])
+        wt = [first_time(al, x[1]) for x in c]
+        res.append([label, s, e, wt])
     for k in range(len(res) - 1):  # 다음 자막 전까지 유지(빈틈 0.35초 이하면 메움)
         if res[k + 1][1] - res[k][2] < 0.35:
             res[k][2] = res[k + 1][1]
@@ -190,6 +193,49 @@ def hud_sprite(main, sub):
     return img
 
 
+NUM_TOKEN = re.compile(r"\d[\d,]*")
+
+
+def countup_label(label, u):
+    """'1,908살' 같은 큰 숫자를 0부터 올라가게 (u: 0~1)"""
+    def rep(m):
+        tok = m.group(0)
+        v = int(tok.replace(",", ""))
+        if v < 100:
+            return tok
+        cur = int(v * (1 - (1 - u) ** 3))
+        return f"{cur:,}" if "," in tok else str(cur)
+    return NUM_TOKEN.sub(rep, label)
+
+
+def karaoke_parts(label, cur, words, punch):
+    """지금 말하는 단어는 노랑, 어그로 단어는 빨강, 키워드는 노랑, 나머지 흰색"""
+    toks = label.split(" ")
+    base = highlight(label, words, punch)
+    colmap = []  # 글자별 기본 색
+    for t, col in base:
+        colmap += [col] * len(t)
+    parts, k = [], 0
+    for i, tok in enumerate(toks):
+        cols = colmap[k:k + len(tok)]
+        k += len(tok) + 1
+        if i == cur:
+            cols = [c if c == RED else (255, 226, 60, 255) for c in cols]
+        else:
+            cols = [c if c in (RED, YELLOW) else (255, 255, 255, 235) for c in cols]
+        # 같은 색끼리 묶기
+        seg, segc = "", None
+        for ch, c in zip(tok, cols):
+            if c != segc and seg:
+                parts.append((seg, segc)); seg = ""
+            seg += ch; segc = c
+        if seg:
+            parts.append((seg, segc))
+        if i < len(toks) - 1:
+            parts.append((" ", WHITE))
+    return parts
+
+
 def wrap_title(lines):
     """상단 제목을 말 덩어리대로 2줄(길면 3줄)로 다시 줄바꿈. 한 줄 최대 약 10자."""
     from linebreak import split_sentence
@@ -223,6 +269,35 @@ def title_sprite(lines, hud=None):
     return img
 
 
+BAND_H = 430  # 상단 검은 띠 높이
+
+
+def band_sprite(lines, tag, accent):
+    """요즘 쇼츠 대세: 위쪽 검은 띠 + 2줄 제목(흰 줄 / 색 줄)이 영상 내내 고정"""
+    from linebreak import split_sentence
+    words = [(w,) for w in " ".join(lines).split()]
+    total = sum(len(w[0]) for w in words) + len(words) - 1
+    if total > 13 and len(words) > 1:
+        cuts = split_sentence(words, target=max(4, total / 2), hard_max=14, min_len=3)
+        lines = [" ".join(w[0] for w in words[a:b]) for a, b in cuts][:2]
+        if len(cuts) > 2:
+            lines = [lines[0], " ".join(w[0] for w in words[cuts[1][0]:])]
+    else:
+        lines = [" ".join(w[0] for w in words)]
+    img = Image.new("RGBA", (W, BAND_H), (0, 0, 0, 255))
+    d = ImageDraw.Draw(img)
+    ft = font(38, "bold")
+    d.text((48, 40), "● " + tag, font=ft, fill=(200, 200, 200, 255))
+    cols = [WHITE, accent] if len(lines) == 2 else [accent]
+    sps = [rich_sprite([(t, cols[k])], 96, "black", stroke=0, shadow=0, maxw=W - 70) for k, t in enumerate(lines)]
+    h = sum(s.height for s in sps) + 14 * (len(sps) - 1)
+    y = 105 + (BAND_H - 105 - 25 - h) // 2
+    for s in sps:
+        img.alpha_composite(s, ((W - s.width) // 2, y))
+        y += s.height + 14
+    return img
+
+
 def _pill(txt, bg, fg, scale=1.0, icon=None):
     f = font(int(60 * scale), "black")
     tw = int(f.getlength(txt))
@@ -237,11 +312,11 @@ def _pill(txt, bg, fg, scale=1.0, icon=None):
     d = ImageDraw.Draw(sp)
     d.rounded_rectangle((pad, pad, pad + w, pad + h), radius=h // 2, fill=bg)
     x = pad + int(46 * scale)
-    if icon == "thumb":  # 엄지척 간단 도형
+    if icon in ("thumb", "heart"):  # 하트 (2026년 유튜브·릴스 공통 좋아요 아이콘)
         cx, cy, s = x + iw / 2, pad + h / 2, iw / 2
-        d.rounded_rectangle((cx - s, cy - s * 0.1, cx - s * 0.45, cy + s), radius=4, fill=fg)
-        d.rounded_rectangle((cx - s * 0.35, cy - s * 0.15, cx + s, cy + s), radius=int(s * 0.3), fill=fg)
-        d.rounded_rectangle((cx - s * 0.25, cy - s, cx + s * 0.15, cy), radius=int(s * 0.2), fill=fg)
+        d.ellipse((cx - s, cy - s * 0.75, cx + s * 0.05, cy + s * 0.25), fill=fg)
+        d.ellipse((cx - s * 0.05, cy - s * 0.75, cx + s, cy + s * 0.25), fill=fg)
+        d.polygon([(cx - s * 0.97, cy - s * 0.1), (cx + s * 0.97, cy - s * 0.1), (cx, cy + s * 0.95)], fill=fg)
         x += iw + int(14 * scale)
     elif icon == "bell":
         cx, cy, s = x + iw / 2, pad + h / 2, iw / 2
@@ -265,10 +340,14 @@ def cta_frame(img, lt, L, y=1470):
     like_on, sub_on = lt >= 0.85, lt >= 1.55
     press_like = 0.9 if 0.72 <= lt < 0.85 else (1.08 if 0.85 <= lt < 1.0 else 1.0)
     press_sub = 0.9 if 1.42 <= lt < 1.55 else (1.08 if 1.55 <= lt < 1.7 else 1.0)
-    like = _pill("좋아요", (62, 166, 255, 255) if like_on else (255, 255, 255, 250),
-                 (255, 255, 255, 255) if like_on else (20, 20, 20, 255), press_like, "thumb")
-    sub = _pill("구독중" if sub_on else "구독", (60, 60, 64, 245) if sub_on else (230, 33, 23, 255),
-                (255, 255, 255, 255), press_sub, "bell" if sub_on else None)
+    like = _pill("좋아요", (255, 48, 88, 255) if like_on else (255, 255, 255, 250),
+                 (255, 255, 255, 255) if like_on else (20, 20, 20, 255), press_like, "heart")
+    if PLATFORM == "reels":
+        sub = _pill("팔로잉" if sub_on else "팔로우", (60, 60, 64, 245) if sub_on else (0, 149, 246, 255),
+                    (255, 255, 255, 255), press_sub, None)
+    else:
+        sub = _pill("구독중" if sub_on else "구독", (60, 60, 64, 245) if sub_on else (230, 33, 23, 255),
+                    (255, 255, 255, 255), press_sub, "bell" if sub_on else None)
     if sub_on and lt < 2.2:  # 종 흔들기
         sub = sub.rotate(6 * math.sin((lt - 1.55) * 30) * (1 - (lt - 1.55) / 0.65), resample=Image.BICUBIC)
     pop = _ease_back(lt / 0.3)
@@ -402,15 +481,63 @@ def whoosh(dur=0.6, seed=0):
     return 0.12 * sm * env
 
 
-def mix_audio(voice, total, boundaries, seed, bgm_db):
+def _add(out, sig, t):
+    a = int(max(0, t) * SR); b = min(len(out), a + len(sig))
+    if b > a:
+        out[a:b] += sig[:b - a]
+
+
+def sfx_pop():
+    tt = np.arange(int(0.12 * SR)) / SR
+    return 0.22 * np.sin(2 * np.pi * (900 + 2500 * tt) * tt) * np.exp(-tt * 40)
+
+
+def sfx_ding():
+    tt = np.arange(int(0.5 * SR)) / SR
+    return 0.16 * (np.sin(2 * np.pi * 1568 * tt) + 0.5 * np.sin(2 * np.pi * 2349 * tt)) * np.exp(-tt * 8)
+
+
+def sfx_riser(d=1.2, seed=1):
+    rng = np.random.default_rng(seed)
+    n = int(d * SR); tt = np.arange(n) / SR
+    noise = np.convolve(rng.normal(0, 1, n), np.ones(8) / 8, mode="same")
+    return 0.10 * noise * (tt / d) ** 2 + 0.06 * np.sin(2 * np.pi * (200 + 600 * (tt / d) ** 2) * tt) * (tt / d)
+
+
+def sfx_impact():
+    tt = np.arange(int(1.0 * SR)) / SR
+    return 0.6 * np.sin(2 * np.pi * (55 - 20 * tt) * tt) * np.exp(-tt * 4)
+
+
+def drum_pulse(d, bpm=100):
+    out = np.zeros(int(d * SR)); beat = 60 / bpm
+    tt = np.arange(int(0.25 * SR)) / SR
+    kick = 0.32 * np.sin(2 * np.pi * (90 - 50 * tt) * tt) * np.exp(-tt * 18)
+    k = 0.0
+    while k < d - 0.25:
+        _add(out, kick * (0.6 + 0.4 * k / max(d, 0.1)), k); k += beat
+    return out
+
+
+def mix_audio(voice, total, boundaries, seed, bgm_db, events=None):
     n = int(total * SR)
     v = np.zeros(n); v[:min(n, len(voice))] = voice[:n]
     m = bgm(total, seed)
+    ev = events or {}
+    fx = np.zeros(n)
+    for t0 in ev.get("pops", []):
+        _add(fx, sfx_pop(), t0)
+    for t0 in ev.get("dings", []):
+        _add(fx, sfx_ding(), t0)
+    if ev.get("mid") is not None and ev.get("reveal") is not None and ev["reveal"] > ev["mid"]:
+        _add(fx, drum_pulse(ev["reveal"] - ev["mid"]), ev["mid"])
+        _add(fx, sfx_riser(min(1.2, ev["reveal"] - ev["mid"])), ev["reveal"] - min(1.2, ev["reveal"] - ev["mid"]))
+        _add(fx, sfx_impact(), ev["reveal"])
     env = np.convolve(np.abs(v), np.ones(4410) / 4410, mode="same")
     env = np.clip(env / (env.max() + 1e-9) * 4, 0, 1)
     duck = 1 - 0.5 * env
     g = 10 ** (bgm_db / 20) * 4
-    out = v * 1.0 + m * g * duck
+    out = v * 1.0 + m * g * duck + fx * (0.75 + 0.25 * (1 - env))
     for i, b in enumerate(boundaries):
         w = whoosh(seed=seed + i)
         a = int(max(0, b - 0.3) * SR); e = min(n, a + len(w))
@@ -433,6 +560,16 @@ def write_wav(path, x):
 
 
 # ── 렌더 ──────────────────────────────────────────────
+def render_reels(script, images, voice_wav, al, out_path, series_name, bgm_db, clips=None):
+    """인스타 릴스용: 버튼만 '팔로우'로 바꾼 같은 영상"""
+    global PLATFORM
+    PLATFORM = "reels"
+    try:
+        return render(script, images, voice_wav, al, out_path, series_name, bgm_db, clips=clips)
+    finally:
+        PLATFORM = "shorts"
+
+
 def render(script, images, voice_wav, al, out_path, series_name="한국사 한 컷", bgm_db=-24, only_frames=None, clips=None):
     text, offsets = full_text(script)
     voice = read_wav(voice_wav)
@@ -446,10 +583,42 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
     kinds = [(script["ep"] + i) % 4 for i in range(len(ims))]
     words = [w for sc in script["scenes"] for w in str(sc.get("keyword") or "").replace("=", " ").split() if len(w) >= 2]
     punch = [numfmt(p) for p in script.get("punch_words", []) if p]
-    cap_sprites = {c[0]: rich_sprite(highlight(c[0], words, punch), 70) for c in caps}
+    cap_cache = {}
     cap_punch = {c[0]: any(p in c[0] for p in punch) for c in caps}
+
+    def cap_sprite(label, cur):
+        key = (label, cur)
+        if key not in cap_cache:
+            cap_cache[key] = rich_sprite(karaoke_parts(label, cur, words, punch), 72)
+        return cap_cache[key]
+    mascot = None
+    mp = ROOT / "assets" / "mascot.png"
+    if mp.exists():
+        mascot = Image.open(mp).convert("RGBA").resize((300, 300), Image.LANCZOS)
+    reacts = {3: "?!", 4: "헐…"}  # 중간 훅·반전 장면 시작에 마스코트 리액션
     title_lines = script.get("top_title") or [script["yt_title"][:14]]
     title0 = title_sprite([numfmt(x) for x in title_lines], numfmt(script["scenes"][0].get("hud") or script["era"]))
+    accents = [(255, 222, 0, 255), (90, 255, 110, 255), (255, 90, 170, 255)]
+    ep_no = int(script.get("ep", 0))
+    try:  # 건너뛴 편(skip_eps)은 빼고 실제 업로드 순서대로 번호 표시
+        _st = json.loads((ROOT / "state.json").read_text(encoding="utf-8"))
+        ep_no -= sum(1 for k in _st.get("skip_eps", []) if int(k) < ep_no)
+    except Exception:
+        pass
+    band = band_sprite([numfmt(x) for x in title_lines], f"{series_name}  EP.{ep_no}", accents[ep_no % 2]) if TITLE_BAND else None
+    src_sp = None
+    if script.get("source"):
+        src_sp = rich_sprite([(script["source"], (230, 230, 230, 200))], 36, "bold", stroke=3, shadow=6)
+    next_sp = None
+    if script.get("next_title"):
+        f1, f2 = font(44, "bold"), font(64, "black")
+        t1, t2 = f"EP.{ep_no + 1} 다음 편", numfmt(script["next_title"])
+        bw = int(max(f1.getlength(t1), f2.getlength(t2))) + 110
+        next_sp = Image.new("RGBA", (bw, 190), (0, 0, 0, 0))
+        dn = ImageDraw.Draw(next_sp)
+        dn.rounded_rectangle((0, 0, bw - 1, 189), radius=36, fill=(15, 15, 18, 230), outline=accents[ep_no % 2], width=5)
+        dn.text((55, 22), t1, font=f1, fill=accents[ep_no % 2])
+        dn.text((55, 84), t2, font=f2, fill=(255, 255, 255, 255))
     small_huds = [rich_sprite([(numfmt(sc.get("hud") or script["era"]), (255, 255, 255, 240))], 58, "extrabold", stroke=5, shadow=10)
                   for sc in script["scenes"]]
 
@@ -467,6 +636,11 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
             rd = readers[i]
             fr = None if rd.done else rd.get(int(lt * FPS))
             if fr is not None:
+                dsc = ends[i] - starts[i] + XFADE
+                if dsc > 4.0 and lt > dsc * 0.5:  # 장면 후반은 1.25배 당긴 컷 (2~3초마다 화면이 바뀌는 템포)
+                    z = 1.25; cw, ch = W / z, H / z
+                    cx, cy = W / 2, H * 0.6
+                    fr = fr.crop((int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))).resize((W, H), Image.BICUBIC)
                 return fr
             # 영상이 끝난 뒤 남은 시간: 같은 장면 그림을 가까이 당긴 컷
             clip_len = (rd.k + 1) / FPS
@@ -496,24 +670,69 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
         img = img.convert("RGBA")
         # 아래쪽 살짝 어둡게 (자막 가독성)
         img.alpha_composite(GRAD)
-        # 첫 장면: 큰 제목(훅) → 끝나갈 때 사라짐 / 이후: 작은 시간·장소만
-        fade = min(1.0, max(0.0, (ends[0] - t) / 0.4))
-        if i == 0 or fade > 0:
+        if band is not None:  # 상단 띠 고정 제목 + 띠 바로 아래 작은 시간·장소
+            img.alpha_composite(band, (0, 0))
+            hs = small_huds[i]
+            hs2 = hs.resize((int(hs.width * 0.8), int(hs.height * 0.8)), Image.LANCZOS)
+            img.alpha_composite(hs2, (36, BAND_H + 10))
+            fade = 0.0
+        else:
+            fade = min(1.0, max(0.0, (ends[0] - t) / 0.4))
+        # (띠가 없을 때) 첫 장면: 큰 제목(훅) → 끝나갈 때 사라짐 / 이후: 작은 시간·장소만
+        if band is None and (i == 0 or fade > 0):
             tsp = title0
             if fade < 1:
                 tsp = tsp.copy(); tsp.putalpha(tsp.getchannel("A").point(lambda v: int(v * fade)))
             img.alpha_composite(tsp, (0, 130))
-        if i > 0 and fade < 1:
+        if band is None and i > 0 and fade < 1:
             hs = small_huds[i]
             img.alpha_composite(hs, ((W - hs.width) // 2, 150))
+        if src_sp is not None and i >= 2 and i <= 4:  # 사실 근거 장면에 출처 표기
+            img.alpha_composite(src_sp, (W - src_sp.width - 40, H - 230))
+        if next_sp is not None and i == len(starts) - 1:  # 마지막 장면: 다음 편 카드가 아래에서 쏙
+            lt = t - starts[i]
+            if lt > 0.3:
+                p = _ease_back(min(1.0, (lt - 0.3) / 0.45))
+                y = int(H - 380 + (1 - p) * 300)
+                img.alpha_composite(next_sp, ((W - next_sp.width) // 2, min(H - next_sp.height, y)))
         # 구독·좋아요 버튼 애니메이션 (멘트 나오는 동안)
         if cta_span and cta_span[0] <= t < cta_span[1]:
             cta_frame(img, t - cta_span[0], cta_span[1] - cta_span[0])
-        # 자막
-        for label, s0, e0 in caps:
+        # 마스코트 리액션 (중간 훅·반전)
+        if mascot is not None:
+            for si, txt in reacts.items():
+                if si < len(starts) and starts[si] + 0.1 <= t < starts[si] + 1.4:
+                    lt = t - starts[si] - 0.1
+                    pop = _ease_back(lt / 0.3)
+                    a = min(1.0, (1.3 - lt) / 0.2)
+                    m_ = mascot.resize((max(1, int(300 * pop)), max(1, int(300 * pop))), Image.BICUBIC)
+                    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                    bx, by = 30, 1200 - 300
+                    layer.alpha_composite(m_, (bx + (300 - m_.width) // 2, by + (300 - m_.height)))
+                    f = font(84, "black")
+                    tw = int(f.getlength(txt)); asc, desc = f.getmetrics()
+                    bw, bh = tw + 64, asc + desc + 30
+                    d = ImageDraw.Draw(layer)
+                    x0, y0 = bx + 220, by - 30
+                    s_ = pop
+                    d.rounded_rectangle((x0, y0, x0 + bw * s_, y0 + bh * s_), radius=int(36 * s_), fill=(255, 255, 255, 245), outline=(30, 30, 30, 255), width=5)
+                    d.polygon([(x0 + 26, y0 + bh * s_ - 3), (x0 + 66, y0 + bh * s_ - 3), (x0 + 6, y0 + bh * s_ + 40)], fill=(255, 255, 255, 245))
+                    if s_ > 0.6:
+                        d.text((x0 + 32 * s_, y0 + 12 * s_), txt, font=font(max(10, int(84 * s_)), "black"), fill=(20, 20, 20, 255))
+                    if a < 1:
+                        layer.putalpha(layer.getchannel("A").point(lambda v: int(v * max(0, a))))
+                    img.alpha_composite(layer)
+        # 자막 (노래방식: 지금 말하는 단어 강조 + 큰 숫자 카운트업)
+        for label, s0, e0, wt in caps:
             if s0 <= t < e0:
-                sp = cap_sprites[label]
                 lt = t - s0
+                toks = label.split(" ")
+                if len(toks) == len(wt):
+                    cur = max([k for k, x in enumerate(wt) if x <= t + 0.05] or [0])
+                else:
+                    cur = min(len(toks) - 1, int((t - s0) / max(0.01, e0 - s0) * len(toks)))
+                shown = countup_label(label, lt / 0.5) if lt < 0.5 and NUM_TOKEN.search(label) else label
+                sp = cap_sprite(shown, cur) if shown == label else rich_sprite(karaoke_parts(shown, cur, words, punch), 72)
                 dx = 0
                 if cap_punch[label] and lt < 0.22:  # 어그로 단어: 크게 튀어나오며 살짝 흔들림
                     sc = 1.0 + 0.22 * (1 - lt / 0.22) ** 2
@@ -531,12 +750,15 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
 
     out_path = pathlib.Path(out_path)
     mixwav = out_path.with_suffix(".mix.wav")
-    write_wav(mixwav, mix_audio(voice, total, starts[1:], script["ep"], bgm_db))
+    events = {"pops": [c[1] for c in caps if cap_punch[c[0]]],
+              "dings": [cta_span[0] + 0.85, cta_span[0] + 1.55] if cta_span else [],
+              "mid": starts[3] if len(starts) > 4 else None, "reveal": starts[4] if len(starts) > 4 else None}
+    write_wav(mixwav, mix_audio(voice, total, starts[1:], script["ep"], bgm_db, events))
     tmp = out_path.with_name(out_path.stem + ".partial.mp4")
     nf = int(total * FPS)
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                            "-r", str(FPS), "-i", "-", "-i", str(mixwav), "-c:v", "libx264", "-preset", "veryfast",
-                           "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                           "-crf", "19", "-maxrate", "7M", "-bufsize", "14M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest",
                            "-movflags", "+faststart", str(tmp)], stdin=subprocess.PIPE)
     for f in range(nf):
         ff.stdin.write(frame(f / FPS).tobytes())

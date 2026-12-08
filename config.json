@@ -13,7 +13,7 @@
   "image_style": {
     "diorama": "Clean stylized 3D render of an isometric miniature diorama, like a high-end city-builder game or a Blender/Octane render: a cutaway block of earth with visible soil and rock layers floating on a soft warm beige studio background. Smooth clean materials, soft global illumination, gentle ambient occlusion shadows, slight tilt-shift. Use cutaway / cross-section views when it helps show what is inside (inside houses, walls, tombs, underground).",
     "closeup": "Clean stylized 3D render, close camera inside the same miniature diorama world: smooth clean materials, soft global illumination, shallow depth of field. It must clearly be a 3D miniature world, never a real photo.",
-    "common": "Setting: Korean history with historically accurate Korean costumes, armor, artifacts and architecture. People are small stylized 3D characters (simple friendly faces, game-like proportions) whose role is instantly readable from costume: generals in ornate Korean lamellar armor, helmet and red cape; kings in red royal robes with crown; priests in white ritual robes; monks in gray robes; commoners in plain hemp clothes. Premium, polished look, not cheap or plastic-toy-like. NOT photorealistic: no real human skin, no live action, no photographs. Vertical 9:16 composition: keep the main subject and every face in the LOWER 60% of the frame; the top 35% must be plain empty background (sky or studio backdrop) because titles cover it. Absolutely no text, letters, carved inscriptions, symbols, captions, logos or watermarks anywhere (also not on stones, signs or books)."
+    "common": "Setting: Korean history. Costumes, tools and architecture must match the exact era of the scene (Neolithic: fur and hemp clothing, no metal; Bronze Age: hemp and bronze; Three Kingdoms and later: era-appropriate robes and armor). Only include the people the scene describes. Never add kings, crowned figures, armored generals or soldiers unless the scene explicitly mentions them. People are small stylized 3D characters with simple friendly faces; when a role is mentioned, make it instantly readable from costume. Premium, polished look, not cheap or plastic-toy-like. NOT photorealistic: no real human skin, no live action, no photographs. Vertical 9:16 composition: keep the main subject and every face in the LOWER 60% of the frame; the top 35% must be plain empty background (sky or studio backdrop) because titles cover it. Absolutely no text, letters, carved inscriptions, symbols, captions, logos or watermarks anywhere (also not on stones, signs or books)."
   },
   "tts_provider": "elevenlabs",
   "elevenlabs_voice_id": "8G6jifm9f1BhHXadvwOt",
@@ -22,7 +22,7 @@
     "stability": 0.55,
     "similarity_boost": 0.8,
     "style": 0.15,
-    "speed": 1.08
+    "speed": 1.12
   },
   "youtube": {
     "category_id": "27",
@@ -61,5 +61,6 @@
   },
   "fact_check_search": true,
   "monthly_budget_krw": 160000,
-  "signature_outro": "미니어처 한국사, 다음 장면에서 만나요."
+  "signature_outro": "미니어처 한국사, 다음 장면에서 만나요.",
+  "make_reels": false
 }

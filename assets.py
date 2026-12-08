@@ -9,6 +9,8 @@ ROOT = pathlib.Path(__file__).parent
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 PRICE = CFG["pricing"]
 COST = {"images": 0, "video_sec": 0, "usd": 0.0, "tts_chars": 0}  # 이번 편에서 실제로 API를 부른 만큼
+import threading
+_LOCK = threading.Lock()
 
 
 def cost_reset():
@@ -66,8 +68,9 @@ def make_image(scene, path, mock=False, ref=None):
                 return base64.b64decode(data["data"])
         raise RuntimeError("이미지가 응답에 없음")
     raw = _retry(call)
-    COST["images"] += 1
-    COST["usd"] += PRICE["image_usd"]
+    with _LOCK:
+        COST["images"] += 1
+        COST["usd"] += PRICE["image_usd"]
     tmp = path.with_suffix(".tmp")
     tmp.write_bytes(raw)
     Image.open(tmp).convert("RGB").save(path, quality=95)
@@ -166,8 +169,9 @@ def make_clip(scene, image_path, seconds, path, mock=False):
             raise RuntimeError("응답에 영상이 없음: " + r.text[:300])
         return base64.b64decode(data)
     raw = _retry(call, tries=3)
-    COST["video_sec"] += seconds
-    COST["usd"] += seconds * PRICE["video_usd_per_sec"].get(vc["resolution"], 0.074)
+    with _LOCK:
+        COST["video_sec"] += seconds
+        COST["usd"] += seconds * PRICE["video_usd_per_sec"].get(vc["resolution"], 0.074)
     tmp = path.with_suffix(".part.mp4")
     tmp.write_bytes(raw)
     tmp.rename(path)

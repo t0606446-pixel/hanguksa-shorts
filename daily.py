@@ -6,7 +6,7 @@ import argparse, datetime as dt, json, os, pathlib, shutil, sys
 from zoneinfo import ZoneInfo
 
 from assets import make_image, make_voice, make_clip, COST, cost_reset, elevenlabs_quota
-from render import render, full_text, scene_timing, read_wav, SR, XFADE
+from render import render, render_reels, full_text, scene_timing, read_wav, SR, XFADE
 
 ROOT = pathlib.Path(__file__).parent
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -38,8 +38,9 @@ CTA_LINES = [
 
 def add_cta(script):
     """대본에 구독·좋아요 멘트가 없으면 마지막(예고) 장면 바로 앞에 자연스럽게 한 문장 넣기"""
-    if script.get("cta_text"):
+    if script.get("cta_text") and any(script["cta_text"] in sc["narration"] for sc in script["scenes"]):
         return script
+    script.pop("cta_text", None)
     for sc in script["scenes"]:
         if any(k in sc["narration"] for k in ("구독", "좋아요")):
             script["cta_text"] = next((x for x in sc["narration"].replace("!", ".").split(".") if "구독" in x or "좋아요" in x), "").strip()
@@ -66,27 +67,38 @@ def build(ep, mock=False):
     text, _ = full_text(script)
     al = make_voice(text, wd / "voice.wav", wd / "align.json", mock=mock)
     print("  내레이션 완료")
-    imgs = []
-    for i, sc in enumerate(script["scenes"]):
-        ref = imgs[0] if (imgs and CFG.get("style_reference", True)) else None  # 1장면 그림을 기준으로 통일
-        imgs.append(make_image(sc, wd / f"scene{i + 1:02d}.jpg", mock=mock, ref=ref))
-        print(f"  이미지 {i + 1}/{len(script['scenes'])}")
-    clips = [None] * len(imgs)
+    # 그림: 1장면 먼저(기준 그림) → 나머지는 3개씩 동시에 (GitHub 실행 시간 절약)
+    from concurrent.futures import ThreadPoolExecutor
+    n = len(script["scenes"])
+    imgs = [None] * n
+    imgs[0] = make_image(script["scenes"][0], wd / "scene01.jpg", mock=mock)
+    ref = imgs[0] if CFG.get("style_reference", True) else None
+    with ThreadPoolExecutor(3) as ex:
+        futs = {i: ex.submit(make_image, script["scenes"][i], wd / f"scene{i + 1:02d}.jpg", mock, ref) for i in range(1, n)}
+        for i, f in futs.items():
+            imgs[i] = f.result()
+    print(f"  이미지 {n}장 완료")
+    clips = [None] * n
     if CFG.get("video", {}).get("enabled"):
         vdur = len(read_wav(wd / "voice.wav")) / SR
         starts, ends, _ = scene_timing(script, al, vdur)
         n_anim = CFG["video"].get("animate_scenes", "all")
-        n_anim = len(imgs) if n_anim == "all" else int(n_anim)
-        for i, sc in enumerate(script["scenes"]):
-            if i >= n_anim:
-                break  # 나머지 장면은 그림 + 카메라 무빙
-            need = min(ends[i] - starts[i] + XFADE + 0.4, CFG["video"].get("clip_max_sec", 15))  # 짧게 만들고 나머지는 클로즈업 컷
-            clips[i] = make_clip(sc, imgs[i], need, wd / f"clip{i + 1:02d}.mp4", mock=mock)
-            print(f"  영상 {i + 1}/{len(imgs)} ({need:.1f}s)")
+        n_anim = n if n_anim == "all" else min(n, int(n_anim))
+        with ThreadPoolExecutor(3) as ex:
+            futs = {}
+            for i in range(n_anim):
+                need = min(ends[i] - starts[i] + XFADE + 0.4, CFG["video"].get("clip_max_sec", 15))
+                futs[i] = ex.submit(make_clip, script["scenes"][i], imgs[i], need, wd / f"clip{i + 1:02d}.mp4", mock)
+            for i, f in futs.items():
+                clips[i] = f.result()
+        print(f"  영상 {n_anim}개 완료")
     OUT.mkdir(exist_ok=True)
     out = OUT / f"ep{ep:03d}.mp4"
     dur = render(script, imgs, wd / "voice.wav", al, out, CFG["series_name"], CFG["bgm_volume_db"], clips=clips)
     print(f"  렌더 완료 {dur:.1f}s → {out}")
+    if CFG.get("make_reels", True):
+        render_reels(script, imgs, wd / "voice.wav", al, OUT / f"ep{ep:03d}_릴스.mp4", CFG["series_name"], CFG["bgm_volume_db"], clips=clips)
+        print("  릴스 버전 완료")
     return script, out
 
 
@@ -128,6 +140,8 @@ def deliver(script, out, hint=None, state=None):
     card += "\n" + cost_report(script, state)
     save_card(out, card)
     send(out, title, card)
+    from notify import send_reels
+    send_reels(out.with_name(out.stem + "_릴스.mp4"))
 
 
 def main():

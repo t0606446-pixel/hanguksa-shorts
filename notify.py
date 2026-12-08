@@ -53,3 +53,16 @@ def send_text(text):
             requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", data={"chat_id": chat, "text": text[:4000]}, timeout=60)
         except Exception as e:
             print("  텔레그램 전송 실패:", e)
+
+
+def send_reels(path):
+    tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(), os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not (tok and chat and pathlib.Path(path).exists()):
+        return
+    try:
+        with open(path, "rb") as f:
+            requests.post(f"https://api.telegram.org/bot{tok}/sendVideo",
+                          data={"chat_id": chat, "caption": "📱 인스타 릴스용 (팔로우 버튼 버전)", "supports_streaming": "true"},
+                          files={"video": (pathlib.Path(path).name, f, "video/mp4")}, timeout=300)
+    except Exception as e:
+        print("  릴스 전송 실패:", e)

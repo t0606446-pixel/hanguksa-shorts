@@ -32,7 +32,10 @@ jobs:
         run: |
           FILES="blender_samples/cart.json blender_samples/soju.json"
           for f in $(ls models_lib/*.json 2>/dev/null | head -2); do FILES="$FILES $f"; done
-          ~/blender/blender -b --factory-startup -P blender_test.py -- out_blender $FILES || true
+          mkdir -p out_blender
+          for E in cycles workbench eevee; do
+            timeout 600 ~/blender/blender -b --factory-startup -P blender_test.py -- out_blender $E $FILES || echo "$E 방식: 블렌더가 멈춤/실패" >> out_blender/report.txt
+          done
           cat out_blender/report.txt || true
       - name: 텔레그램으로 보내기
         env:

@@ -11,6 +11,7 @@ XFADE = 0.30
 ROOT = pathlib.Path(__file__).parent
 PLATFORM = "shorts"  # "reels"면 구독 대신 팔로우 버튼
 TITLE_BAND = True  # 상단 검은 띠 고정 제목
+HOST_MASCOT = True  # 고인돌이 상시 진행자
 
 
 FONT_DIR = pathlib.Path(__file__).parent / "fonts"
@@ -595,16 +596,18 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
     mp = ROOT / "assets" / "mascot.png"
     if mp.exists():
         mascot = Image.open(mp).convert("RGBA").resize((300, 300), Image.LANCZOS)
-    reacts = {3: "?!", 4: "헐…"}  # 중간 훅·반전 장면 시작에 마스코트 리액션
+    host_m = mascot.resize((240, 240), Image.LANCZOS) if mascot is not None else None
+    talk_spans = []  # 실제로 말하는 구간(내레이션 글자 시간)
+    for a0, a1 in zip(al["start"], al["end"]):
+        if talk_spans and a0 - talk_spans[-1][1] < 0.25:
+            talk_spans[-1][1] = a1
+        else:
+            talk_spans.append([a0, a1])
+        reacts = {3: "?!", 4: "헐…"}  # 중간 훅·반전 장면 시작에 마스코트 리액션
     title_lines = script.get("top_title") or [script["yt_title"][:14]]
     title0 = title_sprite([numfmt(x) for x in title_lines], numfmt(script["scenes"][0].get("hud") or script["era"]))
     accents = [(255, 222, 0, 255), (90, 255, 110, 255), (255, 90, 170, 255)]
     ep_no = int(script.get("ep", 0))
-    try:  # 건너뛴 편(skip_eps)은 빼고 실제 업로드 순서대로 번호 표시
-        _st = json.loads((ROOT / "state.json").read_text(encoding="utf-8"))
-        ep_no -= sum(1 for k in _st.get("skip_eps", []) if int(k) < ep_no)
-    except Exception:
-        pass
     band = band_sprite([numfmt(x) for x in title_lines], f"{series_name}  EP.{ep_no}", accents[ep_no % 2]) if TITLE_BAND else None
     src_sp = None
     if script.get("source"):
@@ -699,6 +702,12 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
         if cta_span and cta_span[0] <= t < cta_span[1]:
             cta_frame(img, t - cta_span[0], cta_span[1] - cta_span[0])
         # 마스코트 리액션 (중간 훅·반전)
+        if mascot is not None and HOST_MASCOT:  # 진행자 고인돌이: 왼쪽 아래 상시 등장, 말할 때 통통 튐
+            reacting = any(si < len(starts) and starts[si] + 0.1 <= t < starts[si] + 1.4 for si in reacts)
+            if not reacting:
+                talk = any(a0 <= t < a1 for a0, a1 in talk_spans)
+                hop = abs(math.sin(t * 9.0)) * 14 if talk else 0
+                img.alpha_composite(host_m, (24, int(1180 - host_m.height - hop)))
         if mascot is not None:
             for si, txt in reacts.items():
                 if si < len(starts) and starts[si] + 0.1 <= t < starts[si] + 1.4:

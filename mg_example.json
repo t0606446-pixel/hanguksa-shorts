@@ -1,0 +1,101 @@
+{
+ "ep": 7,
+ "format": "mg",
+ "era": "청동기",
+ "yt_title": "2,400년 전 청동거울, 지금도 따라 하기 힘든 이유 #한국사 #역사쇼츠",
+ "top_title": [
+  "2,400년 전 청동거울",
+  "지금도 따라 하기 힘든 이유"
+ ],
+ "description": "손바닥만 한 청동거울 하나에 선이 약 1만 3천 개. 기원전 4세기 무렵 만들어진 국보 다뉴세문경 이야기예요.",
+ "tags": [
+  "다뉴세문경",
+  "청동거울",
+  "청동기",
+  "국보",
+  "고조선"
+ ],
+ "punch_words": [
+  "13,000개",
+  "소름",
+  "0.3밀리미터"
+ ],
+ "pinned_comment": "📌 선 13,000개, 님들이면 맨눈으로 그을 수 있다 vs 없다 🤔 O / X 로만 ㄱㄱ! 다음 편은 세계 고인돌 절반이 한반도에 있는 이유 🗿👉",
+ "source": "출처: 숭실대 한국기독교박물관",
+ "next_title": "세계 고인돌 절반이 한반도에",
+ "cta_text": "이런 얘기 계속 보고 싶으면 구독해 두세요.",
+ "scenes": [
+  {
+   "kind": "object",
+   "narration": "이 손바닥만 한 청동거울 하나에, 선이 만 삼천 개예요.",
+   "label": "다뉴세문경",
+   "callouts": [
+    "지름 21cm",
+    "국보"
+   ],
+   "object": "ancient Korean bronze mirror Danyu Semungyeong, a round flat bronze disc covered with extremely fine geometric line patterns of triangles and concentric rings, two small loop knobs, greenish bronze patina, standing upright"
+  },
+  {
+   "kind": "counter",
+   "narration": "이걸 사람이 만들었다고요? 그것도 이천사백 년 전에요.",
+   "label": "거울 하나에 그은 선",
+   "value": 13000,
+   "unit": "개"
+  },
+  {
+   "kind": "zoom",
+   "narration": "가까이 보면 선과 선 사이가 고작 영점 삼 밀리미터. 샤프심보다 촘촘해요.",
+   "label": "가까이서 보면",
+   "object": "ancient Korean bronze mirror Danyu Semungyeong, a round flat bronze disc covered with extremely fine geometric line patterns of triangles and concentric rings, two small loop knobs, greenish bronze patina, standing upright",
+   "zoom_at": [
+    0.5,
+    0.35
+   ],
+   "detail": "선 간격 0.3mm"
+  },
+  {
+   "kind": "process",
+   "narration": "근데 진짜 소름인 건요, 이걸 하나하나 새긴 게 아니라 틀에 부어서 찍어냈다는 거예요.",
+   "label": "이렇게 만들었어요",
+   "steps": [
+    [
+     "무늬 새긴 틀",
+     "a stone casting mold slab with a carved circular fine-line pattern"
+    ],
+    [
+     "청동 쇳물",
+     "a clay crucible pouring glowing molten bronze"
+    ],
+    [
+     "청동거울",
+     "ancient Korean bronze mirror Danyu Semungyeong, a round flat bronze disc covered with extremely fine geometric line patterns of triangles and concentric rings, two small loop knobs, greenish bronze patina, standing upright"
+    ]
+   ]
+  },
+  {
+   "kind": "versus",
+   "narration": "그래서 현대 전문가들도 똑같이 다시 만드는 게 정말 어려웠대요. 이런 얘기 계속 보고 싶으면 구독해 두세요.",
+   "label": "옛날 vs 지금",
+   "left": [
+    "청동기 장인",
+    "a stylized 3D miniature figure of a Bronze Age Korean craftsman in hemp clothes holding a stone mold"
+   ],
+   "right": [
+    "현대 복원팀",
+    "a stylized 3D miniature figure of a modern scientist in a lab coat looking through a microscope"
+   ],
+   "punch": "따라 하기도 힘듦"
+  },
+  {
+   "kind": "object",
+   "narration": "다음 편, 세계 고인돌 절반이 한반도에 있는 이유.",
+   "label": "다음 편: 고인돌",
+   "object": "a Korean table-style dolmen goindol, large flat capstone on two standing stones, on a small patch of grass"
+  }
+ ],
+ "references": [
+  "숭실대학교 한국기독교박물관 소장 국보 '정문경(다뉴세문경)'",
+  "한국민족문화대백과사전 '다뉴세문경'",
+  "국가유산청 국가유산포털 '정문경'"
+ ]
+}

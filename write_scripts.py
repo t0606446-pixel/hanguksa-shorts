@@ -7,7 +7,9 @@ import requests
 from episodes import EPISODES, NEXT_ERAS
 
 ROOT = pathlib.Path(__file__).parent
-SCRIPTS = ROOT / "scripts"
+CFG0 = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+SCRIPTS = ROOT / CFG0.get("scripts_dir", "scripts")
+SCRIPTS.mkdir(exist_ok=True)
 EXTRA = ROOT / "episodes_extra.json"
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 LLM_USD = [0.0]
@@ -80,11 +82,48 @@ STYLE_GUIDE = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 진�
 - 설화는 설화라고 밝힌다(예: 삼국유사에 따르면).
 출력: JSON 하나만. 스키마는 예시와 동일(ep, era, yt_title, description, tags, scenes[narration, keyword, shot, image_prompt])."""
 
+STYLE_GUIDE_MG = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 '미니어처 한국사'는 미니어처 디오라마 풍 3D 모션그래픽으로 '와 의외다' 한국사를 보여준다.
+화면은 코드가 그린다: 잘라낸 땅 판 위에 사물이 솟아오르고, 숫자가 올라가고, 막대·연표·목록이 나타난다. 그래서 정보(숫자·비교·연도)를 정확히 주는 게 핵심이다.
+[말투 - AI 티 나면 바로 넘긴다]
+- 역사 덕후 친구가 썰 푸는 구어 존댓말: '~거든요', '~더라고요', '~잖아요', '~래요', '근데', '솔직히'. '~습니다'는 편당 1번 이하.
+- 문장은 짧게(한 장면 = 한 문장, 20~35자). 말 빠르기가 빠르니 군더더기 없이.
+- 금지: "놀랍게도", "흥미롭게도", "과연", "그렇다면", "~해 보겠습니다", "이처럼", "결론적으로", 인사, 지난 편 요약.
+[구조: 장면 7~9개, 전체 내레이션 230~290자(약 30~35초)]
+- 핵심: 차트 영상이 아니라 '보여주는 이야기'다. 장면마다 지금 말하는 그 물건·사람·움직임이 화면에 나와야 한다.
+- 1장면(훅, 2초): kind "object" 또는 "zoom". 훅 대상이 바로 보이게. 문장은 [대상 + 충격 사실/반전].
+- 2장면: 어그로 증폭(상식 뒤집기 예고).
+- 가운데: 과정이면 process, 이동·전쟁·교류면 move, 작은 디테일이면 zoom, 사료 속 말이면 talk, 두 쪽 비교면 versus.
+- 중간 훅 한 번("근데 진짜 소름인 건요" 같은 말, 매번 다르게). 반전 장면은 남한테 말하고 싶은 한 문장.
+- 차트 종류(counter·compare·timeline)는 한 편에 최대 1번. 숫자 자체가 충격일 때만. 순서·과정을 차트로 그리지 말 것.
+- 끝에서 둘째 장면 끝에 구독 멘트 한 문장(cta_text에도 똑같이).
+- 마지막 장면: kind "object", 다음 편 사물 + label "다음 편: ○○", 문장은 "다음 편, ○○." 20자 이내.
+[장면 kind와 필드 - 그대로 지킬 것. 모든 장면에 "narration" 필수]
+- object: {"label": "14자 이내", "callouts": ["10자 이내", ...최대 3개], "object": "영어 사물 묘사"}
+- zoom: {"label": "...", "object": "영어 사물 묘사", "zoom_at": [가로0~1, 세로0~1](확대할 부분 위치), "detail": "12자 이내 설명"}
+- process: {"label": "...", "steps": [["단계 이름 8자 이내", "영어 사물 묘사"], ...2~3개]}
+- move: {"label": "...", "object": "영어 묘사(배·말 탄 사람 등)", "from": "출발지", "to": "도착지", "terrain": "sea" 또는 "land"}
+- talk: {"object": "영어 인물 묘사", "text": "사료 속 말 30자 이내(쉬운 말로)", "source": "실제 사료명"}  ※ 실제 기록에 있는 말만. 지어낸 대사 금지.
+- versus: {"label": "A vs B", "left": ["이름", "영어 묘사"], "right": ["이름", "영어 묘사"], "punch": "12자 이내"}
+- quote: {"text": "사료 한 줄 30자 이내", "source": "사료명"}
+- (차트, 한 편 1번까지) counter: {"label", "value", "unit"} / compare: {"label", "items": [["이름", 숫자, "단위"], ...], "punch"} / timeline: {"label", "start", "end": 2026, "marks": [[연도, "이름"], ...]}
+- object 묘사: 영어로, 한 가지 사물(또는 인물 한 명)만, 그 시대에 맞는 생김새를 정확히. 사람은 "a stylized 3D miniature figure of ..."로 복장까지.
+[글자 규칙]
+- narration 속 숫자는 한글로(만 삼천 개, 기원전 사 세기). label·callouts·items 등 화면 글자는 아라비아 숫자로(13,000개, 기원전 4세기).
+- top_title: 영상 내내 위 검은 띠에 뜨는 두 줄 ["첫 줄 15자 이내(대상)", "둘째 줄 15자 이내(진짜 이유/정체/반전)"]. yt_title은 두 줄을 이은 문장 + " #한국사 #역사쇼츠".
+- punch_words: 자막에서 빨갛게 강조할 말 2~3개(내레이션에 그대로 나오는 말, 숫자는 아라비아 숫자).
+- pinned_comment: "📌 [고르기형 질문 + 이모지] [숫자로/O·X로 답하기] [다음 편 한 줄 + 👉]". 이모지는 이 목록에서만: 📌 👉 🤔 😮 😱 🔥 ✨ 💡 ❓ ❗ 👀 🙋 👑 🏯 ⚔ 🐻 🐯 🐋 🐟 🚣 🌊 ☁ 🌧 🌾 🗿 🔍 📜 💰 🏆 ⭐ ❤
+- source: 화면 아래 작은 출처 한 줄("출처: 삼국유사"). references: 설명란에 붙일 참고 자료 2~5개(사료명, 박물관·기관 자료, 발굴 보고 등 실제로 있는 것만. 모르면 빼기).
+- next_title: 다음 편 제목 14자 이내. description: 2~3문장.
+[사실성 - 가장 중요]
+- 학계에서 널리 받아들여지는 것만 사실로. 해석이 갈리면 "~라는 해석이 있어요". 확실하지 않은 숫자·연도는 쓰지 않는다(장면을 list나 quote로 바꿔라). 설화는 설화라고 밝힌다.
+출력: JSON 하나만. 예시 대본과 같은 형식("format": "mg" 포함)."""
+
 REVIEW_GUIDE = """너는 한국사 감수자다. 아래 쇼츠 대본의 사실 관계를 구글 검색으로 하나하나 확인해라(사료명, 연도, 숫자, 인물, 지명).
 - 검색으로 확인되지 않는 주장은 빼거나 "~라는 기록이 있습니다", "~라는 해석이 있습니다"로 낮춰라.
 - 틀렸거나 근거가 약한 서술을 고치고, 해석이 갈리는 부분은 표현을 완화해라.
 - 형식 규칙(길이·장면 수·숫자 한글 표기)은 유지.
 - 장면마다 "이 그림만 보고도 지금 나오는 말이 무슨 뜻인지 알겠는가?"를 확인해서, 아니면 image_prompt·motion을 말과 맞게 고쳐라.
+- (모션그래픽 대본이면) kind·value·items·marks·callouts 등 화면에 뜨는 숫자와 연도도 하나하나 검색으로 확인하고, 틀리면 고치거나 그 장면을 list/quote로 바꿔라. 필드 구조는 그대로 유지.
 출력: 고친 대본 JSON 하나만. 맨 끝에 "review_notes" 필드(고친 점 요약, 한국어)를 추가."""
 
 
@@ -168,7 +207,8 @@ def write_one(n):
     eps = all_episodes()
     era, topic, angle = eps[n - 1]
     nxt = eps[n][1] if n < len(eps) else "다음 이야기"
-    example = (SCRIPTS / "ep001.json").read_text(encoding="utf-8")
+    MG = CFG.get("format") == "mg"
+    example = (ROOT / "mg_example.json").read_text(encoding="utf-8") if MG else (SCRIPTS / "ep001.json").read_text(encoding="utf-8")
     prev = [json.loads((SCRIPTS / f"ep{k:03d}.json").read_text(encoding="utf-8"))["yt_title"]
             for k in range(max(1, n - 3), n) if (SCRIPTS / f"ep{k:03d}.json").exists()]
     LLM_USD[0] = 0.0
@@ -176,13 +216,15 @@ def write_one(n):
     pf = SCRIPTS / f"ep{n - 1:03d}.json"
     if pf.exists():
         prev_teaser = json.loads(pf.read_text(encoding="utf-8"))["scenes"][-1]["narration"]
-    draft = claude(STYLE_GUIDE,
-                   f"예시 대본(1편):\n{example}\n\n"
+    draft = claude(STYLE_GUIDE_MG if MG else STYLE_GUIDE,
+                   f"예시 대본:\n{example}\n\n"
                    f"이번 편: {n}편 / 시대: {era} / 주제: {topic} / 훅 방향: {angle}\n"
                    f"직전 편 제목들: {prev}\n직전 편 마지막 예고(시청자에게 이미 약속한 내용, 이번 편이 반드시 이 내용이어야 함): {prev_teaser}\n"
                    f"다음 편 주제(예고용): {nxt}\n대본 JSON을 써줘. ep는 {n}.")
     final = claude(REVIEW_GUIDE, json.dumps(draft, ensure_ascii=False), search=CFG.get("fact_check_search", True))
     final["ep"], final["era"], final["reviewed"], final["topic"] = n, era, False, topic
+    if MG:
+        final["format"] = "mg"
     final["style_version"] = STYLE_VERSION
     final["script_cost_usd"] = round(LLM_USD[0], 4)
     (SCRIPTS / f"ep{n:03d}.json").write_text(json.dumps(final, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -193,7 +235,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--upto", type=int)
     a = ap.parse_args()
-    state = json.loads((ROOT / "state.json").read_text(encoding="utf-8")) if (ROOT / "state.json").exists() else {"next_ep": 1}
+    sf = ROOT / CFG.get("state_file", "state.json")
+    state = json.loads(sf.read_text(encoding="utf-8")) if sf.exists() else {"next_ep": 1}
     upto = a.upto or state["next_ep"] - 1 + CFG["scripts_ahead"]
     while len(all_episodes()) < upto + 1:
         if not extend_outline():

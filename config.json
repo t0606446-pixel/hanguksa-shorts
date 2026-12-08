@@ -2,10 +2,13 @@
   "series_name": "미니어처 한국사",
   "timezone": "Asia/Seoul",
   "publish_slots": [
-    "12:30",
-    "19:30"
+    "07:40",
+    "12:10",
+    "17:50",
+    "20:30",
+    "22:40"
   ],
-  "scripts_ahead": 6,
+  "scripts_ahead": 10,
   "llm_provider": "gemini",
   "gemini_text_model": "gemini-3.1-pro-preview",
   "llm_model": "claude-sonnet-5-5",
@@ -22,7 +25,7 @@
     "stability": 0.55,
     "similarity_boost": 0.8,
     "style": 0.15,
-    "speed": 1.12
+    "speed": 1.2
   },
   "youtube": {
     "category_id": "27",
@@ -39,7 +42,7 @@
   },
   "bgm_volume_db": -24,
   "video": {
-    "enabled": true,
+    "enabled": false,
     "model": "gemini-omni-1.2-flash",
     "resolution": "360p",
     "animate_scenes": "all",
@@ -62,5 +65,8 @@
   "fact_check_search": true,
   "monthly_budget_krw": 160000,
   "signature_outro": "미니어처 한국사, 다음 장면에서 만나요.",
-  "make_reels": false
+  "make_reels": false,
+  "format": "mg",
+  "scripts_dir": "scripts_v2",
+  "state_file": "state_v2.json"
 }

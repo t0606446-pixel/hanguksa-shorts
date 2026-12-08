@@ -238,3 +238,79 @@ def elevenlabs_quota():
     except Exception:
         pass
     return None, None
+
+
+# ---------- 모션그래픽용: 배경 없는 미니어처 사물 그림 ----------
+OBJ_STYLE = ("single isolated object, stylized 3D miniature diorama prop, soft clay and painted-resin materials, "
+             "warm soft studio lighting, slight top-down three-quarter view, centered, fills 80% of the frame, "
+             "on a perfectly plain flat solid light grey background (#E6E6E6), no ground, no floor, no cast shadow, "
+             "no text, no letters, no people unless described")
+
+
+def cut_background(src, dst, tol=38):
+    """배경 지우기. 너무 적게 지워지면(배경에 그라데이션) 허용치를 올려 다시"""
+    for t in (tol, 60, 85):
+        frac = _cut(src, dst, t)
+        if frac > 0.18:
+            break
+    return dst
+
+
+def _cut(src, dst, tol):
+    """테두리에서 이어진 배경색을 투명하게 (단색 배경 전제)"""
+    from PIL import Image, ImageDraw, ImageFilter
+    im = Image.open(src).convert("RGB")
+    w, h = im.size
+    key = (255, 0, 255)
+    work = im.copy()
+    for xy in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2)]:
+        if work.getpixel(xy) != key:
+            ImageDraw.floodfill(work, xy, key, thresh=tol)
+    import numpy as np
+    arr = np.array(work)
+    mask = ~((arr[:, :, 0] == 255) & (arr[:, :, 1] == 0) & (arr[:, :, 2] == 255))
+    alpha = Image.fromarray((mask * 255).astype("uint8")).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
+    out = im.convert("RGBA")
+    out.putalpha(alpha)
+    bbox = alpha.point(lambda v: 255 if v > 20 else 0).getbbox()
+    if bbox:
+        out = out.crop(bbox)
+    out.save(dst)
+    return 1 - mask.mean()  # 지워진 비율
+
+
+def make_object(desc, path, mock=False):
+    """desc(영어 사물 묘사) → 배경 지운 PNG. 테스트(mock)면 None(엔진이 대체 그림 사용)"""
+    path = pathlib.Path(path)
+    if path.exists():
+        return path
+    if mock or not os.environ.get("GEMINI_API_KEY") or not desc:
+        return None
+    prompt = f"{desc}\n\n{OBJ_STYLE}"
+
+    def call():
+        model = CFG["image_model"]
+        r = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"},
+            json={"contents": [{"parts": [{"text": prompt}]}],
+                  "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1"}}},
+            timeout=180)
+        if r.status_code == 404:
+            alt = model[:-8] if model.endswith("-preview") else model + "-preview"
+            r = requests.post(r.url.replace(model, alt), headers=r.request.headers, data=r.request.body, timeout=180)
+        r.raise_for_status()
+        for part in r.json()["candidates"][0]["content"]["parts"]:
+            data = part.get("inlineData") or part.get("inline_data")
+            if data:
+                return base64.b64decode(data["data"])
+        raise RuntimeError("이미지가 응답에 없음")
+    raw = _retry(call)
+    with _LOCK:
+        COST["images"] += 1
+        COST["usd"] += PRICE["image_usd"]
+    tmp = path.with_suffix(".raw.png")
+    tmp.write_bytes(raw)
+    cut_background(tmp, path)
+    tmp.unlink()
+    return path

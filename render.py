@@ -11,7 +11,7 @@ XFADE = 0.30
 ROOT = pathlib.Path(__file__).parent
 PLATFORM = "shorts"  # "reels"면 구독 대신 팔로우 버튼
 TITLE_BAND = True  # 상단 검은 띠 고정 제목
-HOST_MASCOT = True  # 고인돌이 상시 진행자
+HOST_MASCOT = False  # 고인돌이(마스코트) 사용 안 함
 
 
 FONT_DIR = pathlib.Path(__file__).parent / "fonts"
@@ -281,7 +281,9 @@ def band_sprite(lines, tag, accent):
     from linebreak import split_sentence
     words = [(w,) for w in " ".join(lines).split()]
     total = sum(len(w[0]) for w in words) + len(words) - 1
-    if total > 13 and len(words) > 1:
+    if len(lines) == 2 and all(len(x) <= 15 for x in lines):
+        lines = list(lines)  # 대본이 준 두 줄을 그대로 (흰 줄 / 색 줄)
+    elif total > 13 and len(words) > 1:
         cuts = split_sentence(words, target=max(4, total / 2), hard_max=14, min_len=3)
         lines = [" ".join(w[0] for w in words[a:b]) for a, b in cuts][:2]
         if len(cuts) > 2:
@@ -541,10 +543,159 @@ def loudnorm(wav, target=-14.0):
         return wav
 
 
+# ── 새 배경음악: 밝은 설명 영상 스타일 (마림바 + 피치카토 베이스 + 가벼운 비트) ──
+NOTE = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11}
+
+
+def hz(name, octave):
+    return 440.0 * 2 ** ((NOTE[name] + 12 * (octave + 1) - 69) / 12)
+
+
+def marimba(f, dur, amp=0.2):
+    t = np.arange(int(dur * SR)) / SR
+    s = np.sin(2 * np.pi * f * t) * np.exp(-t * 7) + 0.35 * np.sin(2 * np.pi * f * 4.0 * t) * np.exp(-t * 22)
+    s += 0.12 * np.sin(2 * np.pi * f * 9.2 * t) * np.exp(-t * 40)
+    return amp * s * np.minimum(1, t / 0.002)
+
+
+def pizz_bass(f, dur, amp=0.32):
+    t = np.arange(int(dur * SR)) / SR
+    s = np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 2 * f * t)
+    return amp * s * np.exp(-t * 5) * np.minimum(1, t / 0.004)
+
+
+def kick(amp=0.5):
+    t = np.arange(int(0.25 * SR)) / SR
+    return amp * np.sin(2 * np.pi * (55 + 90 * np.exp(-t * 30)) * t) * np.exp(-t * 14)
+
+
+def shaker(rng, amp=0.05):
+    n = int(0.07 * SR)
+    x = rng.normal(0, 1, n)
+    x = x - np.convolve(x, np.ones(6) / 6, mode="same")  # 고음만
+    return amp * x * np.exp(-np.arange(n) / SR * 60)
+
+
+def snap(rng, amp=0.12):
+    n = int(0.12 * SR)
+    x = rng.normal(0, 1, n) * np.exp(-np.arange(n) / SR * 35)
+    return amp * (x - np.convolve(x, np.ones(3) / 3, mode="same"))
+
+
+PROGS = [  # (근음, 화음 종류) 4마디 반복
+    [("C", "M"), ("G", "M"), ("A", "m"), ("F", "M")],
+    [("F", "M"), ("G", "M"), ("E", "m"), ("A", "m")],
+    [("D", "m"), ("G", "M"), ("C", "M"), ("A", "m")],
+    [("A", "m"), ("F", "M"), ("C", "M"), ("G", "M")],
+]
+
+
+def chord(root, kind):
+    r = NOTE[root]
+    third = 3 if kind == "m" else 4
+    names = list(NOTE)
+    return [names[(r + i) % 12] for i in (0, third, 7)]
+
+
+def bgm_bright(total, seed, bpm=None):
+    rng = np.random.default_rng(seed)
+    n = int(total * SR) + SR
+    out = np.zeros(n)
+    bpm = bpm or [104, 108, 112, 100][seed % 4]
+    beat = 60 / bpm
+    prog = PROGS[seed % len(PROGS)]
+    melody_pat = [[0, 2, 1, 2, 0, 1, 2, 1], [0, 1, 2, 1, 2, 1, 0, 1], [2, 1, 0, 1, 2, 2, 1, 0]][seed % 3]
+    t, bar = 0.0, 0
+    while t < total:
+        root, kind = prog[bar % 4]
+        notes = chord(root, kind)
+        _add(out, pizz_bass(hz(root, 2), beat * 1.8), t)
+        _add(out, pizz_bass(hz(root, 2), beat * 0.9, 0.22), t + beat * 2.5)
+        for k in range(8):  # 8분음표 마림바 아르페지오
+            nm = notes[melody_pat[k]]
+            octv = 5 if melody_pat[k] < 2 or k % 4 == 3 else 4
+            accent = 0.2 if k % 2 == 0 else 0.13
+            _add(out, marimba(hz(nm, octv), beat * 0.9, accent), t + k * beat / 2)
+        if bar % 4 == 3:  # 4마디마다 높은 벨 장식
+            _add(out, marimba(hz(notes[0], 6), beat * 2, 0.1), t + beat * 3)
+        for b in range(4):
+            if bar >= 1:  # 첫 마디는 비트 없이 시작
+                if b in (0, 2):
+                    _add(out, kick(0.42), t + b * beat)
+                if b in (1, 3):
+                    _add(out, snap(rng, 0.10), t + b * beat)
+            for h in range(2):
+                _add(out, shaker(rng, 0.05 if h else 0.035), t + b * beat + h * beat / 2)
+        t += 4 * beat
+        bar += 1
+    out = out[:int(total * SR)]
+    out /= (np.abs(out).max() + 1e-9)
+    return 0.35 * out
+
+
+def bgm_file(total, seed):
+    """저장소 맨 위에 bgm으로 시작하는 mp3/wav를 넣어 두면 그중 하나를 씀(유튜브 오디오 보관함 무료 곡 등)"""
+    files = sorted(p for p in ROOT.glob("bgm*") if p.suffix.lower() in (".mp3", ".wav", ".m4a", ".ogg"))
+    if not files:
+        return None
+    x = read_wav(files[seed % len(files)])
+    n = int(total * SR)
+    if len(x) < n:
+        x = np.tile(x, n // max(1, len(x)) + 1)
+    x = x[:n].astype(np.float64)
+    x /= (np.abs(x).max() + 1e-9)
+    return 0.35 * x
+
+
+def carve_mid(x, db=-6.0):
+    """배경음악에서 목소리가 사는 대역(350Hz~3.5kHz)을 살짝 깎아 목소리가 묻히지 않게"""
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    g = np.ones_like(f)
+    band = (f > 350) & (f < 3500)
+    g[band] = 10 ** (db / 20)
+    edge = 150  # 경계 부드럽게
+    lo = (f > 350 - edge) & (f <= 350); g[lo] = np.linspace(1, 10 ** (db / 20), lo.sum())
+    hi = (f >= 3500) & (f < 3500 + edge * 4); g[hi] = np.linspace(10 ** (db / 20), 1, hi.sum())
+    return np.fft.irfft(X * g, n=len(x))
+
+
+def envelope(x, attack=0.03, release=0.35):
+    """말소리 크기 따라가기 (빨리 올라가고 천천히 내려감)"""
+    a = np.exp(-1 / (attack * SR)); r = np.exp(-1 / (release * SR))
+    rect = np.abs(x)
+    # 10ms 블록으로 계산(속도)
+    blk = int(0.01 * SR)
+    m = rect[: len(rect) // blk * blk].reshape(-1, blk).mean(axis=1)
+    env = np.zeros_like(m); prev = 0.0
+    ka, kr = a ** blk, r ** blk
+    for i, v in enumerate(m):
+        k = ka if v > prev else kr
+        prev = k * prev + (1 - k) * v
+        env[i] = prev
+    env = np.repeat(env, blk)
+    return np.pad(env, (0, len(x) - len(env)), mode="edge")
+
+
+def rms(x):
+    return float(np.sqrt(np.mean(x ** 2)) + 1e-9)
+
+
 def mix_audio(voice, total, boundaries, seed, bgm_db, events=None):
     n = int(total * SR)
     v = np.zeros(n); v[:min(n, len(voice))] = voice[:n]
-    m = bgm(total, seed)
+    style = globals().get("BGM_STYLE", "bright")
+    m = bgm_file(total, seed) if style != "old" else None
+    if m is None:
+        if style == "old":
+            m = bgm(total, seed)
+        else:
+            # 말 빠르기에 맞춘 템포: 빠르게 말하면 비트도 조금 빠르게
+            speech = np.abs(v) > 0.02
+            talk_sec = max(1.0, speech.sum() / SR)
+            m = bgm_bright(total, seed, bpm=int(np.clip(98 + talk_sec / total * 18, 100, 116)))
+    m = m[:n] if len(m) >= n else np.pad(m, (0, n - len(m)))
+    m = carve_mid(m)
     ev = events or {}
     fx = np.zeros(n)
     for t0 in ev.get("pops", []):
@@ -555,11 +706,15 @@ def mix_audio(voice, total, boundaries, seed, bgm_db, events=None):
         _add(fx, drum_pulse(ev["reveal"] - ev["mid"]), ev["mid"])
         _add(fx, sfx_riser(min(1.2, ev["reveal"] - ev["mid"])), ev["reveal"] - min(1.2, ev["reveal"] - ev["mid"]))
         _add(fx, sfx_impact(), ev["reveal"])
-    env = np.convolve(np.abs(v), np.ones(4410) / 4410, mode="same")
-    env = np.clip(env / (env.max() + 1e-9) * 4, 0, 1)
-    duck = 1 - 0.5 * env
-    g = 10 ** (bgm_db / 20) * 4
-    out = v * 1.0 + m * g * duck + fx * (0.75 + 0.25 * (1 - env))
+    # 목소리 기준으로 음악 크기 맞추기: 말할 때는 목소리보다 18dB 작게, 쉴 때는 11dB 작게
+    talk = v[np.abs(v) > 0.02]
+    v_rms = rms(talk) if len(talk) else 0.1
+    m = m / rms(m) * v_rms
+    env = envelope(v)
+    env = np.clip(env / (np.percentile(env[env > 0], 90) + 1e-9 if (env > 0).any() else 1), 0, 1)
+    g_talk, g_gap = 10 ** (-18 / 20), 10 ** (-11 / 20)
+    g = g_gap + (g_talk - g_gap) * env
+    out = v * 1.0 + m * g + fx * (0.75 + 0.25 * (1 - env))
     for i, b in enumerate(boundaries):
         w = whoosh(seed=seed + i)
         a = int(max(0, b - 0.3) * SR); e = min(n, a + len(w))
@@ -601,7 +756,9 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
     readers = {}
     caps = chunks(text, al)
 
-    ims = [prep_image(p) for p in images]
+    MG = script.get("format") == "mg"  # 모션그래픽 방식: images 자리에 장면별 사물 그림 dict
+    CAP_Y = 1500 if MG else 1330  # 모션그래픽은 판 아래에 자막
+    ims = [None] * len(images) if MG else [prep_image(p) for p in images]
     kinds = [(script["ep"] + i) % 4 for i in range(len(ims))]
     words = [w for sc in script["scenes"] for w in str(sc.get("keyword") or "").replace("=", " ").split() if len(w) >= 2]
     punch = [numfmt(p) for p in script.get("punch_words", []) if p]
@@ -617,7 +774,7 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
     mp = ROOT / "assets" / "mascot.png"
     if not mp.exists():
         mp = ROOT / "mascot.png"  # 깃허브 웹에서 폴더 업로드가 안 될 때: 맨 위에 올려도 됨
-    if mp.exists():
+    if mp.exists() and HOST_MASCOT:
         mascot = Image.open(mp).convert("RGBA").resize((300, 300), Image.LANCZOS)
     host_m = mascot.resize((240, 240), Image.LANCZOS) if mascot is not None else None
     talk_spans = []  # 실제로 말하는 구간(내레이션 글자 시간)
@@ -626,7 +783,7 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
             talk_spans[-1][1] = a1
         else:
             talk_spans.append([a0, a1])
-        reacts = {3: "?!", 4: "헐…"}  # 중간 훅·반전 장면 시작에 마스코트 리액션
+    reacts = {3: "?!", 4: "헐…"}  # 중간 훅·반전 장면 시작에 마스코트 리액션
     title_lines = script.get("top_title") or [script["yt_title"][:14]]
     title0 = title_sprite([numfmt(x) for x in title_lines], numfmt(script["scenes"][0].get("hud") or script["era"]))
     accents = [(255, 222, 0, 255), (90, 255, 110, 255), (255, 90, 170, 255)]
@@ -656,6 +813,10 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
 
     def scene_frame(i, t):
         lt = max(0.0, t - starts[i] + XFADE / 2)
+        if MG:
+            import mg
+            dsc = ends[i] - starts[i] + XFADE
+            return mg.frame(dict(script["scenes"][i], _i=i), lt, dsc, images[i] or {})
         if clips[i]:
             if i not in readers:
                 readers[i] = ClipReader(clips[i])
@@ -700,7 +861,8 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
             img.alpha_composite(band, (0, 0))
             hs = small_huds[i]
             hs2 = hs.resize((int(hs.width * 0.8), int(hs.height * 0.8)), Image.LANCZOS)
-            img.alpha_composite(hs2, (36, BAND_H + 10))
+            if not MG:
+                img.alpha_composite(hs2, (36, BAND_H + 10))
             fade = 0.0
         else:
             fade = min(1.0, max(0.0, (ends[0] - t) / 0.4))
@@ -719,11 +881,11 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
             lt = t - starts[i]
             if lt > 0.3:
                 p = _ease_back(min(1.0, (lt - 0.3) / 0.45))
-                y = int(H - 380 + (1 - p) * 300)
+                y = int((H - 300 if MG else H - 380) + (1 - p) * 300)
                 img.alpha_composite(next_sp, ((W - next_sp.width) // 2, min(H - next_sp.height, y)))
         # 구독·좋아요 버튼 애니메이션 (멘트 나오는 동안)
         if cta_span and cta_span[0] <= t < cta_span[1]:
-            cta_frame(img, t - cta_span[0], cta_span[1] - cta_span[0])
+            cta_frame(img, t - cta_span[0], cta_span[1] - cta_span[0], y=1640 if MG else 1470)
         # 마스코트 리액션 (중간 훅·반전)
         if mascot is not None and HOST_MASCOT:  # 진행자 고인돌이: 왼쪽 아래 상시 등장, 말할 때 통통 튐
             reacting = any(si < len(starts) and starts[si] + 0.1 <= t < starts[si] + 1.4 for si in reacts)
@@ -773,7 +935,7 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
                 elif lt < 0.10:
                     sc = 0.94 + 0.06 * (lt / 0.10)
                     sp = sp.resize((int(sp.width * sc), int(sp.height * sc)), Image.BICUBIC)
-                img.alpha_composite(sp, ((W - sp.width) // 2 + dx, 1330 - sp.height // 2))
+                img.alpha_composite(sp, ((W - sp.width) // 2 + dx, CAP_Y - sp.height // 2))
                 break
         return img.convert("RGB")
 

@@ -49,7 +49,7 @@ def make_thumb(scene_img, lines, ep, out, series="미니어처 한국사", crop_
         canvas.alpha_composite(s, ((W - s.width) // 2, y))
         y += s.height + 10
     # 고인돌이 + 채널 이름 (오른쪽 아래)
-    for mp in (ROOT / "assets" / "mascot.png", ROOT / "mascot.png"):
+    for mp in ():  # 마스코트 사용 안 함
         if mp.exists():
             m = Image.open(mp).convert("RGBA").resize((300, 300), Image.LANCZOS)
             canvas.alpha_composite(m, (W - 330, H - 360))

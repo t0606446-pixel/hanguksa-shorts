@@ -11,7 +11,8 @@ from render import render, render_reels, full_text, scene_timing, read_wav, SR, 
 ROOT = pathlib.Path(__file__).parent
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 KST = ZoneInfo(CFG["timezone"])
-STATE = ROOT / "state.json"
+STATE = ROOT / CFG.get("state_file", "state.json")
+SCR = ROOT / CFG.get("scripts_dir", "scripts")
 WORK = ROOT / "work"
 OUT = ROOT / "out"
 
@@ -53,7 +54,7 @@ def add_cta(script):
 
 
 def build(ep, mock=False):
-    script = json.loads((ROOT / "scripts" / f"ep{ep:03d}.json").read_text(encoding="utf-8"))
+    script = json.loads((SCR / f"ep{ep:03d}.json").read_text(encoding="utf-8"))
     if CFG.get("cta", True):
         script = add_cta(script)
     sig = CFG.get("signature_outro")
@@ -67,9 +68,11 @@ def build(ep, mock=False):
     text, _ = full_text(script)
     al = make_voice(text, wd / "voice.wav", wd / "align.json", mock=mock)
     print("  내레이션 완료")
-    # 그림: 1장면 먼저(기준 그림) → 나머지는 3개씩 동시에 (GitHub 실행 시간 절약)
     from concurrent.futures import ThreadPoolExecutor
     n = len(script["scenes"])
+    if script.get("format") == "mg":
+        return build_mg(script, ep, wd, al, mock)
+    # 그림: 1장면 먼저(기준 그림) → 나머지는 3개씩 동시에 (GitHub 실행 시간 절약)
     imgs = [None] * n
     imgs[0] = make_image(script["scenes"][0], wd / "scene01.jpg", mock=mock)
     ref = imgs[0] if CFG.get("style_reference", True) else None
@@ -111,9 +114,54 @@ def build(ep, mock=False):
     return script, out
 
 
+def build_mg(script, ep, wd, al, mock):
+    """모션그래픽 방식: AI는 사물 그림만, 나머지는 코드가 그림"""
+    from concurrent.futures import ThreadPoolExecutor
+    from assets import make_object
+    from PIL import Image as _Im
+    jobs = {}
+    for i, sc in enumerate(script["scenes"]):
+        if sc.get("object"):
+            jobs[(i, "object")] = sc["object"]
+        for k, st in enumerate(sc.get("steps", []) or []):
+            if isinstance(st, list) and len(st) > 1 and st[1]:
+                jobs[(i, f"step{k}")] = st[1]
+        for side in ("left", "right"):
+            v = sc.get(side)
+            if isinstance(v, list) and len(v) > 1 and v[1]:
+                jobs[(i, side)] = v[1]
+    objs = [dict() for _ in script["scenes"]]
+    with ThreadPoolExecutor(3) as ex:
+        futs = {k: ex.submit(make_object, desc, wd / f"obj{k[0] + 1:02d}_{k[1]}.png", mock) for k, desc in jobs.items()}
+        for (i, key), f in futs.items():
+            p = f.result()
+            if p:
+                objs[i][key] = _Im.open(p).convert("RGBA")
+    print(f"  사물 그림 {len(jobs)}장 완료")
+    OUT.mkdir(exist_ok=True)
+    out = OUT / f"ep{ep:03d}.mp4"
+    dur = render(script, objs, wd / "voice.wav", al, out, CFG["series_name"], CFG["bgm_volume_db"])
+    print(f"  렌더 완료 {dur:.1f}s → {out}")
+    try:
+        import mg
+        from thumb import make_thumb
+        from numfmt import fmt as _nf
+        sc0 = dict(script["scenes"][0], _i=0)
+        shot = mg.frame(sc0, 3.6, 4.0, objs[0]).crop((0, 430, 1080, 1330))
+        lines = [_nf(x) for x in (script.get("top_title") or [script["yt_title"][:14]])][:2]
+        make_thumb(shot, lines, ep, out.with_name(out.stem + "_썸네일.jpg"), CFG["series_name"], crop_cy=0.5)
+        print("  썸네일 완료")
+    except Exception as e:
+        print("  썸네일 생략:", e)
+    return script, out
+
+
 def description(script):
     d = script["description"].strip()
-    d += f"\n\n📚 {CFG['series_name']} #{script['ep']:03d} · {script['era']}\n고조선부터 차례대로, 한 장면씩 쌓아가는 한국사.\n※ 장면 이미지는 AI로 재현한 것으로 실제 유물·유적과 다를 수 있습니다."
+    refs = [r for r in script.get("references", []) if r]
+    if refs:
+        d += "\n\n📖 참고 자료\n" + "\n".join(f"· {r}" for r in refs)
+    d += f"\n\n📚 {CFG['series_name']} EP.{script['ep']} · {script['era']}\n고조선부터 차례대로, 교과서에 안 나오는 한국사.\n※ 사물 그림은 AI로 재현한 것으로 실제 유물·유적과 다를 수 있어요."
     return d
 
 
@@ -139,7 +187,7 @@ def cost_report(script, state=None):
 def deliver(script, out, hint=None, state=None):
     """업로드 정보(제목·설명·태그) 파일로 저장 + 비용 + 텔레그램으로 휴대폰에 보내기"""
     from notify import upload_card, save_card, send
-    prev = ROOT / "scripts" / f"ep{script['ep'] - 1:03d}.json"
+    prev = SCR / f"ep{script['ep'] - 1:03d}.json"
     if prev.exists():
         script["_prev_title"] = json.loads(prev.read_text(encoding="utf-8")).get("yt_title", "")
     if not script.get("pinned_comment"):
@@ -185,13 +233,13 @@ def main():
         month = now.strftime("%Y-%m")
         spent = state.get("costs_krw", {}).get(month, 0)
         budget = CFG.get("monthly_budget_krw")
-        if budget and spent + 2600 > budget:  # 한 편 더 만들면 예산을 넘으면 멈춤
+        if budget and spent + (800 if CFG.get("format") == "mg" else 2600) > budget:  # 한 편 더 만들면 예산을 넘으면 멈춤
             msg = f"⛔ 이번 달 예산 {budget:,}원에 도달해서 제작을 멈췄어요 (현재 약 {spent:,}원). 다음 달 1일에 자동으로 다시 시작해요."
             print(msg)
             from notify import send_text
             send_text(msg)
             break
-        if not (ROOT / "scripts" / f"ep{ep:03d}.json").exists():
+        if not (SCR / f"ep{ep:03d}.json").exists():
             print(f"ep{ep:03d} 대본이 없어요. write_scripts.py가 먼저 돌아야 합니다.")
             sys.exit(1)
         script, out = build(ep, mock=a.mock)

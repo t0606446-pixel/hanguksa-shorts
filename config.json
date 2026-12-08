@@ -20,7 +20,7 @@
   },
   "tts_provider": "elevenlabs",
   "elevenlabs_voice_id": "8G6jifm9f1BhHXadvwOt",
-  "elevenlabs_model": "eleven_multilingual_v2",
+  "elevenlabs_model": "eleven_flash_v2_5",
   "voice_settings": {
     "stability": 0.55,
     "similarity_boost": 0.8,

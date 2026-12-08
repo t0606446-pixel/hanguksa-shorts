@@ -77,7 +77,7 @@ jobs:
         run: |
           git config user.name "shorts-bot"
           git config user.email "shorts-bot@users.noreply.github.com"
-          for f in sfx_lib models_lib state.json state_v2.json state_lab.json scripts scripts_v2 scripts_lab topics_lab.json episodes_extra.json; do [ -e "$f" ] && git add "$f"; done
+          for f in sfx_lib models_lib voice_cache state.json state_v2.json state_lab.json scripts scripts_v2 scripts_lab topics_lab.json episodes_extra.json; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "daily: $(TZ=Asia/Seoul date '+%F %H:%M')"
           git pull --rebase -X theirs -q || (git rebase --abort; git pull --no-rebase -X ours -q)
           git push

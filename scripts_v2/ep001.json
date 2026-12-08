@@ -1,0 +1,110 @@
+{
+ "ep": 1,
+ "format": "mg",
+ "era": "고조선",
+ "yt_title": "단군왕검 1500년 통치, 사실은 이름이 아니다 #한국사 #역사쇼츠",
+ "top_title": [
+  "단군왕검 1500년 통치",
+  "사실은 이름이 아니다"
+ ],
+ "description": "단군 할아버지가 1,500년 동안 고조선을 다스렸다는 신화, 한 번쯤 들어보셨죠? 사실 단군왕검은 한 사람의 이름이 아니라 직함이었다는 통설을 소개합니다. 고조선 건국의 비밀을 알아봅니다.",
+ "tags": [
+  "단군왕검",
+  "고조선",
+  "단군신화",
+  "제정일치",
+  "삼국유사"
+ ],
+ "punch_words": [
+  "1500년",
+  "1908세",
+  "직함"
+ ],
+ "pinned_comment": "📌 단군왕검이 이름이 아니라 직함이라는 사실, 알고 계셨나요? 🤔 O / X 로 답하기! 다음 편은 곰과 호랑이의 진짜 정체 🐻👉",
+ "source": "출처: 삼국유사",
+ "next_title": "곰과 호랑이 진짜 정체",
+ "cta_text": "이런 얘기 계속 보고 싶으면 구독해 두세요.",
+ "scenes": [
+  {
+   "kind": "object",
+   "narration": "단군 할아버지가 무려 천오백 년 동안 나라를 다스렸다는 기록이 있습니다.",
+   "label": "단군왕검",
+   "callouts": [
+    "1500년 통치",
+    "단 1명?"
+   ],
+   "object": "a stylized 3D miniature figure of ancient Korean mythical founder Dangun Wanggeom in traditional white robes with a long white beard, standing on a round wooden pedestal"
+  },
+  {
+   "kind": "counter",
+   "narration": "삼국유사에 따르면 수명도 자그마치 천구백팔 세나 되거든요.",
+   "label": "단군왕검의 수명",
+   "value": 1908,
+   "unit": "세"
+  },
+  {
+   "kind": "zoom",
+   "narration": "하지만 사람이 이렇게 오래 산다는 건 사실상 불가능하잖아요.",
+   "label": "진짜 사람일까?",
+   "object": "a stylized 3D miniature figure of ancient Korean mythical founder Dangun Wanggeom in traditional white robes with a long white beard, standing on a round wooden pedestal",
+   "zoom_at": [
+    0.5,
+    0.3
+   ],
+   "detail": "긴 흰수염"
+  },
+  {
+   "kind": "object",
+   "narration": "여기서 반전. 단군왕검은 고유한 사람 이름이 아니라, 지금의 대통령 같은 직함이었다는 해석이 통설입니다.",
+   "label": "이름이 아니다",
+   "callouts": [
+    "대통령 같은 직함"
+   ],
+   "object": "a stylized 3D miniature wooden nameplate with Korean text on an official desk"
+  },
+  {
+   "kind": "versus",
+   "narration": "단군은 제사를 지내는 제사장, 왕검은 나라를 다스리는 통치자라는 뜻이 합쳐져, 제정일치 사회의 우두머리를 의미한다는 거죠.",
+   "label": "단군왕검의 뜻",
+   "left": [
+    "단군 (제사장)",
+    "a stylized 3D miniature figure of an ancient Korean priest holding a bronze bell"
+   ],
+   "right": [
+    "왕검 (통치자)",
+    "a stylized 3D miniature figure of an ancient Korean king holding a bronze sword"
+   ],
+   "punch": "제정일치 사회"
+  },
+  {
+   "kind": "process",
+   "narration": "그러니까 천오백 년 동안 수많은 단군왕검이 대를 이었다고 볼 수 있습니다. 이런 얘기 계속 보고 싶으면 구독해 두세요.",
+   "label": "1500년의 비밀",
+   "steps": [
+    [
+     "1대 단군왕검",
+     "a stylized 3D miniature figure of an ancient Korean king wearing a bronze mirror"
+    ],
+    [
+     "2대 단군왕검",
+     "a stylized 3D miniature figure of the next ancient Korean king holding a bronze sword"
+    ],
+    [
+     "수많은 단군",
+     "a long line of stylized 3D miniature figures of ancient Korean kings standing together"
+    ]
+   ]
+  },
+  {
+   "kind": "object",
+   "narration": "다음 편, 곰과 호랑이의 진짜 정체.",
+   "label": "다음 편: 곰과 호랑이",
+   "object": "a stylized 3D miniature of a bear and a tiger sitting in a dark cave with garlic and mugwort"
+  }
+ ],
+ "review_notes": "1. 구글 검색을 통해 삼국유사의 기록(1500년 통치, 1908세 수명)과 단군왕검이 제사장(단군)과 통치자(왕검)를 겸한 제정일치 사회의 직함이라는 학계의 통설을 교차 검증하여 사실 관계가 정확함을 확인했습니다. 2. 단정적인 서술을 피하고 객관성을 높이기 위해 '기록이 있습니다', '해석이 통설입니다', '볼 수 있습니다' 등으로 표현을 완화했습니다. 3. 세 번째 장면(zoom)의 detail 필드를 추상적인 '불가능한 수명'에서 시각적으로 직관적인 '긴 흰수염'으로 수정하고, 줌 좌표를 얼굴 쪽([0.5, 0.3])으로 조정해 화면 연출과 내레이션이 일치하도록 했습니다. 4. 내레이션 내 숫자는 모두 한글 표기로 규정에 맞게 유지/수정했습니다.",
+ "reviewed": false,
+ "topic": "단군왕검은 한 사람이 아니었을 수도",
+ "style_version": 8,
+ "script_cost_usd": 0.1418
+}

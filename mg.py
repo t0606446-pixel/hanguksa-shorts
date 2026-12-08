@@ -954,3 +954,33 @@ def frame(sc, t, dur, objs=None):
         print("  그래픽 장면 오류, 기본 장면으로:", e)
         im = s_object({"label": sc.get("label", ""), "_i": sc.get("_i", 0)}, t, dur, objs or {})
     return im.convert("RGB")
+
+
+def hero_shot(spec, w=1080, h=1414):
+    """썸네일용: 물건 전체가 잘리지 않고 크게, 가운데에 오는 한 장(살짝 내려다보는 3/4 구도)"""
+    k = HERO_S * norm_k(spec)
+    r = _Rec_pts(spec, k)
+    lo, hi = r.min(0), r.max(0)
+    c = (lo + hi) / 2
+    cam = dict(target=(float(c[0]), float(c[1]), float(c[2])), dist=float(np.linalg.norm(hi - lo)) * 2.0 + 1, azim=-32, elev=14, fov=30)
+    for _ in range(12):  # 가장자리 여백 8% 안에 다 들어오게 + 가운데로
+        cm = E3.Camera(w, h, **cam)
+        ps = np.array([cm.proj(p)[0] for p in r])
+        x0, y0 = ps.min(0); x1, y1 = ps.max(0)
+        mx, my = w * 0.08, h * 0.08
+        if x0 < mx or x1 > w - mx or y0 < my or y1 > h - my:
+            cam["dist"] *= 1.08
+        elif (x1 - x0) < w * 0.7 and (y1 - y0) < h * 0.7:
+            cam["dist"] *= 0.93
+        else:
+            break
+    st = Stage(dict(kind="object", object=spec), 2.0, 3.0, cam=cam, size=(w, h))
+    st.prop(spec, 0, 0.4, HERO_S, 1.0)
+    return st.draw().convert("RGB")
+
+
+def _Rec_pts(spec, k):
+    import props as PR
+    rec = PR._Rec()
+    PR.draw(rec, spec, 0, 0.4, k * 1.0)
+    return np.array(rec.pts) if rec.pts else np.array([[0, 0, 0.4], [0, 2, 0.4]], float)

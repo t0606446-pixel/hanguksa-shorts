@@ -97,6 +97,57 @@ def tube(sc, p0, p1, r, col, n=6, caps=True):
         sc.quad([a + r * q for q in ring][::-1], col, -ax)
 
 
+def lathe(sc, x, y0, z, profile, col, n=40, bands=None, smooth=True):
+    """돌려 깎은 모양(병·컵·캔·꽃병·전구): profile = [[반지름, 높이], ...] 아래→위. 매끈한 곡선 몸통.
+    bands = [{"y0":, "y1":, "color":}] 라벨 띠(몸통에 딱 붙여 살짝 도드라지게)"""
+    prof = sorted([(max(0.0, float(r)), float(h)) for r, h in profile], key=lambda p: p[1])
+    if len(prof) < 2:
+        return 0.0
+    if len(prof) >= 3 and smooth:  # 점 사이를 부드러운 곡선으로 채움(어깨·목이 계단처럼 안 보이게)
+        P = [prof[0]] + prof + [prof[-1]]
+        out = []
+        for i in range(1, len(P) - 2):
+            p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+            for k in range(4):
+                t = k / 4
+                t2, t3 = t * t, t * t * t
+                r = 0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3)
+                h = p1[1] + (p2[1] - p1[1]) * t  # 높이는 곧게(곡선이 거꾸로 꺾이지 않게)
+                out.append((max(0.0, min(r, max(p1[0], p2[0]) * 1.04)), h))
+        out.append(prof[-1])
+        prof = out
+    bands = bands or []
+    cuts = sorted({h for _, h in prof} | {float(b.get("y0", 0)) for b in bands} | {float(b.get("y1", 0)) for b in bands})
+    cuts = [h for h in cuts if prof[0][1] <= h <= prof[-1][1]]
+
+    def r_at(h):
+        for (r0, h0), (r1, h1) in zip(prof, prof[1:]):
+            if h0 <= h <= h1:
+                return r0 + (r1 - r0) * ((h - h0) / (h1 - h0) if h1 > h0 else 0)
+        return prof[-1][0]
+    ang = [2 * math.pi * k / n for k in range(n)]
+    for h0, h1 in zip(cuts, cuts[1:]):
+        if h1 - h0 < 1e-5:
+            continue
+        mid = (h0 + h1) / 2
+        c = col; grow = 1.0
+        for b in bands:
+            if float(b.get("y0", 0)) <= mid <= float(b.get("y1", 0)):
+                c = b.get("_rgb", col); grow = 1.012
+        ra, rb = r_at(h0) * grow, r_at(h1) * grow
+        slope = (ra - rb) / max(1e-6, h1 - h0)
+        for k in range(n):
+            a, b_ = ang[k], ang[(k + 1) % n]
+            am = (a + b_) / 2
+            nrm = np.array([math.cos(am), slope, math.sin(am)]); nrm /= np.linalg.norm(nrm)
+            sc.quad([(x + ra * math.cos(a), y0 + h0, z + ra * math.sin(a)), (x + ra * math.cos(b_), y0 + h0, z + ra * math.sin(b_)),
+                     (x + rb * math.cos(b_), y0 + h1, z + rb * math.sin(b_)), (x + rb * math.cos(a), y0 + h1, z + rb * math.sin(a))], c, nrm)
+    rt = prof[-1][0]
+    if rt > 0.001:
+        sc.quad([(x + rt * math.cos(a), y0 + prof[-1][1], z + rt * math.sin(a)) for a in ang], col, np.array([0, 1, 0.]))
+    return prof[-1][1]
+
+
 def wirebox(sc, x, y, z, w, h, d, col, gap=0.18, r=0.025, bottom=True):
     """철망 바구니(뚜껑 없는 상자를 철사로): 장바구니·카트·선반·새장"""
     x0, x1, z0, z1, y1 = x - w / 2, x + w / 2, z - d / 2, z + d / 2, y + h
@@ -527,6 +578,14 @@ def assemble(sc, parts, x, z, s=1.0, y0=0.0, explode=0.0, **kw):
                         r=float(pt.get("r", 0.025)) * s, bottom=pt.get("bottom", True))
                 top = max(top, py + h)
                 continue
+            if shp in ("lathe", "revolve", "bottle"):
+                prof = pt.get("profile") or [[0.4, 0], [0.4, 1]]
+                bands = [dict(b, _rgb=hexcol(b.get("color"))) for b in (pt.get("bands") or []) if isinstance(b, dict)]
+                prof_s = [[float(r) * s, float(h) * s] for r, h in prof]
+                bands_s = [dict(b, y0=float(b.get("y0", 0)) * s, y1=float(b.get("y1", 0)) * s) for b in bands]
+                hh = lathe(sc, X, Y, Z, prof_s, col, n=int(pt.get("sides", 44)), bands=bands_s)
+                top = max(top, py + max(float(h) for _, h in prof))
+                continue
             if shp == "wheel":
                 r, th = (sz + [0.3, 0.12])[:2]
                 wheel(sc, X, Y, Z, r * s, th * s, col, axis=str(pt.get("axis", "x")))
@@ -648,6 +707,8 @@ def width_of(spec):
             if shp in ("rod", "tube", "wire", "handle"):
                 tx, _, tz = [abs(float(v)) for v in (pt.get("to") or [0, 0, 0])[:3]]
                 w = max(w, px, pz, tx, tz); continue
+            if shp in ("lathe", "revolve", "bottle"):
+                w = max(w, max(px, pz) + max(float(r) for r, _ in (pt.get("profile") or [[0.4, 0]]))); continue
             r = sz[0] / 2 if shp in ("box", "wirebox", "mesh", "basket") else max(sz[0], float(pt.get("r_top", 0) or 0))
             w = max(w, max(px, pz) + r)
         except Exception:

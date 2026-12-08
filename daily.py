@@ -164,7 +164,13 @@ def _render_mg(script, ep, objs, al):
         from thumb import make_thumb
         from numfmt import fmt as _nf
         sc0 = dict(script["scenes"][0], _i=0)
-        shot = mg.frame(sc0, 3.6, 4.0, objs[0]).crop((0, 430, 1080, 1330))
+        spec0 = sc0.get("object") or objs.get("_hero_spec") if isinstance(objs, dict) else sc0.get("object")
+        try:
+            shot = mg.hero_shot(spec0) if spec0 else None
+        except Exception:
+            shot = None
+        if shot is None:
+            shot = mg.frame(sc0, 3.6, 4.0, objs[0]).crop((0, 430, 1080, 1330))
         lines = [_nf(x) for x in (script.get("top_title") or [script["yt_title"][:14]])][:2]
         make_thumb(shot, lines, ep, out.with_name(out.stem + "_썸네일.jpg"), CFG["series_name"], crop_cy=0.5)
         print("  썸네일 완료")
@@ -196,7 +202,12 @@ def cost_report(script, state=None):
         month = dt.datetime.now(KST).strftime("%Y-%m")
         state.setdefault("costs_krw", {})
         state["costs_krw"][month] = state["costs_krw"].get(month, 0) + won
+        state["costs_total_krw"] = state.get("costs_total_krw", 0) + won
         lines.append(f"  이번 달 누적 약 {state['costs_krw'][month]:,}원")
+        cap = CFG.get("credit_budget_krw")
+        if cap:
+            left = cap - state["costs_total_krw"]
+            lines.append(f"  충전액 {cap:,}원 중 남은 추정 {max(0, left):,}원 (약 {max(0, left) // 1300}편)")
     used, limit = elevenlabs_quota() if os.environ.get("ELEVENLABS_API_KEY") else (None, None)
     if used is not None and limit:
         lines.append(f"  🎙 목소리(월정액): {used:,} / {limit:,}자 사용 ({used / limit * 100:.0f}%)")
@@ -264,6 +275,15 @@ def main():
         month = now.strftime("%Y-%m")
         spent = state.get("costs_krw", {}).get(month, 0)
         budget = CFG.get("monthly_budget_krw")
+        cap = CFG.get("credit_budget_krw")
+        if cap and state.get("costs_total_krw", 0) + 1300 > cap * 0.9:  # 충전액의 90%에서 멈춤(추정치라 여유를 둠)
+            msg = (f"⛔ 구글 충전액 {cap:,}원 중 약 {state.get('costs_total_krw', 0):,}원을 써서 제작을 멈췄어요. "
+                   f"AI Studio에서 실제 잔액을 확인하고 충전한 뒤, config.json의 credit_budget_krw를 새 금액으로 바꾸고 "
+                   f"state_lab.json의 costs_total_krw를 0으로 바꾸면 다시 시작해요.")
+            print(msg)
+            from notify import send_text
+            send_text(msg)
+            break
         if budget and spent + (800 if CFG.get("format") == "mg" else 2600) > budget:  # 한 편 더 만들면 예산을 넘으면 멈춤
             msg = f"⛔ 이번 달 예산 {budget:,}원에 도달해서 제작을 멈췄어요 (현재 약 {spent:,}원). 다음 달 1일에 자동으로 다시 시작해요."
             print(msg)

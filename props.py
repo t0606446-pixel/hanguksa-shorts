@@ -77,6 +77,53 @@ def disc_v(sc, x, y, z, r, thick, col, n=16, face_col=None):
         sc.quad([front[k], front[k2], back[k2], back[k]], col, nrm)
 
 
+def tube(sc, p0, p1, r, col, n=6, caps=True):
+    """두 점을 잇는 원통(어느 방향이든): 손잡이·철사·다리·누운 원통"""
+    a, b = np.array(p0, float), np.array(p1, float)
+    ax = b - a; L = np.linalg.norm(ax)
+    if L < 1e-6 or r <= 0:
+        return
+    ax /= L
+    u = np.cross(ax, [0, 1, 0] if abs(ax[1]) < 0.9 else [1, 0, 0]); u /= np.linalg.norm(u)
+    v = np.cross(ax, u)
+    ang = [2 * math.pi * k / n for k in range(n)]
+    ring = [math.cos(t) * u + math.sin(t) * v for t in ang]
+    for k in range(n):
+        k2 = (k + 1) % n
+        nrm = ring[k] + ring[k2]; nrm /= np.linalg.norm(nrm)
+        sc.quad([a + r * ring[k], a + r * ring[k2], b + r * ring[k2], b + r * ring[k]], col, nrm)
+    if caps and n >= 8:
+        sc.quad([b + r * q for q in ring], col, ax)
+        sc.quad([a + r * q for q in ring][::-1], col, -ax)
+
+
+def wirebox(sc, x, y, z, w, h, d, col, gap=0.18, r=0.025, bottom=True):
+    """철망 바구니(뚜껑 없는 상자를 철사로): 장바구니·카트·선반·새장"""
+    x0, x1, z0, z1, y1 = x - w / 2, x + w / 2, z - d / 2, z + d / 2, y + h
+    def edge(p, q):
+        tube(sc, p, q, r, col, n=5, caps=False)
+    for k in range(int(w / gap) + 1):  # 앞뒤 세로살
+        xx = x0 + min(w, k * gap)
+        edge((xx, y, z0), (xx, y1, z0)); edge((xx, y, z1), (xx, y1, z1))
+        if bottom:
+            edge((xx, y, z0), (xx, y, z1))
+    for k in range(int(d / gap) + 1):  # 옆 세로살
+        zz = z0 + min(d, k * gap)
+        edge((x0, y, zz), (x0, y1, zz)); edge((x1, y, zz), (x1, y1, zz))
+    for yy in (y, y + h * 0.5, y1):  # 가로 테두리
+        rr = r * (1.8 if yy == y1 else 1.0)
+        for p, q in (((x0, yy, z0), (x1, yy, z0)), ((x1, yy, z0), (x1, yy, z1)), ((x1, yy, z1), (x0, yy, z1)), ((x0, yy, z1), (x0, yy, z0))):
+            tube(sc, p, q, rr, col, n=5, caps=False)
+
+
+def wheel(sc, x, y, z, r, th, col, axis="x", hub=(200, 200, 205)):
+    """바퀴(누운 원통). pos는 바퀴가 땅에 닿는 점"""
+    c0 = np.array([x, y + r, z], float)
+    dv = np.array([th / 2, 0, 0]) if axis == "x" else np.array([0, 0, th / 2])
+    tube(sc, c0 - dv, c0 + dv, r, col, n=12)
+    tube(sc, c0 - dv * 1.15, c0 + dv * 1.15, r * 0.35, hub, n=8)
+
+
 def bx(sc, x, y, z, w, h, d, col, top_col=None):
     sc.box(x, z, w, d, h, col, y0=y, shadow=False, top_col=top_col)
 
@@ -439,6 +486,26 @@ def assemble(sc, parts, x, z, s=1.0, y0=0.0, explode=0.0, **kw):
                 py = py * (1 + 0.35 * explode) + 0.15 * explode
                 px = px * (1 + 1.2 * explode) + (0.35 if k % 2 else -0.35) * explode * (1 if abs(px) < 0.05 else 0)
             X, Y, Z = x + px * s, y0 + py * s, z + pz * s
+            if shp in ("rod", "tube", "wire", "handle"):
+                ox, oy, oz = [float(v) for v in (pt.get("pos") or [0, 0, 0])[:3]]
+                tx, ty, tz = [float(v) for v in (pt.get("to") or [ox, oy + 1, oz])[:3]]
+                dx, dy, dz = px - ox, py - oy, pz - oz  # 분해도에서 같이 움직임
+                r = sz[0] if sz else 0.04
+                tube(sc, (X, Y, Z), (x + (tx + dx) * s, y0 + (ty + dy) * s, z + (tz + dz) * s), r * s, col,
+                     n=int(pt.get("sides", 8 if r > 0.08 else 6)))
+                top = max(top, py, ty + dy)
+                continue
+            if shp in ("wirebox", "mesh", "basket"):
+                w, h, d = (sz + [1, 1, 1])[:3]
+                wirebox(sc, X, Y, Z, w * s, h * s, d * s, col, gap=float(pt.get("gap", 0.2)) * s,
+                        r=float(pt.get("r", 0.025)) * s, bottom=pt.get("bottom", True))
+                top = max(top, py + h)
+                continue
+            if shp == "wheel":
+                r, th = (sz + [0.3, 0.12])[:2]
+                wheel(sc, X, Y, Z, r * s, th * s, col, axis=str(pt.get("axis", "x")))
+                top = max(top, py + 2 * r)
+                continue
             if shp == "box":
                 w, h, d = (sz + [0.5, 0.5, 0.5])[:3]
                 bx(sc, X, Y, Z, w * s, h * s, d * s, col)
@@ -492,6 +559,45 @@ class _Dummy:
         pass
 
 
+class _Rec:
+    """그리지 않고 점만 모아 크기를 잼"""
+    def __init__(self):
+        self.pts = []
+
+    def quad(self, pts, *a, **k):
+        self.pts += [tuple(map(float, p)) for p in pts]
+
+    def box(self, x, z, w, d, h, col, y0=0.0, **k):
+        self.pts += [(x - w / 2, y0, z - d / 2), (x + w / 2, y0 + h, z + d / 2)]
+
+    def sprite(self, *a, **k):
+        pass
+
+    def pole_flag(self, *a, **k):
+        pass
+
+
+_BB = {}
+
+
+def bbox(spec):
+    """모형의 실제 크기 (가로x, 높이y, 깊이z) — 배율 1"""
+    import json as _j
+    key = _j.dumps(spec, sort_keys=True, default=str)
+    if key not in _BB:
+        r = _Rec()
+        try:
+            draw(r, spec, 0, 0, 1.0)
+        except Exception:
+            pass
+        if r.pts:
+            a = np.array(r.pts)
+            _BB[key] = tuple(float(v) for v in (a.max(0) - a.min(0)))
+        else:
+            _BB[key] = (1.5, 1.5, 1.5)
+    return _BB[key]
+
+
 def height_of(spec):
     """모형의 기본 높이(배율 1)"""
     try:
@@ -511,7 +617,11 @@ def width_of(spec):
         try:
             px, _, pz = [abs(float(v)) for v in (pt.get("pos") or [0, 0, 0])[:3]]
             sz = [abs(float(v)) for v in (pt.get("size") or [0.5])]
-            r = sz[0] / 2 if pt.get("shape", "box") == "box" else max(sz[0], float(pt.get("r_top", 0) or 0))
+            shp = pt.get("shape", "box")
+            if shp in ("rod", "tube", "wire", "handle"):
+                tx, _, tz = [abs(float(v)) for v in (pt.get("to") or [0, 0, 0])[:3]]
+                w = max(w, px, pz, tx, tz); continue
+            r = sz[0] / 2 if shp in ("box", "wirebox", "mesh", "basket") else max(sz[0], float(pt.get("r_top", 0) or 0))
             w = max(w, max(px, pz) + r)
         except Exception:
             continue

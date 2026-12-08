@@ -133,15 +133,81 @@ def ticks(dur=1.5, amp=0.22):
 LIB = {"thud": thud, "pop": pop, "click": click, "clack": clack, "clink": clink, "fizz": fizz, "crinkle": crinkle,
        "boil": boil, "drip": drip, "zap": zap, "coins": coins, "ding": ding, "splash": splash, "motor": motor,
        "whoosh": whoosh, "ticks": ticks}
-NAMES = "fizz(탄산) · pop(뚜껑·뻥) · crinkle(비닐·과자봉지) · boil(끓는 물) · drip(물방울) · clink(유리·금속) · coins(동전) · zap(전기) · ding(엘리베이터·알림) · splash(물) · motor(엔진·기계) · click(버튼)"
+# 진짜 녹음 같은 효과음(일레븐랩스로 한 번만 만들어 sfx_lib/ 에 저장. make_sfx_lib.py). 없으면 합성음으로 대신.
+REAL = {
+    "whoosh": ("very soft short air swoosh transition, subtle, clean, no reverb", 0.6),
+    "pop": ("bottle cap popping open, short crisp pop", 0.7),
+    "fizz": ("soda can opening with a short carbonation fizz", 1.2),
+    "clink": ("two glasses lightly clinking, single clink", 0.8),
+    "crinkle": ("plastic snack bag crinkling briefly", 1.0),
+    "boil": ("water boiling in a small pot, bubbling", 1.5),
+    "drip": ("single water drop falling into water", 0.6),
+    "coins": ("a few coins dropping onto a wooden table", 1.0),
+    "zap": ("small electric spark zap", 0.6),
+    "ding": ("soft elevator ding chime", 1.0),
+    "splash": ("small splash of water", 0.9),
+    "motor": ("small electric motor whirring, short", 1.2),
+    "click": ("plastic button click, single", 0.4),
+    "clack": ("light metal parts clacking together, single hit", 0.5),
+    "rattle": ("metal shopping cart rattling briefly as it rolls", 1.2),
+    "rustle": ("paper sheet rustling briefly", 0.8),
+    "pour": ("pouring water into a glass, short", 1.2),
+    "ice": ("ice cubes clinking in a glass", 0.9),
+    "squeak": ("rubber squeak, short", 0.5),
+    "snap": ("dry stick snapping, crisp", 0.5),
+    "tear": ("tearing a piece of paper quickly", 0.7),
+    "spray": ("short aerosol spray burst", 0.8),
+    "beep": ("soft electronic beep, single", 0.4),
+    "knock": ("knocking twice on a wooden surface", 0.6),
+    "zipper": ("zipper being pulled quickly", 0.7),
+    "cap": ("twisting a plastic bottle cap open", 0.8),
+    "paper": ("flipping a book page", 0.7),
+    "cash": ("cash register drawer open with a ding", 1.0),
+}
+NAMES = ("fizz(탄산) · pop(뚜껑 뻥) · cap(병뚜껑 돌리기) · crinkle(비닐·과자봉지) · boil(끓는 물) · drip(물방울) · pour(물 따르기) · ice(얼음) · "
+         "clink(유리잔) · coins(동전) · cash(계산대) · zap(전기) · ding(알림·엘리베이터) · beep(전자음) · splash(물) · motor(기계·모터) · "
+         "click(버튼) · rattle(카트·철망 덜컹) · rustle(종이) · paper(책장) · tear(찢기) · squeak(고무) · snap(뚝 부러짐) · spray(스프레이) · "
+         "knock(두드림) · zipper(지퍼)")
 
 
 # 소리 종류별 크기 (치익·바스락처럼 넓게 퍼지는 소음은 귀에 크게 들려서 많이 줄임)
-GAIN = {"fizz": 0.4, "crinkle": 0.35, "boil": 0.4, "splash": 0.4, "motor": 0.45, "whoosh": 0.6,
+GAIN = {"fizz": 0.4, "crinkle": 0.35, "boil": 0.4, "splash": 0.4, "motor": 0.45, "whoosh": 0.3,
         "ticks": 0.7, "coins": 0.6, "zap": 0.5, "clink": 0.7, "ding": 0.7}
+
+
+import pathlib, subprocess
+LIB_DIR = pathlib.Path(__file__).parent / "sfx_lib"
+REAL_GAIN = {"whoosh": 0.35, "fizz": 0.6, "boil": 0.5, "motor": 0.55, "rattle": 0.6, "crinkle": 0.55, "spray": 0.5, "pour": 0.6}
+_CACHE = {}
+
+
+def _load(path):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(float)
+    if not len(x):
+        return None
+    x = x / (np.sqrt(np.mean(x ** 2)) + 1e-9) * 0.08  # 소리 크기를 고르게(평균 크기 기준)
+    fade = min(len(x), int(0.04 * SR))
+    x[-fade:] *= np.linspace(1, 0, fade)
+    return x
 
 
 def get(name):
     nm = str(name or "").lower()
+    f = LIB_DIR / f"{nm}.mp3"
+    if f.exists():
+        if nm not in _CACHE:
+            try:
+                _CACHE[nm] = _load(f)
+            except Exception:
+                _CACHE[nm] = None
+        if _CACHE[nm] is not None:
+            return _CACHE[nm] * REAL_GAIN.get(nm, 0.8)
     fn = LIB.get(nm)
+    if fn is None and nm in REAL:  # 녹음 파일이 아직 없는 새 이름은 비슷한 합성음으로
+        fn = LIB.get({"rattle": "clack", "rustle": "crinkle", "paper": "crinkle", "tear": "crinkle", "pour": "splash", "ice": "clink",
+                      "squeak": "click", "snap": "clack", "spray": "fizz", "beep": "ding", "knock": "thud", "zipper": "crinkle",
+                      "cap": "click", "cash": "ding"}.get(nm, "click"))
+        return fn() * 0.6 if fn else None
     return fn() * GAIN.get(nm, 1.0) if fn else None

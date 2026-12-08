@@ -234,6 +234,7 @@ def main():
     ap.add_argument("--mock", action="store_true", help="API 없이 가짜 그림·무음으로")
     ap.add_argument("--no-upload", action="store_true")
     ap.add_argument("--ep", type=int, help="이 편만 렌더")
+    ap.add_argument("--one", action="store_true", help="다가오는 시간대 한 편만 만들고 끝")
     a = ap.parse_args()
 
     if a.ep:
@@ -254,6 +255,8 @@ def main():
             continue
         hh, mm = map(int, slot.split(":"))
         when = dt.datetime.combine(today, dt.time(hh, mm), KST)
+        if a.one and when < now - dt.timedelta(hours=2):  # 이미 한참 지난 시간대는 건너뜀(실패한 회차는 다음 시간대가 이어받음)
+            continue
         ep = state["next_ep"]
         while ep in state.get("skip_eps", []):  # 이미 만들어 둔 편은 건너뛰기
             ep += 1
@@ -286,6 +289,8 @@ def main():
         state["next_ep"] = ep + 1
         save_state(state)
         shutil.rmtree(WORK / f"ep{ep:03d}", ignore_errors=True)
+        if a.one:
+            break
 
 
 if __name__ == "__main__":

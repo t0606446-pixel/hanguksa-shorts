@@ -1149,7 +1149,7 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
     if MG:  # 사물 효과음
         import mg as _mg
         events["sfx"] = [e for i, sc in enumerate(script["scenes"])
-                         for e in _mg.scene_sfx(sc, starts[i], ends[i] - starts[i] + XFADE)]
+                         for e in _mg.scene_sfx(dict(sc, _i=i), starts[i], ends[i] - starts[i] + XFADE)]
     write_wav(mixwav, mix_audio(voice, total, starts[1:], script["ep"], bgm_db, events))
     mixwav = loudnorm(mixwav)
     tmp = out_path.with_name(out_path.stem + ".partial.mp4")

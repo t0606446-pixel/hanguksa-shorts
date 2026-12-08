@@ -13,7 +13,7 @@ SCRIPTS.mkdir(exist_ok=True)
 EXTRA = ROOT / "episodes_extra.json"
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 LLM_USD = [0.0]
-STYLE_VERSION = 9  # 훅 규칙이 바뀌면 올림 → 아직 안 만든 편은 새 규칙으로 다시 씀
+STYLE_VERSION = 10  # 훅 규칙이 바뀌면 올림 → 아직 안 만든 편은 새 규칙으로 다시 씀
 
 STYLE_GUIDE = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 진행자는 마스코트 '고인돌이'. 역사 덕후 친구가 카톡 대신 말로 썰 푸는 느낌.
 [말투, 가장 중요 - AI 티 나면 바로 넘긴다]
@@ -134,7 +134,11 @@ STYLE_GUIDE_LAB = """너는 유튜브 쇼츠 채널 '왜그런지 연구소'의 
 [구조: 장면 7개 안팎, 내레이션 230~290자(약 30~35초)]
 - 1장면(훅, 2초): kind "object". 대상 물건이 바로 보이고 문장은 [대상 + 궁금증/반전]. 예: "콜라 페트병 바닥, 왜 꽃 모양일까요? 생수병은 평평한데요."
 - 2장면: 상식 뒤집기·비교(versus 추천).
-- 가운데: 원리·과정(process), 속 보기(explode), 디테일(zoom), 양·크기(scale), 숫자 하나(counter).
+- 가운데: 원리·과정(process), 속 보기(explode), 디테일(zoom), 줄 세우기·몇 개 들어감(row), 쌓은 높이(scale), 숫자 하나(counter).
+- [화면 = 말] 가장 중요. 그 장면 문장을 소리 끄고 화면만 봐도 알 수 있어야 한다. 문장에 나오는 물건·장소·동작을 그대로 보여준다.
+  · "주차 한 칸에 10대가 들어간다", "겹쳐서 쭉 넣는다", "한 줄에 몇 개" → row(줄 세우기, zone에 장소 이름). 절대 scale(탑 쌓기) 아님.
+  · scale은 문장이 진짜 "쌓으면 몇 층 높이"일 때만. counter는 숫자 자체가 주인공일 때만.
+  · 물건이 바뀌면 모형도 바뀐다(막힌 통 얘기면 막힌 통 모형). 말에 없는 물건을 화면에 넣지 않는다.
 - 중간 훅 한 번("근데 진짜 재밌는 건요" 같은 말, 매번 다르게). 반전은 남한테 말하고 싶은 한 문장.
 - 끝에서 둘째 장면 끝에 구독 멘트 한 문장(cta_text에도 똑같이).
 - 마지막 장면: kind "object", 다음 편 물건 + label "다음 편: ○○", 문장은 "다음 편, ○○." 20자 이내.
@@ -144,16 +148,30 @@ STYLE_GUIDE_LAB = """너는 유튜브 쇼츠 채널 '왜그런지 연구소'의 
 - zoom: {"label": "...", "object": 모형, "zoom_at": [가로0~1, 세로0~1(0=위,1=바닥)], "detail": "12자 이내"}
 - process: {"label": "...", "steps": [["단계 이름 8자 이내", 모형], ...2~3개]}
 - scale: {"label": "...", "object": 모형(한 개), "stack": 화면에 쌓을 개수 5~14, "value": 실제 숫자, "unit": "개/장/톤 등", "ref": 비교 기준 모형(선택), "ref_label": "사람 키 등"}
+- row: {"label": "...", "object": 모형, "count": 화면에 놓을 개수 3~12, "gap": 1이면 딱 붙여 한 줄, 0.25~0.5면 겹쳐 쏙 들어감, "unit": "대", "row_label": "철망 카트", "zone": "주차 한 칸"(선택, 바닥 칸 이름), "b": {"object": 비교 모형, "count": 개수, "gap": 1.05, "label": "막힌 통"}(선택, 옆에 비교 줄)}
 - counter: {"label": "...", "value": 숫자, "unit": "...", "object": 모형}
 - versus: {"label": "A vs B", "left": ["이름", 모형], "right": ["이름", 모형], "punch": "12자 이내"}
 - move: {"label": "...", "object": 모형, "from": "출발", "to": "도착", "terrain": "land" 또는 "sea"}
-[효과음] 배경음악 없이 물건 소리로 간다. 움직임 소리(쿵·딸깍·착착)는 자동. 장면마다 그 물건다운 소리가 있으면 "sfx": 이름 을 넣는다. 목록: {SFX}. 한 편에 2~4번.
+[효과음] 배경음악 없이 물건 소리로 간다. 장면 전환의 작은 휙 소리는 자동. 그 장면 말과 딱 맞는 물건 소리가 있을 때만 "sfx": 이름 을 넣는다(카트 얘기면 rattle, 탄산이면 fizz). 목록: {SFX}. 한 편에 2~3번, 억지로 넣지 않기.
 [모형 만들기 - 가장 중요]
 - 모형은 두 가지 중 하나: (1) 기본 모형 {"prop": 이름, 옵션} — 목록: {CATALOG}
-  (2) 도형 조립 {"parts": [{"shape": "box|cyl|cone|ball|disc", "pos": [x, y, z], "size": [...], "color": "#RRGGBB", "r_top": (cyl 위쪽 반지름, 선택), "squash": (ball 위아래 비율, 선택)}, ...]}
-  · 단위: 물건 바닥 가운데가 [0,0,0], 위가 +y. 물건 전체 높이 1.5~3 정도로. box size=[가로,높이,깊이], cyl size=[반지름,높이], cone size=[반지름,높이], ball size=[반지름](pos는 공의 바닥), disc size=[반지름,두께](세운 원판).
-  · 부품 4~15개. 알아볼 수 있는 특징만 단순하게(참고: 로우폴리 장난감 느낌). 색은 실제 물건 색. 글자·로고 넣지 않기.
+  (2) 도형 조립 {"parts": [부품, ...]} — 부품 종류:
+    · box: {"shape":"box","pos":[x,y,z],"size":[가로,높이,깊이]}  (pos는 바닥 가운데)
+    · cyl: {"shape":"cyl","pos":..,"size":[반지름,높이],"r_top":(선택)} 세운 원통·깔때기
+    · cone / ball {"size":[반지름],"squash":(선택)} / disc {"size":[반지름,두께]}(z쪽을 보는 세운 원판)
+    · rod: {"shape":"rod","pos":[시작점],"to":[끝점],"size":[굵기 반지름]} 어느 방향이든 막대 — 손잡이·다리·철사·빨대·누운 원통(굵게)
+    · wirebox: {"shape":"wirebox","pos":..,"size":[가로,높이,깊이],"gap":살 간격(0.12~0.3)} 철망·바구니·선반·새장(뚜껑 없는 철사 상자)
+    · wheel: {"shape":"wheel","pos":[바퀴가 땅에 닿는 점],"size":[반지름,두께],"axis":"x"|"z"} 바퀴
+    공통: "color":"#RRGGBB"(실제 물건 색).
+  · 단위: 물건 바닥 가운데가 [0,0,0], 위가 +y, 앞(카메라 쪽)이 +z. 전체 높이 1.5~3.
+  · 가장 중요: 실루엣. 그 물건을 처음 보는 사람이 모양만 보고 이름을 맞힐 수 있게. 뚫린 물건(철망·의자 다리·손잡이)은 꽉 찬 box로 만들지 말고 rod·wirebox로.
+  · 부품 8~25개. 알아볼 특징(손잡이·바퀴·뚜껑·테두리·버튼·띠)을 꼭 넣어 조금 자세하게. 부품끼리 실제로 맞닿게(공중에 뜬 부품 금지). 글자·로고 넣지 않기.
+  · 예) 마트 카트: [{"shape":"wirebox","pos":[0,1.0,0],"size":[1.4,0.9,2.0],"color":"#C9CED6","gap":0.16}, 다리 rod 4개(바구니 모서리 → 바닥 프레임), 바닥 프레임 rod 2개, 손잡이 받침 rod 2개, 빨간 손잡이 {"shape":"rod","pos":[-0.75,2.15,1.25],"to":[0.75,2.15,1.25],"size":[0.07],"color":"#E8463C"}, wheel 4개 {"size":[0.1,0.08]}]
   · 같은 물건이 여러 장면에 나오면 parts를 똑같이 복사해서 쓴다.
+  · 변형 모형: "만약 ~였다면", "막힌 통이면", "옛날 모양은"처럼 같은 물건의 다른 버전은 새로 만들지 말고 주인공 parts를 그대로 복사한 뒤 말에 나온 그 부분만 바꾼다.
+    예) 막힌 카트 = 카트 parts 그대로 + wirebox만 같은 pos·size의 box(벽이 꽉 막힘)로. 보는 사람이 "아 저 카트가 막히면 저렇구나" 하고 바로 비교되게.
+  · 배경·소품도 말을 따라간다: 주차장 얘기면 zone, 물 얘기면 물(sfx splash), 먼지 얘기면 작은 회색 ball 몇 개.
+  · label·callouts는 그 부분의 이름(2~8자, "바닥 철망", "손잡이"). 번호 붙이지 않기("1. 한 대" 금지). versus 양쪽 이름도 물건 이름.
 [글자 규칙]
 - narration 속 숫자는 한글로(사 기압, 만 삼천 개). label·callouts·value 등 화면 글자는 아라비아 숫자.
 - top_title: 두 줄 ["첫 줄 15자 이내(대상)", "둘째 줄 15자 이내(진짜 이유/반전)"]. yt_title은 두 줄을 이은 문장 + " #왜그럴까 #생활과학".
@@ -168,7 +186,7 @@ REVIEW_GUIDE = """너는 감수자다(한국사면 역사 감수, 생활·과학
 - 틀렸거나 근거가 약한 서술을 고치고, 해석이 갈리는 부분은 표현을 완화해라.
 - 형식 규칙(길이·장면 수·숫자 한글 표기)은 유지.
 - 장면마다 "이 그림만 보고도 지금 나오는 말이 무슨 뜻인지 알겠는가?"를 확인해서, 아니면 image_prompt·motion을 말과 맞게 고쳐라.
-- (모션그래픽 대본이면) kind·value·items·marks·callouts 등 화면에 뜨는 숫자와 연도도 하나하나 검색으로 확인하고, 틀리면 고치거나 그 장면을 list/quote로 바꿔라. 필드 구조는 그대로 유지.
+- (모션그래픽 대본이면) kind·value·items·marks·callouts 등 화면에 뜨는 숫자와 연도도 하나하나 검색으로 확인하고, 틀리면 고치거나 그 숫자를 빼고 object 장면으로 바꿔라. 필드 구조는 그대로 유지.
 출력: 고친 대본 JSON 하나만. 맨 끝에 "review_notes" 필드(고친 점 요약, 한국어)를 추가."""
 
 
@@ -301,6 +319,75 @@ def extend_outline():
     return True
 
 
+CHECK_GUIDE = """너는 로우폴리 3D 모형 감독이다. 그림은 아래 parts JSON을 두 각도에서 그린 것이다.
+이 모형이 "{name}"(으)로 한눈에 보이는지 엄격하게 판단하고, 아니면 parts를 고쳐라.
+- 실루엣이 그 물건다운가? 비율(높이·폭·깊이)이 맞나? 뜬 부품·묻힌 부품은 없나? 뚫린 구조는 rod·wirebox로 표현했나?
+- 이름이 "막힌 ○○", "만약 ○○라면"처럼 변형이면 원래 물건 구조는 그대로 두고 말한 부분만 다른지 확인해라(전혀 다른 물건이 되면 안 됨).
+- 그 물건을 알아보게 하는 특징(손잡이, 바퀴, 뚜껑, 다리, 테두리, 버튼, 무늬 띠 등)을 2~3개 더 넣어 조금 더 자세하게.
+- 쓸 수 있는 shape: box, cyl(r_top), cone, ball(squash), disc, rod(pos→to, size=[반지름]), wirebox(size=[가로,높이,깊이], gap), wheel(size=[반지름,두께], axis).
+- 바닥 가운데 [0,0,0], 위 +y, 앞 +z. 전체 높이 1.5~3. 부품 8~25개. 색은 실제 물건 색. 글자 없음.
+출력: JSON 하나 {"ok": true/false, "why": "짧게", "parts": [...고친(또는 그대로) 부품...]}"""
+
+
+def gemini_vision(system, text, png):
+    import base64
+    model = CFG.get("model_check_model") or CFG["gemini_text_model"]
+    body = {"systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"inline_data": {"mime_type": "image/png", "data": base64.b64encode(png).decode()}},
+                                                     {"text": text}]}],
+            "generationConfig": {"maxOutputTokens": 30000, "responseMimeType": "application/json"}}
+    r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                      headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"},
+                      json=body, timeout=300)
+    r.raise_for_status()
+    um = r.json().get("usageMetadata", {}); pr = CFG["pricing"]
+    LLM_USD[0] += um.get("promptTokenCount", 0) / 1e6 * pr["text_usd_per_m_in"] + \
+        (um.get("candidatesTokenCount", 0) + um.get("thoughtsTokenCount", 0)) / 1e6 * pr["text_usd_per_m_out"]
+    cand = r.json()["candidates"][0]
+    return parse_json("".join(p.get("text", "") for p in cand.get("content", {}).get("parts", [])))
+
+
+def check_models(script, topic, rounds=2, max_objects=4):
+    """대본 속 조립 모형을 실제로 그려 보고, AI가 그림을 보며 물건처럼 보이게 고친다."""
+    if not CFG.get("model_check", True):
+        return
+    import preview
+    found = {}
+
+    def walk(o, name):
+        if isinstance(o, dict):
+            nm = o.get("label") or name
+            if isinstance(o.get("parts"), list):
+                key = json.dumps(o["parts"], sort_keys=True)
+                found.setdefault(key, [nm, []])[1].append(o)
+            for v in o.values():
+                walk(v, nm)
+        elif isinstance(o, list):
+            if len(o) == 2 and isinstance(o[0], str) and isinstance(o[1], dict):
+                walk(o[1], o[0]); return
+            for v in o:
+                walk(v, name)
+    walk(script.get("scenes", []), topic)
+    items = sorted(found.items(), key=lambda kv: -len(kv[1][1]))[:max_objects]
+    for key, (name, holders) in items:
+        parts = holders[0]["parts"]
+        for rnd in range(rounds):
+            try:
+                png = preview.png_bytes({"parts": parts})
+                res = gemini_vision(CHECK_GUIDE.replace("{name}", f"{name} (주제: {topic})"),
+                                    "parts JSON:\n" + json.dumps(parts, ensure_ascii=False), png)
+            except Exception as e:
+                print(f"  모형 확인 건너뜀({name}): {e}")
+                break
+            print(f"  모형 확인 {name} {rnd + 1}차: {'OK' if res.get('ok') else '수정'} — {str(res.get('why', ''))[:60]}")
+            if isinstance(res.get("parts"), list) and res["parts"]:
+                parts = res["parts"]
+            if res.get("ok"):
+                break
+        for h in holders:
+            h["parts"] = parts
+
+
 def write_one(n):
     eps = all_episodes()
     era, topic, angle = eps[n - 1]
@@ -329,6 +416,8 @@ def write_one(n):
                    f"다음 편 주제(예고용): {nxt}\n대본 JSON을 써줘. ep는 {n}.")
     final = claude(REVIEW_GUIDE, json.dumps(draft, ensure_ascii=False), search=CFG.get("fact_check_search", True))
     final["ep"], final["era"], final["reviewed"], final["topic"] = n, era, False, topic
+    if LAB:
+        check_models(final, topic)
     if MG:
         final["format"] = "mg"
     final["style_version"] = STYLE_VERSION

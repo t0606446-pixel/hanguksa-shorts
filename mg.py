@@ -12,6 +12,7 @@ AI는 사물 사진(배경 지운 PNG)만 만들고, 움직임·글자·숫자�
   quote    : {"text": "환웅이 풍백·우사·운사를 거느리고", "source": "삼국유사"}
 """
 import math, random
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from render import font, W, H
 
@@ -102,6 +103,8 @@ def arrow(d, p0, p1, u, col=INK, width=8):
 
 def card(im, cx, y, text, size, fg=INK, bg=CREAM, pad=26, scale=1.0, anchor="top"):
     scale = scale * (1 - OUTRO[0])
+    import re as _re
+    text = _re.sub(r"^\s*\d+[.)]\s+", "", str(text or ""))  # "1. 한 대" → "한 대"
     if scale <= 0.05 or not text:
         return 0
     f = font(max(10, int(size * scale)), "black")
@@ -187,6 +190,16 @@ def lerp(a, b, u):
 
 
 def shot(sc, t, dur):
+    d = _shot(sc, t, dur)
+    if sc.get("kind") not in ("versus", "scale", "process", "row"):
+        d["dist"] *= ZOOM  # 물건을 화면에 더 크게
+    return d
+
+
+ZOOM = 0.88
+
+
+def _shot(sc, t, dur):
     """장면 종류별 카메라 구도. 물건이 주인공이라 확 다가가고, 돌고, 내려다보고, 올려다본다."""
     i = sc.get("_i", 0)
     k = sc.get("kind", "object")
@@ -198,7 +211,7 @@ def shot(sc, t, dur):
         import props as _PR
         hh = _PR.height_of(sc.get("object")) * HERO_S if sc.get("object") else 3.0
         ww = _PR.width_of(sc.get("object")) * HERO_S if sc.get("object") else 2.0
-        size_ = max(hh, ww * 1.25)  # 넓적한 물건(그릇 등)도 화면 안에(세로 화면은 가로 폭이 좁음)
+        size_ = max(hh, ww * 1.5)  # 넓적한 물건(그릇 등)도 화면 안에(세로 화면은 가로 폭이 좁음)
     except Exception:
         hh, size_ = 3.0, 3.0
     if k == "object":  # 멀리서 → 확 다가가 클로즈업, 살짝 돌기
@@ -217,6 +230,8 @@ def shot(sc, t, dur):
         return dict(target=(0, 1.6, 0.4), dist=lerp(26, 23, u), azim=-8 + side * 6 * u, elev=14, fov=32)
     if k == "process":  # 단계 전체가 보이게, 살짝 밀며 돌기
         return dict(target=(0, 1.8, 0.3), dist=lerp(24, 21, u), azim=base_az + side * 10 * u, elev=18, fov=32)
+    if k == "row":
+        return dict(target=(0, 0.6, 0), dist=16, azim=-28, elev=32, fov=34)
     if k == "scale":  # 쌓이는 탑을 따라 고개를 듦
         return dict(target=(0.2, lerp(1.0, 3.2, u), 0.3), dist=lerp(22, 26, u), azim=base_az, elev=lerp(14, 22, u), fov=34)
     if k == "move":
@@ -309,7 +324,7 @@ def s_counter(sc, t, dur, objs):
     im = st.draw()
     title(im, t, sc.get("label", ""))
     v_ = sc["value"] * u
-    val = bignum(int(v_) if float(sc["value"]).is_integer() else v_) + sc.get("unit", "")
+    val = bignum(round(v_) if float(sc["value"]).is_integer() else v_) + sc.get("unit", "")
     pop = 1 + 0.15 * max(0, 1 - abs(t - (0.3 + dur * 0.6)) / 0.25)
     card(im, CX, CARD_Y, val, 112, TERRA, scale=ease((t - 0.2) / 0.3) * pop)
     return im
@@ -566,49 +581,100 @@ def s_scale(sc, t, dur, objs):
         px, py = st.p(-1.8, rh, 0.8)
         card(im, px, py - 80, sc["ref_label"], 40, INK)
     if "value" in sc:
-        card(im, CX, CARD_Y, bignum(sc["value"] * u) + sc.get("unit", ""), 104, TERRA, scale=ease((t - 0.2) / 0.3))
+        v_ = sc["value"] * u
+        card(im, CX, CARD_Y, bignum(round(v_) if float(sc["value"]).is_integer() else v_) + sc.get("unit", ""), 104, TERRA, scale=ease((t - 0.2) / 0.3))
     return im
 
 
+def _row_layout(spec, n, gap):
+    import props as PR
+    bw, bh, bd = PR.bbox(spec)
+    n = int(max(1, min(14, n)))
+    gap = float(max(0.15, min(1.6, gap)))
+    return bw, bd, n, gap, bd * (1 + (n - 1) * gap)
+
+
+def s_row(sc, t, dur, objs):
+    """같은 물건 여러 개를 앞에서 뒤로 줄 세우기(겹쳐 넣기·주차 칸에 몇 대·한 줄에 몇 개). 말이 '몇 대가 들어간다'면 이 장면.
+    {"kind":"row","object":모형,"count":10,"gap":0.3(1보다 작으면 겹쳐 들어감),"zone":"주차 한 칸","unit":"대","row_label":"철망 카트",
+     "b":{"object":모형,"count":4,"gap":1.1,"label":"막힌 통"}}"""
+    rows = [dict(object=sc.get("object") or objs.get("_hero_spec"), count=sc.get("count", 6), gap=sc.get("gap", 0.4),
+                 label=sc.get("row_label", ""))]
+    if isinstance(sc.get("b"), dict):
+        b = sc["b"]
+        rows.append(dict(object=b.get("object") or rows[0]["object"], count=b.get("count", 3), gap=b.get("gap", 1.1),
+                         label=b.get("label", "")))
+    lays = [_row_layout(r["object"], r["count"], r["gap"]) for r in rows]
+    Lmax = max(l[4] for l in lays)
+    wsum = sum(l[0] for l in lays) * 1.35
+    scale = min(HERO_S, 7.0 / max(0.5, Lmax), 4.2 / max(0.5, wsum))
+    L0 = Lmax * scale
+    xs = [0.0] if len(rows) == 1 else [-lays[0][0] * scale * 0.7, lays[1][0] * scale * 0.7]
+    if len(rows) == 2:  # 뒤에 그린 줄이 왼쪽: 비교 대상(b)이 왼쪽, 주인공이 오른쪽
+        xs = [lays[1][0] * scale * 0.68, -lays[0][0] * scale * 0.68]
+    i = sc.get("_i", 0); side = -1 if i % 2 else 1
+    u = ease(t / max(0.1, dur))
+    cam = dict(target=(sum(xs) / len(xs) * 0.3, 0.6, 0), dist=max(11.0, L0 * 1.55 + 5) - 1.2 * u, azim=-28 * side + 6 * side * u, elev=lerp(36, 30, u), fov=34)
+    st = Stage(sc, t, dur, cam=cam)
+    k_t = max(0.6, dur * 0.65)
+    if sc.get("zone"):  # 바닥에 칸(주인공 줄 둘레)
+        bw, bd, n, gap, L1 = lays[0]
+        hw, hl = bw * scale * 0.62, L0 / 2 + 0.25
+        x0, x1, z0, z1 = xs[0] - hw, xs[0] + hw, -hl, hl
+        sc_ = st.scene; sc_.layer = sc_.ground
+        up = np.array([0, 1, 0.])
+        sc_.quad([(x0, 0.01, z0), (x1, 0.01, z0), (x1, 0.01, z1), (x0, 0.01, z1)], (26, 38, 74), up)
+        for (ax_, az_), (bx_, bz_) in (((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))):
+            dx, dz = bx_ - ax_, bz_ - az_; ln = math.hypot(dx, dz); nx, nz = -dz / ln * 0.07, dx / ln * 0.07
+            sc_.quad([(ax_ + nx, 0.02, az_ + nz), (bx_ + nx, 0.02, bz_ + nz), (bx_ - nx, 0.02, bz_ - nz), (ax_ - nx, 0.02, az_ - nz)], (235, 240, 255), up)
+        sc_.layer = sc_.items
+    shown = []
+    for r, (bw, bd, n, gap, L1), x in zip(rows, lays, xs):
+        k_show = int(n * ease((t - 0.25) / k_t) + 0.999)
+        z_front = L0 / 2 - bd * scale / 2
+        for j in range(k_show):  # 앞에서부터 뒤로 하나씩
+            z = z_front - j * bd * gap * scale
+            st.prop(r["object"], x, z, scale, max(0.02, min(1.0, back((t - 0.25 - j * k_t / n) / 0.3 + 1))))
+        shown.append(k_show)
+    im = st.draw()
+    unit = sc.get("unit", "")
+    for ri, (r, k_show, x) in enumerate(zip(rows, shown, xs)):
+        lab = (r["label"] + "  " if r["label"] else "") + f"{k_show}{unit}"
+        if ri == 0:  # 주인공 줄: 맨 앞 아래
+            px, py = st.p(x, 0.0, L0 / 2 + 0.3); y_ = min(py + 30, CAP_GUARD)
+        else:  # 비교 줄: 그 줄 위쪽
+            px, py = st.p(x, 1.6 * scale, L0 / 2 - lays[1][1] * scale * 0.5); y_ = max(240, py - 120)
+        card(im, max(190, min(W - 190, px)), y_, lab, 48, INK, scale=ease((t - 0.2) / 0.3))
+    if sc.get("zone"):
+        px, py = st.p(xs[0], 0.0, -L0 / 2 - 0.25)
+        card(im, max(170, min(W - 170, px)), max(260, py - 90), sc["zone"], 40, INK, scale=ease((t - 0.1) / 0.3))
+    return im
+
+
+CAP_GUARD = 1330  # 자막(1470) 위까지만
+
+
 def scene_sfx(sc, start, dur):
-    """장면 움직임에 맞춘 효과음 시각들 [(초, 이름)]"""
+    """장면 효과음 [(초, 이름)]. 자잘한 움직임 소리(쿵·딸깍)를 남발하면 싸 보여서,
+    장면이 바뀔 때 아주 작은 휙 소리 + 대본이 고른 그 물건 소리(장면당 하나)만 낸다."""
     k = sc.get("kind", "object")
     ev = []
-    land = 0.42
-    if k in ("object", "zoom", "counter", "explode", "talk"):
-        ev.append((land, "thud"))
-    if k == "object":
-        ev += [(0.7 + i * 0.55 + 0.15, "click") for i in range(len(sc.get("callouts", [])[:3]))]
-    elif k == "counter":
-        ev += [(0.3, "ticks"), (0.3 + dur * 0.6, "pop")]
-    elif k == "explode":
-        ev += [(0.8, "pop"), (1.0, "clack"), (1.2, "clack")]
-        ev += [(1.4 + i * 0.45 + 0.15, "click") for i in range(len(sc.get("callouts", [])[:3]))]
-    elif k == "zoom":
-        ev += [(0.8, "whoosh"), (1.1, "click")]
-    elif k == "process":
-        n = max(1, len(sc.get("steps", [])[:3]))
-        seg = max(0.6, (dur - 0.4) / n)
-        ev += [(0.25 + i * seg + 0.35, "thud") for i in range(n)]
-        ev += [(0.25 + i * seg - 0.1, "whoosh") for i in range(1, n)]
-    elif k == "scale":
-        n = int(max(3, min(14, sc.get("stack", 10))))
-        prev = 0
-        for j in range(1, 60):
-            t = j * dur / 60
-            c = int(n * ease((t - 0.2) / (dur * 0.7)) + 0.999)
-            if c > prev:
-                ev.append((t, "clack")); prev = c
-    elif k == "versus":
-        ev += [(0.75, "thud"), (1.35, "thud"), (1.0, "pop"), (1.8, "pop")]
-    elif k == "move":
-        ev += [(0.4, "splash" if sc.get("terrain") == "sea" else "whoosh")]
+    if sc.get("_i", 0) > 0:
+        ev.append((0.0, "whoosh"))
     if sc.get("sfx"):
-        ev.append((0.5, sc["sfx"]))
+        ev.append((0.45, sc["sfx"]))
+    elif k == "explode":
+        ev.append((0.8, "clack"))
+    elif k == "counter":
+        ev.append((0.3 + dur * 0.6, "pop"))
+    elif k == "row":  # 하나씩 놓일 때 작은 소리(앞 4개만)
+        n = int(max(1, min(14, sc.get("count", 6))))
+        k_t = max(0.6, dur * 0.65)
+        ev += [(0.25 + j * k_t / n + 0.05, "clack") for j in range(min(n, 4))]
     return [(start + t, nm) for t, nm in ev if t < dur]
 
 
-KINDS = {"explode": s_explode, "scale": s_scale, "process": s_process, "zoom": s_zoom, "move": s_move, "talk": s_talk, "object": s_object,
+KINDS = {"row": s_row, "explode": s_explode, "scale": s_scale, "process": s_process, "zoom": s_zoom, "move": s_move, "talk": s_talk, "object": s_object,
          "counter": s_counter,
          "versus": s_versus, "quote": s_quote}
 

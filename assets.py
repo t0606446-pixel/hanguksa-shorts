@@ -196,6 +196,7 @@ def make_voice(text, wav_path, align_path, mock=False):
             bodies = [
                 {"text": text, "model_id": CFG["elevenlabs_model"], "voice_settings": CFG["voice_settings"]},
                 {"text": text, "model_id": CFG["elevenlabs_model"]},          # 설정값 문제일 때
+                {"text": text, "model_id": "eleven_turbo_v2_5"},               # 빠른 모델 이름이 다를 때
                 {"text": text, "model_id": "eleven_multilingual_v2"},          # 모델 문제일 때
             ]
             for body in bodies:
@@ -213,7 +214,50 @@ def make_voice(text, wav_path, align_path, mock=False):
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(mp3), "-ac", "1", "-ar", "44100", str(wav_path)], check=True)
         a = res["alignment"]
         al = {"chars": a["characters"], "start": a["character_start_times_seconds"], "end": a["character_end_times_seconds"]}
+        al = tighten_pauses(wav_path, al)
     align_path.write_text(json.dumps(al, ensure_ascii=False), encoding="utf-8")
+    return al
+
+
+def tighten_pauses(wav_path, al, max_gap=0.3, keep=0.2):
+    """문장 사이 1초씩 멍하게 쉬는 걸 0.2초 정도로 줄인다(쇼츠 호흡). 글자 타이밍도 같이 당김."""
+    import wave
+    import numpy as np
+    with wave.open(str(wav_path), "rb") as w:
+        sr, n = w.getframerate(), w.getnframes()
+        x = np.frombuffer(w.readframes(n), np.int16).copy()
+    ch, st, en = al["chars"], list(al["start"]), list(al["end"])
+    idx = [i for i, c in enumerate(ch) if c.strip()]
+    cuts = []  # (시작초, 끝초)
+    for a, b in zip(idx, idx[1:]):
+        g0, g1 = en[a], st[b]
+        if g1 - g0 > max_gap:
+            c0, c1 = g0 + keep / 2, g1 - keep / 2
+            seg = x[int(c0 * sr):int(c1 * sr)].astype(float)
+            if len(seg) and np.sqrt(np.mean(seg ** 2)) < 600:  # 정말 조용할 때만 자름
+                cuts.append((c0, c1))
+    lead = st[idx[0]] if idx else 0  # 맨 앞 침묵도 0.12초만
+    if lead > 0.25:
+        cuts.insert(0, (0.0, lead - 0.12))
+    if not cuts:
+        return al
+    keep_mask = np.ones(len(x), bool)
+    for c0, c1 in cuts:
+        a0, a1 = int(c0 * sr), int(c1 * sr)
+        keep_mask[a0:a1] = False
+        f = min(int(0.01 * sr), a0)  # 자른 자리 딸깍 소리 방지
+        if f > 0:
+            x[a0 - f:a0] = (x[a0 - f:a0] * np.linspace(1, 0, f)).astype(np.int16)
+        if a1 + f < len(x):
+            x[a1:a1 + f] = (x[a1:a1 + f] * np.linspace(0, 1, f)).astype(np.int16)
+    y = x[keep_mask]
+
+    def shift(t):
+        return t - sum(max(0.0, min(t, c1) - c0) for c0, c1 in cuts)
+    al = dict(al, start=[shift(t) for t in st], end=[shift(t) for t in en])
+    with wave.open(str(wav_path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(y.tobytes())
+    print(f"  쉬는 구간 {len(cuts)}곳 줄임 (-{(len(x) - len(y)) / sr:.1f}초)")
     return al
 
 

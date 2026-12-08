@@ -228,8 +228,9 @@ def _shot(sc, t, dur):
     except Exception:
         hh, size_ = 3.0, 3.0
     if k == "object" and sc.get("_same_prev"):  # 바로 앞 장면과 같은 물건이면 다른 구도(낮은 각도로 반대편에서 가까이)
-        dmin = max(10.0, 2.9 * size_)
-        return dict(target=(0, hh * 0.45, 0.4), dist=dmin + 3 * (1 - q), azim=base_az + 150 * side + side * 18 * u, elev=lerp(6, 12, u), fov=30)
+        dmin = max(12.0, 3.4 * size_)
+        az2 = max(-85, min(40, base_az + (55 if base_az < -20 else -55)))  # 빛이 드는 앞쪽 안에서 다른 각도(뒤로 돌면 어두워짐)
+        return dict(target=(0, hh * 0.5, 0.4), dist=dmin + 3 * (1 - q), azim=az2 + side * 12 * u, elev=lerp(8, 16, u), fov=30)
     if k == "object":  # 멀리서 → 확 다가가 클로즈업, 살짝 돌기
         dmin = max(13.0, 3.7 * size_)
         return dict(target=(0, lerp(1.0, hh * 0.5, q), 0.4), dist=lerp(dmin + 14, dmin, q) - 1.0 * u, azim=base_az + side * 14 * u, elev=lerp(30, 16, q), fov=30)

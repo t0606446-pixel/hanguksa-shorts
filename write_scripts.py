@@ -133,7 +133,7 @@ STYLE_GUIDE_LAB = """너는 유튜브 쇼츠 채널 '왜그런지 연구소'의 
 - 금지: "놀랍게도", "흥미롭게도", "과연", "그렇다면", "~해 보겠습니다", "이처럼", "결론적으로", 인사.
 [채널 말버릇] 반전·정답 장면은 "정리하면," 으로 시작한다. 예: "정리하면, 범인은 탄산이었어요." 없는 연구·출처를 지어내지 않는다. 유행어·인터넷 밈은 쓰지 않는다.
 [말투] 소리 내어 읽었을 때 친구한테 말하듯 자연스럽게. 한 장면 문장은 완결된 한두 문장(문장을 장면 사이에서 끊지 않기). "~라는 해석이 많습니다" 같은 딱딱한 말 금지.
-[구조: 장면 7개 안팎, 내레이션 230~290자(약 30~35초)]
+[구조: 장면 7개 안팎, 내레이션 합계 230~280자(약 30~35초). 280자를 넘기지 않는다(구독 멘트·끝인사는 따로 붙으니 세지 않음)]
 - 1장면(훅, 2초): kind "object". 대상 물건이 바로 보이고 문장은 [대상 + 궁금증/반전]. 예: "콜라 페트병 바닥, 왜 꽃 모양일까요? 생수병은 평평한데요."
 - 2장면: 상식 뒤집기·비교(versus 추천).
 - 가운데: 원리·과정(process), 속 보기(explode), 디테일(zoom), 줄 세우기·몇 개 들어감(row), 쌓은 높이(scale), 숫자 하나(counter).
@@ -198,7 +198,7 @@ REVIEW_GUIDE = """너는 감수자다(한국사면 역사 감수, 생활·과학
   · 숫자는 실제 크기·상식으로 계산해서 말이 되는지 확인(예: 주차 한 칸 2.5×5m에 물건 몇 개).
   · 인과가 틀렸으면 문장만 고치지 말고 답 자체를 확인된 진짜 이유로 바꿔라(장면 구성도 거기에 맞게). 진짜 이유가 의외면 오히려 그게 반전이다.
 - 틀렸거나 근거가 약한 서술을 고치고, 해석이 갈리는 부분은 표현을 완화해라.
-- 형식 규칙(길이·장면 수·숫자 한글 표기)은 유지.
+- 형식 규칙(길이·장면 수·숫자 한글 표기)은 유지. 고치면서 문장을 늘리지 마라(내레이션 합계 280자 이내).
 - 장면마다 "이 그림만 보고도 지금 나오는 말이 무슨 뜻인지 알겠는가?"를 확인해서, 아니면 image_prompt·motion을 말과 맞게 고쳐라.
 - (모션그래픽 대본이면) kind·value·items·marks·callouts 등 화면에 뜨는 숫자와 연도도 하나하나 검색으로 확인하고, 틀리면 고치거나 그 숫자를 빼고 object 장면으로 바꿔라. 필드 구조는 그대로 유지.
 출력: 고친 대본 JSON 하나만. 맨 끝에 "review_notes" 필드(고친 점 요약, 한국어)를 추가."""
@@ -562,6 +562,26 @@ def keep_sentences(script):
     return script
 
 
+def trim_length(script, limit=290):
+    """내레이션이 너무 길면(쇼츠는 짧을수록 끝까지 봄) 문장만 짧게 다듬는 작은 요청 한 번"""
+    sc = script.get("scenes", [])
+    total = sum(len(str(x.get("narration", ""))) for x in sc)
+    if total <= limit:
+        return script
+    try:
+        res = claude("너는 쇼츠 대본 편집자다. 뜻·사실·순서·말투는 그대로 두고 문장만 짧게 줄여라. 장면 개수와 순서는 절대 바꾸지 마라. 숫자는 한글 그대로. 각 장면은 완결된 문장.",
+                     json.dumps({"목표_합계_글자수": limit - 30, "narrations": [x.get("narration", "") for x in sc]}, ensure_ascii=False)
+                     + '\n출력: {"narrations": [...같은 개수...]}', 2000)
+        new = res.get("narrations")
+        if isinstance(new, list) and len(new) == len(sc) and all(isinstance(v, str) and v.strip() for v in new):
+            for x, v in zip(sc, new):
+                x["narration"] = v.strip()
+            print(f"  길이 줄임: {total}자 → {sum(len(v) for v in new)}자")
+    except Exception as e:
+        print("  길이 줄이기 건너뜀:", e)
+    return script
+
+
 def write_one(n):
     eps = all_episodes()
     era, topic, angle = eps[n - 1]
@@ -604,6 +624,8 @@ def write_one(n):
         if fut_chk:
             fut_chk.result()
     final = restore_parts(final, draft, store)  # store는 draft와 같은 리스트라 확인·수정된 모형이 들어감
+    keep_sentences(final)
+    trim_length(final)
     keep_sentences(final)
     final["ep"], final["era"], final["reviewed"], final["topic"] = n, era, False, topic
     if LAB:

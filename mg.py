@@ -11,7 +11,7 @@ AI는 사물 사진(배경 지운 PNG)만 만들고, 움직임·글자·숫자�
   versus   : {"label": "옛날 vs 지금", "left": ["고조선 장인", 사물그림], "right": ["현대 기술", 사물그림], "punch": "못 따라함"}
   quote    : {"text": "환웅이 풍백·우사·운사를 거느리고", "source": "삼국유사"}
 """
-import math, random
+import math, random, re
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from render import font, W, H
@@ -117,6 +117,14 @@ def card(im, cx, y, text, size, fg=INK, bg=CREAM, pad=26, scale=1.0, anchor="top
     cx = max(w / 2 + 20, min(W - w / 2 - 20, cx))
     if DARK and y + h > CAP_TOP:  # 아래 자막과 겹치지 않게 위로 올림
         y = CAP_TOP - h
+    for _ in range(6):  # 다른 이름표와 겹치면 그 위로
+        hit = next((r for r in _RECTS if cx - w / 2 < r[2] + 8 and cx + w / 2 > r[0] - 8 and y < r[3] + 8 and y + h > r[1] - 8), None)
+        if not hit:
+            break
+        y = hit[1] - h - 10
+    if y < 140:
+        return 0
+    _RECTS.append((cx - w / 2, y, cx + w / 2, y + h))
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
     if DARK:  # 알약 모양: 기본은 흰 테두리 남색, 강조는 파랑
@@ -134,7 +142,8 @@ def card(im, cx, y, text, size, fg=INK, bg=CREAM, pad=26, scale=1.0, anchor="top
     return h
 
 
-CAP_TOP = 1360  # 자막 두 줄이 시작되는 높이(그 위까지만 이름표)
+CAP_TOP = 1290  # 자막 두 줄 위로 여유를 둔 선(이름표는 이 위까지만)
+_RECTS = []  # 이번 화면에 이미 놓인 이름표 자리(서로 안 겹치게)
 TITLE_DELAY = [0.0]
 OUTRO = [0.0]  # 장면 끝 0.4초: 이름표·카드·돋보기·물건이 같이 쏙 사라짐(0→1)
 
@@ -307,9 +316,14 @@ def s_object(sc, t, dur, objs):
     h = st.prop(sc.get("object"), 0, 0.4, HERO_S, max(0.02, min(1.08, rise)))
     im = st.draw()
     title(im, t, sc.get("label", ""))
+    g = max(0.02, min(1.08, rise))
     for k, c in enumerate(sc.get("callouts", [])[:3]):
         p = back((t - 0.7 - k * 0.55) / 0.35)
         if p <= 0:
+            continue
+        pp = part_point(sc.get("object"), c, 0, 0.4, HERO_S * g)
+        if pp:  # 그 이름의 부품을 정확히 가리킴
+            callout(im, st, pp, c, p, 52)
             continue
         side = -1 if k % 2 == 0 else 1
         a = st.p(side * 0.6, max(0.6, h * (0.85 - 0.28 * k)), 0.4)
@@ -512,7 +526,12 @@ def s_explode(sc, t, dur, objs):
     im = st.draw()
     title(im, t, sc.get("label", ""))
     anchors = part_anchors(sc.get("object"), 0, 0.4, HERO_S * 0.8 * max(0.02, min(1.08, rise)), ex)
+    gs = HERO_S * 0.8 * max(0.02, min(1.08, rise))
     for k, c in enumerate(sc.get("callouts", [])[:3]):
+        pp = part_point(sc.get("object"), c, 0, 0.4, gs, ex)
+        if pp:
+            callout(im, st, pp, c, back((t - 1.4 - k * 0.45) / 0.35), 50)
+            continue
         if anchors:
             j = min(len(anchors) - 1, int(round(k * (len(anchors) - 1) / max(1, len(sc.get("callouts", [])[:3]) - 1))))
             ax, ay, az_ = anchors[j]
@@ -536,6 +555,64 @@ def s_explode(sc, t, dur, objs):
         leader(im, a, b)
         card(im, b[0] + side * 40, b[1] - 40, c, 50, INK, scale=min(1, p))
     return im
+
+
+def part_point(spec, text, x, z, s, explode=0.0):
+    """이름표 글자와 같은 이름(label)을 가진 부품의 가운데 위치. 못 찾으면 None"""
+    import props as PR
+    sp = PR.spec_of(spec)
+    parts = sp.get("parts") if isinstance(sp, dict) else None
+    if not parts or not text:
+        return None
+    norm = lambda v: re.sub(r"\s", "", str(v or ""))
+    tx = norm(text)
+    best = None
+    for k, pt in enumerate(parts[:40]):
+        lb = norm(pt.get("label") or pt.get("name"))
+        if lb and (lb == tx or lb in tx or tx in lb):
+            best = (k, pt)
+            if lb == tx:
+                break
+    if not best:
+        return None
+    k, pt = best
+    try:
+        px, py, pz = [float(v) for v in (pt.get("pos") or [0, 0, 0])[:3]]
+        sz = [abs(float(v)) for v in (pt.get("size") or [0.5, 0.5, 0.5])]
+        shp = str(pt.get("shape", "box")).lower()
+        ox, oy, oz = px, py, pz
+        if explode:
+            py = py * (1 + 0.35 * explode) + 0.15 * explode
+            px = px * (1 + 1.2 * explode) + (0.35 if k % 2 else -0.35) * explode * (1 if abs(px) < 0.05 else 0)
+        if shp in ("rod", "tube", "wire", "handle"):
+            tx_, ty_, tz_ = [float(v) for v in (pt.get("to") or [ox, oy + 1, oz])[:3]]
+            cx, cy, cz = px + (tx_ - ox) / 2, py + (ty_ - oy) / 2, pz + (tz_ - oz) / 2
+        elif shp in ("ball", "sphere"):
+            cx, cy, cz = px, py + sz[0] * float(pt.get("squash", 1.0)), pz
+        elif shp in ("wheel", "disc"):
+            cx, cy, cz = px, py + sz[0], pz
+        else:
+            h = sz[1] if len(sz) > 1 else 0.5
+            cx, cy, cz = px, py + h / 2, pz
+        return (x + cx * s, cy * s, z + cz * s)
+    except Exception:
+        return None
+
+
+def callout(im, st, p3, text, prog, size=50):
+    """부품을 가리키는 이름표: 점 → 선 → 이름표(이름표가 밀려나도 선이 따라감)"""
+    if prog <= 0:
+        return
+    a = st.p(*p3)
+    if not on_screen(a):
+        return
+    side = -1 if a[0] < W / 2 else 1
+    b = (a[0] + side * 230, a[1] - 60)
+    hh = card(im, b[0] + side * 30, b[1] - 36, text, size, INK, scale=min(1, prog))
+    if hh and _RECTS:
+        r = _RECTS[-1]
+        end = (r[0] if side > 0 else r[2], (r[1] + r[3]) / 2)
+        leader(im, a, end)
 
 
 def part_anchors(spec, x, z, s, explode):
@@ -591,6 +668,11 @@ def s_scale(sc, t, dur, objs):
     return im
 
 
+def PR_bbox(spec):
+    import props as PR
+    return PR.bbox(spec)
+
+
 def _row_layout(spec, n, gap):
     import props as PR
     bw, bh, bd = PR.bbox(spec)
@@ -621,6 +703,25 @@ def s_row(sc, t, dur, objs):
     i = sc.get("_i", 0); side = -1 if i % 2 else 1
     u = ease(t / max(0.1, dur))
     cam = dict(target=(sum(xs) / len(xs) * 0.3, 0.6, 0), dist=max(11.0, L0 * 1.55 + 5) - 1.2 * u, azim=-28 * side + 6 * side * u, elev=lerp(36, 30, u), fov=34)
+    # 줄 전체(바닥 칸 포함)가 자막 위 화면 안에 들어올 때까지 카메라를 뒤로
+    hmax = max(PR_bbox(r["object"])[1] for r in rows) * scale
+    pts = []
+    for x, (bw, bd, n, gap, L1) in zip(xs, lays):
+        for dx in (-bw * scale * 0.7, bw * scale * 0.7):
+            for z in (-L0 / 2 - 0.3, L0 / 2 + 0.3):
+                for y in (0.0, hmax):
+                    pts.append((x + dx, y, z))
+    for _ in range(10):
+        c_ = E3.Camera(W, H, **cam)
+        ps = [c_.proj(p)[0] for p in pts]
+        if all(60 < px < W - 60 and 230 < py < CAP_TOP - 40 for px, py in ps):
+            break
+        ys_ = [py for _, py in ps]; xs_ = [px for px, _ in ps]
+        if max(ys_) - min(ys_) > CAP_TOP - 330 or max(xs_) - min(xs_) > W - 140:
+            cam["dist"] *= 1.1  # 너무 크면 뒤로
+        else:  # 크기는 맞는데 아래로 처졌으면 카메라를 아래로 숙여 물건을 화면 위쪽으로
+            cy = (max(ys_) + min(ys_)) / 2
+            cam["target"] = (cam["target"][0], cam["target"][1] - (cy - (230 + CAP_TOP - 40) / 2) / H * cam["dist"] * 0.55, cam["target"][2])
     st = Stage(sc, t, dur, cam=cam)
     k_t = max(0.6, dur * 0.65)
     if sc.get("zone"):  # 바닥에 칸(주인공 줄 둘레)
@@ -690,6 +791,7 @@ def frame(sc, t, dur, objs=None):
     fn = KINDS.get(sc.get("kind"), s_object)
     TITLE_DELAY[0] = 2.7 if sc.get("_i", 0) == 0 else 0.0
     OUTRO[0] = ease((t - (dur - 0.45)) / 0.35) if sc.get("_last") is not True else 0.0
+    _RECTS.clear()
     try:
         im = fn(sc, t, dur, objs or {})
     except Exception as e:  # 대본 값이 이상해도 영상이 멈추지 않게

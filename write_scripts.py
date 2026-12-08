@@ -169,9 +169,10 @@ STYLE_GUIDE_LAB = """너는 유튜브 쇼츠 채널 '왜그런지 연구소'의 
   · 예) 마트 카트: [{"shape":"wirebox","pos":[0,1.0,0],"size":[1.4,0.9,2.0],"color":"#C9CED6","gap":0.16}, 다리 rod 4개(바구니 모서리 → 바닥 프레임), 바닥 프레임 rod 2개, 손잡이 받침 rod 2개, 빨간 손잡이 {"shape":"rod","pos":[-0.75,2.15,1.25],"to":[0.75,2.15,1.25],"size":[0.07],"color":"#E8463C"}, wheel 4개 {"size":[0.1,0.08]}]
   · 같은 물건이 여러 장면에 나오면 parts를 똑같이 복사해서 쓴다.
   · 변형 모형: "만약 ~였다면", "막힌 통이면", "옛날 모양은"처럼 같은 물건의 다른 버전은 새로 만들지 말고 주인공 parts를 그대로 복사한 뒤 말에 나온 그 부분만 바꾼다.
-    예) 막힌 카트 = 카트 parts 그대로 + wirebox만 같은 pos·size의 box(벽이 꽉 막힘)로. 보는 사람이 "아 저 카트가 막히면 저렇구나" 하고 바로 비교되게.
+    예) 막힌 카트 = 카트 parts 그대로(색도 그대로) + wirebox만 같은 pos·size·색의 box(벽이 꽉 막힘)로. 보는 사람이 "아 저 카트가 막히면 저렇구나" 하고 바로 비교되게.
   · 배경·소품도 말을 따라간다: 주차장 얘기면 zone, 물 얘기면 물(sfx splash), 먼지 얘기면 작은 회색 ball 몇 개.
   · label·callouts는 그 부분의 이름(2~8자, "바닥 철망", "손잡이"). 번호 붙이지 않기("1. 한 대" 금지). versus 양쪽 이름도 물건 이름.
+  · callouts에 쓴 이름은 반드시 그 부품에도 "label"로 똑같이 단다. 예: callouts ["손잡이", "바퀴"] → 손잡이 rod에 "label":"손잡이", 바퀴 하나에 "label":"바퀴". 그래야 이름표가 그 부품을 정확히 가리킨다.
 [글자 규칙]
 - narration 속 숫자는 한글로(사 기압, 만 삼천 개). label·callouts·value 등 화면 글자는 아라비아 숫자.
 - top_title: 두 줄 ["첫 줄 15자 이내(대상)", "둘째 줄 15자 이내(진짜 이유/반전)"]. yt_title은 두 줄을 이은 문장 + " #왜그럴까 #생활과학".
@@ -321,11 +322,13 @@ def extend_outline():
 
 CHECK_GUIDE = """너는 로우폴리 3D 모형 감독이다. 그림은 아래 parts JSON을 두 각도에서 그린 것이다.
 이 모형이 "{name}"(으)로 한눈에 보이는지 엄격하게 판단하고, 아니면 parts를 고쳐라.
+- ok는 그 물건 실제 사진 옆에 두어도 같은 물건으로 바로 보일 때만. 막대 굵기가 굵어 뭉툭하거나, 비율이 이상하거나, 부품이 엉성하게 붙어 있으면 false.
 - 실루엣이 그 물건다운가? 비율(높이·폭·깊이)이 맞나? 뜬 부품·묻힌 부품은 없나? 뚫린 구조는 rod·wirebox로 표현했나?
 - 이름이 "막힌 ○○", "만약 ○○라면"처럼 변형이면 원래 물건 구조는 그대로 두고 말한 부분만 다른지 확인해라(전혀 다른 물건이 되면 안 됨).
 - 그 물건을 알아보게 하는 특징(손잡이, 바퀴, 뚜껑, 다리, 테두리, 버튼, 무늬 띠 등)을 2~3개 더 넣어 조금 더 자세하게.
 - 쓸 수 있는 shape: box, cyl(r_top), cone, ball(squash), disc, rod(pos→to, size=[반지름]), wirebox(size=[가로,높이,깊이], gap), wheel(size=[반지름,두께], axis).
 - 바닥 가운데 [0,0,0], 위 +y, 앞 +z. 전체 높이 1.5~3. 부품 8~25개. 색은 실제 물건 색. 글자 없음.
+- 부품에 붙은 "label"은 이름표가 가리키는 자리라서 그대로 남겨라(그 부품을 고쳐도 label은 유지).
 출력: JSON 하나 {"ok": true/false, "why": "짧게", "parts": [...고친(또는 그대로) 부품...]}"""
 
 
@@ -336,7 +339,7 @@ def gemini_vision(system, text, png):
             "contents": [{"role": "user", "parts": [{"inline_data": {"mime_type": "image/png", "data": base64.b64encode(png).decode()}},
                                                      {"text": text}]}],
             "generationConfig": {"maxOutputTokens": 30000, "responseMimeType": "application/json",
-                                 "thinkingConfig": {"thinkingLevel": CFG.get("model_check_thinking", "low")}}}
+                                 "thinkingConfig": {"thinkingLevel": CFG.get("model_check_thinking", "high")}}}
     import time
     for k in range(4):  # 동시에 보내다 한도(429)나 서버 오류에 걸리면 잠깐 쉬고 다시
         r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
@@ -380,19 +383,26 @@ def check_models(script, topic, rounds=2, max_objects=3):
 
     def fix(item):  # 물건 하나 확인(물건끼리는 동시에 → 시간 절약)
         key, (name, holders) = item
+        import props as _P
         parts = holders[0]["parts"]
-        for rnd in range(rounds):
+        for rnd in range(rounds + 1):
+            issues = _P.float_issues(parts)  # 코드로 잰 '떠 있는 부품'(그림만 봐선 놓치기 쉬움)
+            if rnd == rounds and not issues:
+                break
             try:
                 png = preview.png_bytes({"parts": parts})
+                note = ("\n\n자동 검사(정확한 측정값) — 반드시 고칠 것:\n- " + "\n- ".join(issues)) if issues else ""
                 res = gemini_vision(CHECK_GUIDE.replace("{name}", f"{name} (주제: {topic})"),
-                                    "parts JSON:\n" + json.dumps(parts, ensure_ascii=False), png)
+                                    "parts JSON:\n" + json.dumps(parts, ensure_ascii=False) + note, png)
             except Exception as e:
                 print(f"  모형 확인 건너뜀({name}): {e}")
                 break
-            print(f"  모형 확인 {name} {rnd + 1}차: {'OK' if res.get('ok') else '수정'} — {str(res.get('why', ''))[:60]}")
             if isinstance(res.get("parts"), list) and res["parts"]:
                 parts = res["parts"]
-            if res.get("ok"):
+            left = _P.float_issues(parts)
+            ok = bool(res.get("ok")) and not left
+            print(f"  모형 확인 {name} {rnd + 1}차: {'OK' if ok else '수정'} — {str(res.get('why', ''))[:50]}{' / 떠 있음 ' + str(len(left)) + '곳' if left else ''}")
+            if ok or (rnd >= rounds - 1 and not left):
                 break
         return holders, parts
 
@@ -411,8 +421,18 @@ def _mkey(name):
     return re.sub(r"[^0-9A-Za-z가-힣]", "", str(name or ""))[:40]
 
 
+LIB_VERSION = 2  # 모형 기준이 바뀌면 올림 → 예전 모형은 안 씀
+
+
+def _lib_ok(f):
+    try:
+        return json.loads(f.read_text(encoding="utf-8")).get("v", 1) >= LIB_VERSION
+    except Exception:
+        return False
+
+
 def lib_names():
-    return sorted(p.stem for p in MODELS.glob("*.json")) if MODELS.exists() else []
+    return sorted(p.stem for p in MODELS.glob("*.json") if _lib_ok(p)) if MODELS.exists() else []
 
 
 def lib_resolve(script):
@@ -421,7 +441,7 @@ def lib_resolve(script):
         if isinstance(o, dict):
             if o.get("model") and not o.get("parts"):
                 f = MODELS / f"{_mkey(o['model'])}.json"
-                if f.exists():
+                if f.exists() and _lib_ok(f):
                     o["parts"] = json.loads(f.read_text(encoding="utf-8"))["parts"]
                     o["name"] = o.get("name") or o["model"]
                     o["_checked"] = True
@@ -440,8 +460,8 @@ def lib_save(script):
         if isinstance(o, dict):
             if isinstance(o.get("parts"), list) and o.get("name") and not o.get("_checked"):
                 f = MODELS / f"{_mkey(o['name'])}.json"
-                if _mkey(o["name"]) and not f.exists():
-                    f.write_text(json.dumps({"name": o["name"], "parts": o["parts"]}, ensure_ascii=False), encoding="utf-8")
+                if _mkey(o["name"]) and not (f.exists() and _lib_ok(f)):
+                    f.write_text(json.dumps({"name": o["name"], "v": LIB_VERSION, "parts": o["parts"]}, ensure_ascii=False), encoding="utf-8")
             o.pop("_checked", None)
             for v in o.values():
                 walk(v)

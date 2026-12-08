@@ -626,3 +626,43 @@ def width_of(spec):
         except Exception:
             continue
     return 2 * w * float(sp.get("scale", 1.0))
+
+
+def part_boxes(parts):
+    """부품마다 실제 차지하는 상자 [(이름, (x0,y0,z0), (x1,y1,z1))]"""
+    out = []
+    for k, pt in enumerate(parts[:40]):
+        r = _Rec()
+        try:
+            assemble(r, [pt], 0, 0, 1.0)
+        except Exception:
+            continue
+        if r.pts:
+            a = np.array(r.pts)
+            nm = pt.get("label") or f"{k}번 {pt.get('shape', 'box')}"
+            out.append((k, nm, a.min(0), a.max(0)))
+    return out
+
+
+def float_issues(parts, tol=0.04):
+    """공중에 뜬 부품 찾기: 땅(y=0)에 닿은 부품에서 시작해 서로 닿은 부품을 따라가고, 못 닿은 건 떠 있는 것"""
+    bs = part_boxes(parts)
+    if not bs:
+        return []
+    ymin = min(b[2][1] for b in bs)
+    issues = []
+    if ymin > tol:
+        issues.append(f"모형 전체가 땅에서 {ymin:.2f} 떠 있음(가장 낮은 부품의 바닥이 y=0이어야 함)")
+    touch = lambda a, b: all(a[2][i] <= b[3][i] + tol and b[2][i] <= a[3][i] + tol for i in range(3))
+    seen = {i for i, b in enumerate(bs) if b[2][1] <= ymin + tol}
+    stack = list(seen)
+    while stack:
+        i = stack.pop()
+        for j, b in enumerate(bs):
+            if j not in seen and touch(bs[i], b):
+                seen.add(j); stack.append(j)
+    for j, b in enumerate(bs):
+        if j not in seen:
+            gap = min((max([0.0] + [max(o[2][i] - b[3][i], b[2][i] - o[3][i]) for i in range(3)]) for o in (bs[k] for k in seen)), default=0)
+            issues.append(f"{b[1]}(parts[{b[0]}])이 다른 부품과 안 닿고 떠 있음(약 {gap:.2f} 떨어짐)")
+    return issues

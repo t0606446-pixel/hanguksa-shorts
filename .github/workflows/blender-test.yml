@@ -1,0 +1,53 @@
+name: blender-test
+
+on:
+  workflow_dispatch: {}   # Actions 탭에서 눌러 실행: 블렌더로 모형 사진만 그려서 텔레그램으로 받기
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 블렌더 보관본 꺼내기
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-4.2.23
+      - name: 블렌더 준비
+        run: |
+          sudo apt-get install -y --no-install-recommends libxi6 libxkbcommon0 libxrender1 libsm6 libgl1 libegl1 libxfixes3 libxxf86vm1 >/dev/null 2>&1 || true
+          if [ ! -x ~/blender/blender ]; then
+            for v in 4.2.23 4.2.22 4.2.9; do
+              if curl -fsSL --retry 3 "https://download.blender.org/release/Blender4.2/blender-$v-linux-x64.tar.xz" -o /tmp/b.tar.xz; then break; fi
+            done
+            mkdir -p ~/blender && tar -xJf /tmp/b.tar.xz -C ~/blender --strip-components=1
+          fi
+          ~/blender/blender --version | head -1
+          pip install requests
+      - name: 사진 그리기
+        run: |
+          FILES="blender_samples/cart.json blender_samples/soju.json"
+          for f in $(ls models_lib/*.json 2>/dev/null | head -2); do FILES="$FILES $f"; done
+          ~/blender/blender -b --factory-startup -P blender_test.py -- out_blender $FILES || true
+          cat out_blender/report.txt || true
+      - name: 텔레그램으로 보내기
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python - <<'PY'
+          import pathlib, notify
+          rep = pathlib.Path("out_blender/report.txt")
+          notify.send_text("🧪 블렌더 시험 결과\n" + (rep.read_text(encoding="utf-8") if rep.exists() else "보고서 없음"))
+          for p in sorted(pathlib.Path("out_blender").glob("*.png")):
+              notify.send_photo(str(p), p.stem)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-test
+          path: out_blender
+          if-no-files-found: ignore

@@ -29,6 +29,11 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
           pip install requests pillow numpy
+      - name: 효과음 준비 (없는 것만 한 번 만들고, 있으면 건너뜀)
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python make_sfx_lib.py || echo "효과음 만들기 실패 - 합성음으로 진행"
+
       - name: 대본 쓰기 (없으면)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -45,7 +50,7 @@ jobs:
         run: |
           git config user.name "shorts-bot"
           git config user.email "shorts-bot@users.noreply.github.com"
-          for f in state.json state_v2.json state_lab.json scripts scripts_v2 scripts_lab topics_lab.json episodes_extra.json; do [ -e "$f" ] && git add "$f"; done
+          for f in sfx_lib state.json state_v2.json state_lab.json scripts scripts_v2 scripts_lab topics_lab.json episodes_extra.json; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "ep${{ inputs.ep }}"
           git pull --rebase -X theirs -q || (git rebase --abort; git pull --no-rebase -X ours -q)
           git push

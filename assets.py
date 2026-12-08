@@ -179,7 +179,7 @@ def make_clip(scene, image_path, seconds, path, mock=False):
 
 
 # ── 내레이션 ────────────────────────────────────────────
-def make_voice(text, wav_path, align_path, mock=False):
+def make_voice(text, wav_path, align_path, mock=False, model=None):
     """wav와 글자별 [시작, 끝] 타이밍을 만든다."""
     wav_path, align_path = pathlib.Path(wav_path), pathlib.Path(align_path)
     if wav_path.exists() and align_path.exists():
@@ -194,7 +194,7 @@ def make_voice(text, wav_path, align_path, mock=False):
             url = f"https://api.elevenlabs.io/v1/text-to-speech/{CFG['elevenlabs_voice_id']}/with-timestamps"
             hdr = {"xi-api-key": os.environ["ELEVENLABS_API_KEY"].strip(), "Content-Type": "application/json"}
             bodies = [
-                {"text": text, "model_id": CFG["elevenlabs_model"], "voice_settings": CFG["voice_settings"]},
+                {"text": text, "model_id": model or CFG["elevenlabs_model"], "voice_settings": CFG["voice_settings"]},
                 {"text": text, "model_id": CFG["elevenlabs_model"]},          # 설정값 문제일 때
                 {"text": text, "model_id": "eleven_turbo_v2_5"},               # 빠른 모델 이름이 다를 때
                 {"text": text, "model_id": "eleven_multilingual_v2"},          # 모델 문제일 때
@@ -231,8 +231,9 @@ def tighten_pauses(wav_path, al, max_gap=0.3, keep=0.2):
     cuts = []  # (시작초, 끝초)
     for a, b in zip(idx, idx[1:]):
         g0, g1 = en[a], st[b]
-        if g1 - g0 > max_gap:
-            c0, c1 = g0 + keep / 2, g1 - keep / 2
+        kp = 0.34 if ch[a] in ".?!…" else (0.2 if ch[a] in ",~" else keep)  # 문장 끝은 숨 한 번, 쉼표는 짧게
+        if g1 - g0 > max(max_gap, kp + 0.1):
+            c0, c1 = g0 + kp / 2, g1 - kp / 2
             seg = x[int(c0 * sr):int(c1 * sr)].astype(float)
             if len(seg) and np.sqrt(np.mean(seg ** 2)) < 600:  # 정말 조용할 때만 자름
                 cuts.append((c0, c1))
@@ -358,3 +359,45 @@ def make_object(desc, path, mock=False):
     cut_background(tmp, path)
     tmp.unlink()
     return path
+
+
+def voice_with_outro(text, sig, wav_path, align_path, mock=False):
+    """마지막 인사(매번 같은 문장)는 고음질 모델로 한 번만 녹음해 저장해 두고 이어 붙인다.
+    → 끝인사 억양이 매번 자연스럽고, 그만큼 크레딧도 덜 씀"""
+    import hashlib, wave
+    import numpy as np
+    wav_path, align_path = pathlib.Path(wav_path), pathlib.Path(align_path)
+    if mock or not sig or not text.rstrip().endswith(sig) or not os.environ.get("ELEVENLABS_API_KEY"):
+        return make_voice(text, wav_path, align_path, mock=mock)
+    if wav_path.exists() and align_path.exists():
+        return json.loads(align_path.read_text(encoding="utf-8"))
+    body = text.rstrip()[: -len(sig)].rstrip()
+    cache = pathlib.Path(__file__).parent / "voice_cache"
+    cache.mkdir(exist_ok=True)
+    key = hashlib.md5(f"{CFG['elevenlabs_voice_id']}|{sig}|v2".encode()).hexdigest()[:12]
+    cw, ca = cache / f"outro_{key}.wav", cache / f"outro_{key}.json"
+    sal = make_voice(sig, cw, ca, model=CFG.get("outro_model", "eleven_multilingual_v2"))
+    bw = wav_path.with_name("body.wav"); ba = align_path.with_name("body_align.json")
+    bal = make_voice(body, bw, ba)
+    with wave.open(str(bw), "rb") as w:
+        sr = w.getframerate(); xb = np.frombuffer(w.readframes(w.getnframes()), np.int16)
+    with wave.open(str(cw), "rb") as w:
+        xs = np.frombuffer(w.readframes(w.getnframes()), np.int16)
+    # 본문 끝 무음 다듬고 0.3초 쉬고 끝인사
+    nz = np.nonzero(np.abs(xb) > 300)[0]
+    xb = xb[: (nz[-1] + int(0.05 * sr)) if len(nz) else len(xb)]
+    lead = np.nonzero(np.abs(xs) > 300)[0]
+    k0 = max(0, (lead[0] - int(0.03 * sr)) if len(lead) else 0)
+    xs = xs[k0:]
+    cut_s = k0 / sr
+    gap = 0.3
+    off = len(xb) / sr + gap - cut_s
+    y = np.concatenate([xb, np.zeros(int(gap * sr), np.int16), xs])
+    with wave.open(str(wav_path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(y.tobytes())
+    t_end = len(xb) / sr
+    al = {"chars": list(bal["chars"]) + [" "] + list(sal["chars"]),
+          "start": list(bal["start"]) + [t_end] + [t + off for t in sal["start"]],
+          "end": list(bal["end"]) + [t_end + gap] + [t + off for t in sal["end"]]}
+    align_path.write_text(json.dumps(al, ensure_ascii=False), encoding="utf-8")
+    return al

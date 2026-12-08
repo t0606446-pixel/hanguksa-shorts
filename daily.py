@@ -66,7 +66,8 @@ def build(ep, mock=False):
     cost_reset()
     # 목소리 먼저: 실패해도 그림 값(유료)을 안 쓰게
     text, _ = full_text(script)
-    al = make_voice(text, wd / "voice.wav", wd / "align.json", mock=mock)
+    from assets import voice_with_outro
+    al = voice_with_outro(text, sig, wd / "voice.wav", wd / "align.json", mock=mock)
     print("  내레이션 완료")
     from concurrent.futures import ThreadPoolExecutor
     n = len(script["scenes"])

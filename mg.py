@@ -221,8 +221,9 @@ def _shot(sc, t, dur):
     base_az = AZ[i % len(AZ)]
     try:
         import props as _PR
-        hh = _PR.height_of(sc.get("object")) * HERO_S if sc.get("object") else 3.0
-        ww = _PR.width_of(sc.get("object")) * HERO_S if sc.get("object") else 2.0
+        nk = norm_k(sc.get("object")) if sc.get("object") else 1.0
+        hh = _PR.height_of(sc.get("object")) * HERO_S * nk if sc.get("object") else 3.0
+        ww = _PR.width_of(sc.get("object")) * HERO_S * nk if sc.get("object") else 2.0
         size_ = max(hh, ww * 1.5)  # 넓적한 물건(그릇 등)도 화면 안에(세로 화면은 가로 폭이 좁음)
     except Exception:
         hh, size_ = 3.0, 3.0
@@ -277,9 +278,11 @@ class Stage:
     def p(self, x, y, z):
         return self.cam1.proj((x, y, z))[0]
 
-    def prop(self, spec, x, z, s=1.0, grow=1.0, y0=0.0, explode=0.0):
+    def prop(self, spec, x, z, s=1.0, grow=1.0, y0=0.0, explode=0.0, norm=True):
         """모형을 세움. grow(0~1)로 솟아오르듯 커짐. 높이 돌려줌"""
         import props as PR
+        if norm and spec is not None:
+            s = s * norm_k(spec)
         grow = grow * (1 - 0.92 * OUTRO[0])
         if grow <= 0.02 or spec is None:
             return 0.0
@@ -317,13 +320,15 @@ def s_object(sc, t, dur, objs):
     im = st.draw()
     title(im, t, sc.get("label", ""))
     g = max(0.02, min(1.08, rise))
+    found = []
+    for k, c in enumerate(sc.get("callouts", [])[:3]):
+        pp = part_point(sc.get("object"), c, 0, 0.4, HERO_S * g * norm_k(sc.get("object")))
+        if pp:
+            found.append((pp, c, back((t - 0.7 - k * 0.55) / 0.35)))
+    place_callouts(im, st, found, 52)
     for k, c in enumerate(sc.get("callouts", [])[:3]):
         p = back((t - 0.7 - k * 0.55) / 0.35)
-        if p <= 0:
-            continue
-        pp = part_point(sc.get("object"), c, 0, 0.4, HERO_S * g)
-        if pp:  # 그 이름의 부품을 정확히 가리킴
-            callout(im, st, pp, c, p, 52)
+        if p <= 0 or any(c == f_[1] for f_ in found):
             continue
         side = -1 if k % 2 == 0 else 1
         a = st.p(side * 0.6, max(0.6, h * (0.85 - 0.28 * k)), 0.4)
@@ -364,16 +369,27 @@ def s_process(sc, t, dur, objs):
         if k > 0:
             a = ease((t - 0.25 - k * seg + 0.35) / 0.35)
             st.scene.path((pos[k - 1][0] + 0.8, 0, pos[k - 1][1]), (x - 0.8, 0, z), a, TERRA, width=0.22)
-        if p > 0:
-            st.prop(spec, x, z, 1.35, max(0.02, min(1.08, p)))
-            labels.append((x, z, p, f"{k + 1}. {name}"))
+        if p > 0:  # 단계 그림은 비슷한 크기로(먼지처럼 아주 작은 건 작게라도 보이게)
+            try:
+                bw_, bh_, bd_ = PR_bbox(spec); m_ = max(bh_, bw_ * 0.85, bd_ * 0.85)
+                ks = (1.9 / m_) if m_ >= 0.6 else (0.9 / max(0.05, m_))
+            except Exception:
+                ks = 1.35
+            st.prop(spec, x, z, ks, max(0.02, min(1.08, p)), norm=False)
+            labels.append((x, z, p, name))
     im = st.draw()
     title(im, t, sc.get("label", ""))
     import props as _PR
     for x, z, p, txt in labels:
         if not on_screen(st.p(x, 0.5, z), 40):
             continue
-        hh = 1.35 * _PR.height_of(steps[[l[3] for l in labels].index(txt)][1] if isinstance(steps[[l[3] for l in labels].index(txt)], list) else {"prop": "person"})
+        sp_ = steps[[l[3] for l in labels].index(txt)]
+        sp_ = sp_[1] if isinstance(sp_, list) and len(sp_) > 1 else {"prop": "person"}
+        try:
+            bw_, bh_, bd_ = PR_bbox(sp_); m_ = max(bh_, bw_ * 0.85, bd_ * 0.85)
+            hh = bh_ * ((1.9 / m_) if m_ >= 0.6 else (0.9 / max(0.05, m_)))
+        except Exception:
+            hh = 2.0
         px, py = st.p(x, hh, z)
         card(im, px, py - 80, txt, 42, INK, scale=min(1, p))
     return im
@@ -525,12 +541,16 @@ def s_explode(sc, t, dur, objs):
     h = st.prop(sc.get("object"), 0, 0.4, HERO_S * 0.8, max(0.02, min(1.08, rise)), explode=ex)
     im = st.draw()
     title(im, t, sc.get("label", ""))
-    anchors = part_anchors(sc.get("object"), 0, 0.4, HERO_S * 0.8 * max(0.02, min(1.08, rise)), ex)
-    gs = HERO_S * 0.8 * max(0.02, min(1.08, rise))
+    anchors = part_anchors(sc.get("object"), 0, 0.4, HERO_S * 0.8 * max(0.02, min(1.08, rise)) * norm_k(sc.get("object")), ex)
+    gs = HERO_S * 0.8 * max(0.02, min(1.08, rise)) * norm_k(sc.get("object"))
+    found = []
     for k, c in enumerate(sc.get("callouts", [])[:3]):
         pp = part_point(sc.get("object"), c, 0, 0.4, gs, ex)
         if pp:
-            callout(im, st, pp, c, back((t - 1.4 - k * 0.45) / 0.35), 50)
+            found.append((pp, c, back((t - 1.4 - k * 0.45) / 0.35)))
+    place_callouts(im, st, found, 50)
+    for k, c in enumerate(sc.get("callouts", [])[:3]):
+        if any(c == f_[1] for f_ in found):
             continue
         if anchors:
             j = min(len(anchors) - 1, int(round(k * (len(anchors) - 1) / max(1, len(sc.get("callouts", [])[:3]) - 1))))
@@ -594,26 +614,56 @@ def part_point(spec, text, x, z, s, explode=0.0):
         else:
             h = sz[1] if len(sz) > 1 else 0.5
             cx, cy, cz = px, py + h / 2, pz
-        return (x + cx * s, cy * s, z + cz * s)
+        cands = [(x + cx * s, cy * s, z + cz * s)]
+        if shp not in ("rod", "tube", "wire", "handle"):  # 큰 부품은 겉면 가운데들도 후보(안쪽 말고 보이는 면을 가리키게)
+            import props as PR
+            bxs = PR.part_boxes([dict(pt, pos=[px, py, pz])])
+            if bxs:
+                lo_, hi_ = bxs[0][2], bxs[0][3]
+                mid = (lo_ + hi_) / 2
+                for ax in range(3):
+                    for v in (lo_[ax], hi_[ax]):
+                        q = mid.copy(); q[ax] = v
+                        cands.append((x + q[0] * s, q[1] * s, z + q[2] * s))
+        return cands
     except Exception:
         return None
 
 
-def callout(im, st, p3, text, prog, size=50):
-    """부품을 가리키는 이름표: 점 → 선 → 이름표(이름표가 밀려나도 선이 따라감)"""
-    if prog <= 0:
+def place_callouts(im, st, items, size=50):
+    """이름표 여러 개를 선이 안 엇갈리게 배치: 물건 왼쪽 부품은 왼쪽에, 오른쪽은 오른쪽에, 위아래 순서 그대로.
+    items: [(후보 3D 점들, 글자, 나타남 0~1)]"""
+    pts = []
+    for cands, text, prog in items:
+        if prog <= 0 or not cands:
+            continue
+        # 카메라에 가장 가까운(보이는 면) 후보
+        best = min(cands, key=lambda q: st.cam1.depth(q))
+        a = st.p(*best)
+        if on_screen(a):
+            pts.append((a, text, prog))
+    if not pts:
         return
-    a = st.p(*p3)
-    if not on_screen(a):
-        return
-    side = -1 if a[0] < W / 2 else 1
-    b = (a[0] + side * 230, a[1] - 60)
-    hh = card(im, b[0] + side * 30, b[1] - 36, text, size, INK, scale=min(1, prog))
-    if hh and _RECTS:
-        r = _RECTS[-1]
-        end = (r[0] if side > 0 else r[2], (r[1] + r[3]) / 2)
-        leader(im, a, end)
-
+    mid = sorted(a[0] for a, _, _ in pts)[len(pts) // 2] if len(pts) > 2 else W / 2
+    f = font(size, "black")
+    hgt = sum(f.getmetrics()) + 26
+    for side in (-1, 1):
+        grp = sorted([q for q in pts if (q[0][0] < mid) == (side < 0) or (len(pts) <= 2 and (q[0][0] < W / 2) == (side < 0))],
+                     key=lambda q: q[0][1])
+        grp = [q for i, q in enumerate(grp) if q not in grp[:i]]
+        y_prev = -1e9
+        for a, text, prog in grp:
+            y = max(a[1] - 70, y_prev + hgt + 14)
+            y = min(y, CAP_TOP - hgt - 10)
+            y_prev = y
+            tw = f.getlength(text) + 52
+            cx = a[0] + side * (tw / 2 + 120)
+            cx = max(tw / 2 + 20, min(W - tw / 2 - 20, cx))
+            hh = card(im, cx, y, text, size, INK, scale=min(1, prog))
+            if hh and _RECTS:
+                r = _RECTS[-1]
+                end = (r[2] if a[0] > r[2] else (r[0] if a[0] < r[0] else a[0]), (r[1] + r[3]) / 2)
+                leader(im, a, end)
 
 def part_anchors(spec, x, z, s, explode):
     """조립 모형의 부품 가운데 위치(분해 상태 반영), 위→아래 순서. 부품 이름표를 붙이는 데 씀"""
@@ -653,7 +703,7 @@ def s_scale(sc, t, dur, objs):
     us = 4.2 / max(0.2, n * PR.height_of(sc.get("object")))  # 다 쌓으면 높이 약 4.2가 되게
     y = 0.0
     for k in range(k_show):
-        hh = st.prop(sc.get("object"), 0.9, 0.3, us, 1.0, y0=y)
+        hh = st.prop(sc.get("object"), 0.9, 0.3, us, 1.0, y0=y, norm=False)
         y += hh or 0.3
     ref = sc.get("ref") or {"prop": "person", "color": "navy", "hat": "hair"}
     rh = st.prop(ref, -1.8, 0.8, 1.2, max(0.02, min(1.0, back(t / 0.4))))
@@ -666,6 +716,16 @@ def s_scale(sc, t, dur, objs):
         v_ = sc["value"] * u
         card(im, CX, CARD_Y, bignum(round(v_) if float(sc["value"]).is_integer() else v_) + sc.get("unit", ""), 104, TERRA, scale=ease((t - 0.2) / 0.3))
     return im
+
+
+def norm_k(spec, lo=0.0, hi=3.4, want=2.4):
+    """모형 크기 맞추기: 너무 작거나(먼지 몇 알) 너무 큰 모형을 화면에 알맞은 크기로"""
+    try:
+        bw, bh, bd = PR_bbox(spec)
+        m = max(bh, bw * 0.85, bd * 0.85)
+        return want / m if (m < lo or m > hi) and m > 0.05 else 1.0
+    except Exception:
+        return 1.0
 
 
 def PR_bbox(spec):
@@ -682,79 +742,122 @@ def _row_layout(spec, n, gap):
 
 
 def s_row(sc, t, dur, objs):
-    """같은 물건 여러 개를 앞에서 뒤로 줄 세우기(겹쳐 넣기·주차 칸에 몇 대·한 줄에 몇 개). 말이 '몇 대가 들어간다'면 이 장면.
-    {"kind":"row","object":모형,"count":10,"gap":0.3(1보다 작으면 겹쳐 들어감),"zone":"주차 한 칸","unit":"대","row_label":"철망 카트",
-     "b":{"object":모형,"count":4,"gap":1.1,"label":"막힌 통"}}"""
+    """같은 물건 여러 개 놓기(겹쳐 넣기·주차 칸에 몇 대). 말이 '몇 대가 들어간다'면 이 장면.
+    {"kind":"row","object":모형,"count":10,"gap":0.3(1보다 작으면 겹쳐 들어감),"unit":"대","row_label":"철망 카트",
+     "zone":"주차 한 칸","zone_m":[2.5,5.0](칸 실제 가로·세로 m),"item_m":1.0(물건 하나 실제 길이 m),
+     "b":{"object":모형,"count":4,"gap":1.05,"label":"막힌 카트"}}
+    zone이 있으면 실제 크기 비율의 칸을 그리고, 그 안에 여러 줄로 채운다(칸마다 하나씩)."""
     rows = [dict(object=sc.get("object") or objs.get("_hero_spec"), count=sc.get("count", 6), gap=sc.get("gap", 0.4),
                  label=sc.get("row_label", ""))]
     if isinstance(sc.get("b"), dict):
         b = sc["b"]
-        rows.append(dict(object=b.get("object") or rows[0]["object"], count=b.get("count", 3), gap=b.get("gap", 1.1),
+        rows.append(dict(object=b.get("object") or rows[0]["object"], count=b.get("count", 3), gap=b.get("gap", 1.05),
                          label=b.get("label", "")))
-    lays = [_row_layout(r["object"], r["count"], r["gap"]) for r in rows]
-    Lmax = max(l[4] for l in lays)
-    wsum = sum(l[0] for l in lays) * 1.5
-    scale = min(HERO_S, 7.0 / max(0.5, Lmax), 4.2 / max(0.5, wsum))
-    L0 = Lmax * scale
-    xs = [0.0]
-    if len(rows) == 2:  # 비교 대상(b)이 왼쪽, 주인공이 오른쪽. 두 줄 사이 여유를 둬서 안 겹치게
-        sep = (lays[0][0] + lays[1][0]) / 2 * scale * 1.3
-        xs = [sep / 2, -sep / 2]
+    zone = sc.get("zone")
+    items = []  # 행마다 [(x, z)], 배율
+    spots = []  # 칸 [(x0, x1, z0, z1)]
+    if zone:
+        item_m = float(sc.get("item_m") or 1.0)
+        if sc.get("zone_m"):
+            zw_m, zl_m = [float(v) for v in sc["zone_m"][:2]]
+        else:  # 칸 크기를 모르면 물건들을 감싸는 칸으로
+            bw0, _, bd0 = PR_bbox(rows[0]["object"])
+            n0, g0 = int(max(1, min(30, rows[0]["count"]))), float(max(0.12, min(1.6, rows[0]["gap"])))
+            zl_m = item_m * (1 + (n0 - 1) * g0) + 0.3 * item_m
+            zw_m = bw0 / max(0.05, bd0) * item_m * 1.6
+        wpm = 7.0 / zl_m  # 칸 세로가 화면 속 7칸
+        sep_m = zw_m + 1.2
+        centers = [0.0] if len(rows) == 1 else [sep_m / 2, -sep_m / 2]
+        for r, cxm in zip(rows, centers):
+            bw, bh, bd = PR_bbox(r["object"])
+            f = item_m / max(0.05, bd)  # 모형 단위 → m
+            iw, il = bw * f, item_m
+            n = int(max(1, min(30, r["count"])))
+            gap = float(max(0.12, min(1.6, r["gap"])))
+            step = il * gap
+            cap = max(1, int((zl_m - 0.1 - il) / max(0.05, step)) + 1)  # 한 줄(앞→뒤)에 실제로 들어가는 수
+            cols = max(1, min(int(zw_m / (iw * 1.08)) or 1, math.ceil(n / cap)))  # 한 줄을 다 채운 뒤 옆 줄로
+            per = math.ceil(n / cols)
+            if il + (per - 1) * step > zl_m - 0.1 and per > 1:  # 칸에 다 들어가게(겹침을 촘촘히)
+                step = (zl_m - 0.1 - il) / (per - 1)
+            pos = []
+            for j in range(n):
+                c, k = j % cols, j // cols
+                xm = cxm - zw_m / 2 + (c + 0.5) * zw_m / cols
+                zm = zl_m / 2 - il / 2 - 0.05 - k * step
+                pos.append((xm * wpm, zm * wpm))
+            items.append((pos, f * wpm))
+            spots.append(((cxm - zw_m / 2) * wpm, (cxm + zw_m / 2) * wpm, -zl_m / 2 * wpm, zl_m / 2 * wpm))
+    else:
+        lays = [_row_layout(r["object"], r["count"], r["gap"]) for r in rows]
+        Lmax = max(l[4] for l in lays)
+        wsum = sum(l[0] for l in lays) * 1.5
+        scale = min(HERO_S, 7.0 / max(0.5, Lmax), 4.2 / max(0.5, wsum))
+        L0 = Lmax * scale
+        xs = [0.0] if len(rows) == 1 else [(lays[0][0] + lays[1][0]) / 2 * scale * 0.65, -(lays[0][0] + lays[1][0]) / 2 * scale * 0.65]
+        for (bw, bd, n, gap, L1), x in zip(lays, xs):
+            z_front = L0 / 2 - bd * scale / 2
+            items.append(([(x, z_front - j * bd * gap * scale) for j in range(n)], scale))
     i = sc.get("_i", 0); side = -1 if i % 2 else 1
     u = ease(t / max(0.1, dur))
-    cam = dict(target=(sum(xs) / len(xs) * 0.3, 0.6, 0), dist=max(11.0, L0 * 1.55 + 5) - 1.2 * u, azim=-28 * side + 6 * side * u, elev=lerp(36, 30, u), fov=34)
-    # 줄 전체(바닥 칸 포함)가 자막 위 화면 안에 들어올 때까지 카메라를 뒤로
-    hmax = max(PR_bbox(r["object"])[1] for r in rows) * scale
+    cam = dict(target=(0, 0.6, 0), dist=16 - 1.2 * u, azim=-24 * side + 5 * side * u, elev=lerp(42, 36, u), fov=34)
+    # 칸·물건 전체가 자막 위 화면 안에 들어오게 카메라 맞춤
     pts = []
-    for x, (bw, bd, n, gap, L1) in zip(xs, lays):
-        for dx in (-bw * scale * 0.7, bw * scale * 0.7):
-            for z in (-L0 / 2 - 0.3, L0 / 2 + 0.3):
-                for y in (0.0, hmax):
-                    pts.append((x + dx, y, z))
-    for _ in range(10):
+    for (pos, k), r in zip(items, rows):
+        bw, bh, bd = PR_bbox(r["object"])
+        for x, z in pos:
+            for dx in (-bw * k / 2, bw * k / 2):
+                for dz in (-bd * k / 2, bd * k / 2):
+                    pts += [(x + dx, 0.0, z + dz), (x + dx, bh * k, z + dz)]
+    for x0, x1, z0, z1 in spots:
+        pts += [(x0, 0, z0), (x1, 0, z0), (x0, 0, z1), (x1, 0, z1)]
+    if pts:
+        cx_ = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2
+        cam["target"] = (cx_, 0.6, (min(p[2] for p in pts) + max(p[2] for p in pts)) / 2)
+    for _ in range(14):
         c_ = E3.Camera(W, H, **cam)
-        ps = [c_.proj(p)[0] for p in pts]
-        if all(60 < px < W - 60 and 230 < py < CAP_TOP - 40 for px, py in ps):
+        ps = [c_.proj(p)[0] for p in pts] or [(W / 2, H / 2)]
+        if all(60 < px < W - 60 and 240 < py < CAP_TOP - 50 for px, py in ps):
             break
         ys_ = [py for _, py in ps]; xs_ = [px for px, _ in ps]
-        if max(ys_) - min(ys_) > CAP_TOP - 330 or max(xs_) - min(xs_) > W - 140:
-            cam["dist"] *= 1.1  # 너무 크면 뒤로
-        else:  # 크기는 맞는데 아래로 처졌으면 카메라를 아래로 숙여 물건을 화면 위쪽으로
+        if max(ys_) - min(ys_) > CAP_TOP - 340 or max(xs_) - min(xs_) > W - 140:
+            cam["dist"] *= 1.1
+        else:
             cy = (max(ys_) + min(ys_)) / 2
-            cam["target"] = (cam["target"][0], cam["target"][1] - (cy - (230 + CAP_TOP - 40) / 2) / H * cam["dist"] * 0.55, cam["target"][2])
+            cam["target"] = (cam["target"][0], cam["target"][1] - (cy - (240 + CAP_TOP - 50) / 2) / H * cam["dist"] * 0.55, cam["target"][2])
     st = Stage(sc, t, dur, cam=cam)
     k_t = max(0.6, dur * 0.65)
-    if sc.get("zone"):  # 바닥에 칸(주인공 줄 둘레)
-        bw, bd, n, gap, L1 = lays[0]
-        hw, hl = bw * scale * 0.62, L0 / 2 + 0.25
-        x0, x1, z0, z1 = xs[0] - hw, xs[0] + hw, -hl, hl
+    if spots:  # 주차 칸처럼: 양옆과 안쪽 흰 선, 앞은 열림
         sc_ = st.scene; sc_.layer = sc_.ground
         up = np.array([0, 1, 0.])
-        sc_.quad([(x0, 0.01, z0), (x1, 0.01, z0), (x1, 0.01, z1), (x0, 0.01, z1)], (26, 38, 74), up)
-        for (ax_, az_), (bx_, bz_) in (((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))):
-            dx, dz = bx_ - ax_, bz_ - az_; ln = math.hypot(dx, dz); nx, nz = -dz / ln * 0.07, dx / ln * 0.07
-            sc_.quad([(ax_ + nx, 0.02, az_ + nz), (bx_ + nx, 0.02, bz_ + nz), (bx_ - nx, 0.02, bz_ - nz), (ax_ - nx, 0.02, az_ - nz)], (235, 240, 255), up)
+        for x0, x1, z0, z1 in spots:
+            sc_.quad([(x0, 0.01, z0), (x1, 0.01, z0), (x1, 0.01, z1), (x0, 0.01, z1)], (26, 38, 74), up)
+            for (ax_, az_), (bx_, bz_) in (((x0, z1), (x0, z0)), ((x0, z0), (x1, z0)), ((x1, z0), (x1, z1))):
+                dx, dz = bx_ - ax_, bz_ - az_; ln = math.hypot(dx, dz); nx, nz = -dz / ln * 0.08, dx / ln * 0.08
+                sc_.quad([(ax_ + nx, 0.02, az_ + nz), (bx_ + nx, 0.02, bz_ + nz), (bx_ - nx, 0.02, bz_ - nz), (ax_ - nx, 0.02, az_ - nz)], (235, 240, 255), up)
         sc_.layer = sc_.items
     shown = []
-    for r, (bw, bd, n, gap, L1), x in zip(rows, lays, xs):
+    for r, (pos, k) in zip(rows, items):
+        n = len(pos)
         k_show = int(n * ease((t - 0.25) / k_t) + 0.999)
-        z_front = L0 / 2 - bd * scale / 2
-        for j in range(k_show):  # 앞에서부터 뒤로 하나씩
-            z = z_front - j * bd * gap * scale
-            st.prop(r["object"], x, z, scale, max(0.02, min(1.0, back((t - 0.25 - j * k_t / n) / 0.3 + 1))))
+        for j in range(k_show):
+            x, z = pos[j]
+            st.prop(r["object"], x, z, k, max(0.02, min(1.0, back((t - 0.25 - j * k_t / n) / 0.3 + 1))), norm=False)
         shown.append(k_show)
     im = st.draw()
     unit = sc.get("unit", "")
-    for ri, (r, k_show, x) in enumerate(zip(rows, shown, xs)):
+    for ri, (r, k_show, (pos, k)) in enumerate(zip(rows, shown, items)):
         lab = (r["label"] + "  " if r["label"] else "") + f"{k_show}{unit}"
-        if ri == 0:  # 주인공 줄: 맨 앞 아래
-            px, py = st.p(x, 0.0, L0 / 2 + 0.3); y_ = min(py + 30, CAP_GUARD)
-        else:  # 비교 줄: 그 줄 위쪽
-            px, py = st.p(x, 1.6 * scale, L0 / 2 - lays[1][1] * scale * 0.5); y_ = max(240, py - 120)
-        card(im, max(190, min(W - 190, px)), y_, lab, 48, INK, scale=ease((t - 0.2) / 0.3))
-    if sc.get("zone"):
-        px, py = st.p(xs[0], 0.0, -L0 / 2 - 0.25)
-        card(im, max(170, min(W - 170, px)), max(260, py - 90), sc["zone"], 40, INK, scale=ease((t - 0.1) / 0.3))
+        if spots:
+            x0, x1, z0, z1 = spots[ri]
+            px, py = st.p((x0 + x1) / 2, 0.0, z1 + 0.3)
+        else:
+            px, py = st.p(pos[0][0], 0.0, pos[0][1] + 0.6)
+        card(im, max(190, min(W - 190, px)), py + 20, lab, 48, INK, scale=ease((t - 0.2) / 0.3))
+    if spots:
+        x0, x1, z0, z1 = spots[0]
+        px, py = st.p((x0 + x1) / 2, 0.0, z0)
+        card(im, max(170, min(W - 170, px)), max(250, py - 80), zone, 40, INK, scale=ease((t - 0.1) / 0.3))
     return im
 
 

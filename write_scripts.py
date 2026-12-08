@@ -13,7 +13,7 @@ SCRIPTS.mkdir(exist_ok=True)
 EXTRA = ROOT / "episodes_extra.json"
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 LLM_USD = [0.0]
-STYLE_VERSION = 10  # 훅 규칙이 바뀌면 올림 → 아직 안 만든 편은 새 규칙으로 다시 씀
+STYLE_VERSION = 12  # 훅 규칙이 바뀌면 올림 → 아직 안 만든 편은 새 규칙으로 다시 씀
 
 STYLE_GUIDE = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 진행자는 마스코트 '고인돌이'. 역사 덕후 친구가 카톡 대신 말로 썰 푸는 느낌.
 [말투, 가장 중요 - AI 티 나면 바로 넘긴다]
@@ -116,6 +116,7 @@ STYLE_GUIDE_MG = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 '
 - source: 화면 아래 작은 출처 한 줄("출처: 삼국유사"). references: 설명란에 붙일 참고 자료 2~5개(사료명, 박물관·기관 자료, 발굴 보고 등 실제로 있는 것만. 모르면 빼기).
 - next_title: 다음 편 제목 14자 이내. description: 2~3문장.
 [사실성 - 가장 중요]
+- "왜"의 답은 진짜 원인이어야 한다. 그럴듯한 이야기를 지어내지 말고, 같은 결과를 다른 이유로도 설명할 수 있는지 스스로 따져본다. 비교 장면은 그 차이가 그 원인에서만 나올 때만 쓴다.
 - 학계에서 널리 받아들여지는 것만 사실로. 해석이 갈리면 "~라는 해석이 있어요". 확실하지 않은 숫자·연도는 쓰지 않는다(장면을 list나 quote로 바꿔라). 설화는 설화라고 밝힌다.
 출력: JSON 하나만. 예시 대본과 같은 형식("format": "mg" 포함)."""
 
@@ -130,13 +131,14 @@ STYLE_GUIDE_LAB = """너는 유튜브 쇼츠 채널 '왜그런지 연구소'의 
 - 똑똑한 친구가 썰 푸는 구어 존댓말: '~거든요', '~더라고요', '~잖아요', '근데', '솔직히'. '~습니다'는 편당 1번 이하.
 - 한 장면 = 한 문장(20~35자). 말이 빠르니 군더더기 없이.
 - 금지: "놀랍게도", "흥미롭게도", "과연", "그렇다면", "~해 보겠습니다", "이처럼", "결론적으로", 인사.
-[채널 말버릇] 반전·정답 장면은 꼭 "연구 결과," 로 시작한다. 예: "연구 결과, 범인은 탄산이었습니다." (이 문장만 '~습니다' 허용). 유행어·인터넷 밈은 쓰지 않는다.
+[채널 말버릇] 반전·정답 장면은 "정리하면," 으로 시작한다. 예: "정리하면, 범인은 탄산이었어요." 없는 연구·출처를 지어내지 않는다. 유행어·인터넷 밈은 쓰지 않는다.
+[말투] 소리 내어 읽었을 때 친구한테 말하듯 자연스럽게. 한 장면 문장은 완결된 한두 문장(문장을 장면 사이에서 끊지 않기). "~라는 해석이 많습니다" 같은 딱딱한 말 금지.
 [구조: 장면 7개 안팎, 내레이션 230~290자(약 30~35초)]
 - 1장면(훅, 2초): kind "object". 대상 물건이 바로 보이고 문장은 [대상 + 궁금증/반전]. 예: "콜라 페트병 바닥, 왜 꽃 모양일까요? 생수병은 평평한데요."
 - 2장면: 상식 뒤집기·비교(versus 추천).
 - 가운데: 원리·과정(process), 속 보기(explode), 디테일(zoom), 줄 세우기·몇 개 들어감(row), 쌓은 높이(scale), 숫자 하나(counter).
 - [화면 = 말] 가장 중요. 그 장면 문장을 소리 끄고 화면만 봐도 알 수 있어야 한다. 문장에 나오는 물건·장소·동작을 그대로 보여준다.
-  · "주차 한 칸에 10대가 들어간다", "겹쳐서 쭉 넣는다", "한 줄에 몇 개" → row(줄 세우기, zone에 장소 이름). 절대 scale(탑 쌓기) 아님.
+  · "○○에 몇 개가 들어간다", "겹쳐서 쭉 넣는다", "한 줄에 몇 개"(예: 주차 칸의 카트, 냉장고 칸의 캔, 상자 속 계란) → row(zone에 장소 이름). 절대 scale(탑 쌓기) 아님.
   · scale은 문장이 진짜 "쌓으면 몇 층 높이"일 때만. counter는 숫자 자체가 주인공일 때만.
   · 물건이 바뀌면 모형도 바뀐다(막힌 통 얘기면 막힌 통 모형). 말에 없는 물건을 화면에 넣지 않는다.
 - 중간 훅 한 번("근데 진짜 재밌는 건요" 같은 말, 매번 다르게). 반전은 남한테 말하고 싶은 한 문장.
@@ -148,7 +150,10 @@ STYLE_GUIDE_LAB = """너는 유튜브 쇼츠 채널 '왜그런지 연구소'의 
 - zoom: {"label": "...", "object": 모형, "zoom_at": [가로0~1, 세로0~1(0=위,1=바닥)], "detail": "12자 이내"}
 - process: {"label": "...", "steps": [["단계 이름 8자 이내", 모형], ...2~3개]}
 - scale: {"label": "...", "object": 모형(한 개), "stack": 화면에 쌓을 개수 5~14, "value": 실제 숫자, "unit": "개/장/톤 등", "ref": 비교 기준 모형(선택), "ref_label": "사람 키 등"}
-- row: {"label": "...", "object": 모형, "count": 화면에 놓을 개수 3~12, "gap": 1이면 딱 붙여 한 줄, 0.25~0.5면 겹쳐 쏙 들어감, "unit": "대", "row_label": "철망 카트", "zone": "주차 한 칸"(선택, 바닥 칸 이름), "b": {"object": 비교 모형, "count": 개수, "gap": 1.05, "label": "막힌 통"}(선택, 옆에 비교 줄)}
+- row: {"label": "...", "object": 모형, "count": 놓을 개수 3~20, "gap": 1이면 딱 붙여 한 줄, 0.25~0.5면 겹쳐 쏙 들어감, "unit": "대", "row_label": "철망 카트",
+        "zone": "주차 한 칸"(선택, 바닥 칸 이름), "zone_m": [칸 실제 가로 m, 세로 m](예: 주차 한 칸 [2.5, 5.0]), "item_m": 물건 하나 실제 길이 m(예: 카트 1.0),
+        "b": {"object": 비교 모형, "count": 개수, "gap": 1.05, "label": "막힌 카트"}(선택, 옆 칸에 비교)}
+  · 개수는 실제 크기로 계산해서 말이 되는 숫자만(칸 세로 ÷ 물건 하나가 차지하는 길이). 화면도 그 실제 비율로 그려진다.
 - counter: {"label": "...", "value": 숫자, "unit": "...", "object": 모형}
 - versus: {"label": "A vs B", "left": ["이름", 모형], "right": ["이름", 모형], "punch": "12자 이내"}
 - move: {"label": "...", "object": 모형, "from": "출발", "to": "도착", "terrain": "land" 또는 "sea"}
@@ -166,7 +171,9 @@ STYLE_GUIDE_LAB = """너는 유튜브 쇼츠 채널 '왜그런지 연구소'의 
   · 단위: 물건 바닥 가운데가 [0,0,0], 위가 +y, 앞(카메라 쪽)이 +z. 전체 높이 1.5~3.
   · 가장 중요: 실루엣. 그 물건을 처음 보는 사람이 모양만 보고 이름을 맞힐 수 있게. 뚫린 물건(철망·의자 다리·손잡이)은 꽉 찬 box로 만들지 말고 rod·wirebox로.
   · 부품 8~25개. 알아볼 특징(손잡이·바퀴·뚜껑·테두리·버튼·띠)을 꼭 넣어 조금 자세하게. 부품끼리 실제로 맞닿게(공중에 뜬 부품 금지). 글자·로고 넣지 않기.
-  · 예) 마트 카트: [{"shape":"wirebox","pos":[0,1.0,0],"size":[1.4,0.9,2.0],"color":"#C9CED6","gap":0.16}, 다리 rod 4개(바구니 모서리 → 바닥 프레임), 바닥 프레임 rod 2개, 손잡이 받침 rod 2개, 빨간 손잡이 {"shape":"rod","pos":[-0.75,2.15,1.25],"to":[0.75,2.15,1.25],"size":[0.07],"color":"#E8463C"}, wheel 4개 {"size":[0.1,0.08]}]
+  · 예) 마트 카트: wirebox 바구니 + 다리 rod 4개 + 바닥 프레임 rod + 빨간 손잡이 rod + wheel 4개.
+    머그컵: cyl 몸통(r_top로 살짝 넓게) + 손잡이는 rod 3개로 ㄷ자. 우산: cone 캐노피(납작하게) + rod 대 + 휜 손잡이 rod 2개.
+    의자: box 좌판 + box 등판 + rod 다리 4개. 라면 봉지: box(얇고 넓게) + 가장자리 톱니는 작은 box 몇 개. 물건마다 그 물건만의 특징을 찾아 넣는다.
   · 같은 물건이 여러 장면에 나오면 parts를 똑같이 복사해서 쓴다.
   · 변형 모형: "만약 ~였다면", "막힌 통이면", "옛날 모양은"처럼 같은 물건의 다른 버전은 새로 만들지 말고 주인공 parts를 그대로 복사한 뒤 말에 나온 그 부분만 바꾼다.
     예) 막힌 카트 = 카트 parts 그대로(색도 그대로) + wirebox만 같은 pos·size·색의 box(벽이 꽉 막힘)로. 보는 사람이 "아 저 카트가 막히면 저렇구나" 하고 바로 비교되게.
@@ -183,7 +190,13 @@ STYLE_GUIDE_LAB = """너는 유튜브 쇼츠 채널 '왜그런지 연구소'의 
 출력: JSON 하나만. 예시와 같은 형식("format": "mg", "era": 코너 이름)."""
 
 REVIEW_GUIDE = """너는 감수자다(한국사면 역사 감수, 생활·과학이면 과학·통계 감수). 아래 쇼츠 대본의 사실 관계를 구글 검색으로 하나하나 확인해라(사료명, 연도, 숫자, 인물, 지명).
-- 검색으로 확인되지 않는 주장은 빼거나 "~라는 기록이 있습니다", "~라는 해석이 있습니다"로 낮춰라.
+- 검색으로 확인되지 않는 주장은 빼라. 꼭 남겨야 하면 말하듯 자연스럽게 낮춰라(예: "~라서 그래요" → "~라서라고 해요"). "~라는 해석이 많습니다", "~라는 기록이 있습니다" 같은 딱딱한 문장은 쓰지 마라.
+- 고친 문장은 소리 내어 읽었을 때 친구한테 말하듯 자연스러워야 한다. 문장이 장면 사이에서 어색하게 끊기지 않게(한 장면 = 완결된 한두 문장).
+- [가장 중요: 원인이 진짜인가] 이 영상의 답("왜 그런지")이 진짜 그 원인 때문인지 검색으로 따져라. 각 문장이 따로따로 사실이어도 "A라서 B다"가 틀릴 수 있다.
+  · 다른 원인으로도 똑같이 설명되면 틀린 인과다. 예: "카트가 겹쳐 들어가는 건 철망이라서" → 아님(앞이 좁은 바구니 모양 + 위로 열리는 뒷문 덕분, 플라스틱 카트도 겹쳐 들어감).
+  · 비교 장면(versus·row의 b)의 차이는 그 차이가 정말 그 원인에서 나오는지 확인. 아니면 비교를 바꾸거나 빼라.
+  · 숫자는 실제 크기·상식으로 계산해서 말이 되는지 확인(예: 주차 한 칸 2.5×5m에 물건 몇 개).
+  · 인과가 틀렸으면 문장만 고치지 말고 답 자체를 확인된 진짜 이유로 바꿔라(장면 구성도 거기에 맞게). 진짜 이유가 의외면 오히려 그게 반전이다.
 - 틀렸거나 근거가 약한 서술을 고치고, 해석이 갈리는 부분은 표현을 완화해라.
 - 형식 규칙(길이·장면 수·숫자 한글 표기)은 유지.
 - 장면마다 "이 그림만 보고도 지금 나오는 말이 무슨 뜻인지 알겠는가?"를 확인해서, 아니면 image_prompt·motion을 말과 맞게 고쳐라.
@@ -328,7 +341,7 @@ CHECK_GUIDE = """너는 로우폴리 3D 모형 감독이다. 그림은 아래 pa
 - 그 물건을 알아보게 하는 특징(손잡이, 바퀴, 뚜껑, 다리, 테두리, 버튼, 무늬 띠 등)을 2~3개 더 넣어 조금 더 자세하게.
 - 쓸 수 있는 shape: box, cyl(r_top), cone, ball(squash), disc, rod(pos→to, size=[반지름]), wirebox(size=[가로,높이,깊이], gap), wheel(size=[반지름,두께], axis).
 - 바닥 가운데 [0,0,0], 위 +y, 앞 +z. 전체 높이 1.5~3. 부품 8~25개. 색은 실제 물건 색. 글자 없음.
-- 부품에 붙은 "label"은 이름표가 가리키는 자리라서 그대로 남겨라(그 부품을 고쳐도 label은 유지).
+- 그림 속 주황 점·노란 글자는 부품의 "label"(영상에서 이름표가 가리킬 자리)이다. 글자와 다른 부품에 붙어 있으면(예: "손잡이"가 바구니에) label을 맞는 부품으로 옮겨라. label은 지우지 말고 유지.
 출력: JSON 하나 {"ok": true/false, "why": "짧게", "parts": [...고친(또는 그대로) 부품...]}"""
 
 
@@ -380,6 +393,13 @@ def check_models(script, topic, rounds=2, max_objects=3):
                 walk(v, name)
     walk(script.get("scenes", []), topic)
     items = sorted(found.items(), key=lambda kv: -len(kv[1][1]))[:max_objects]
+    hero = None  # 첫 장면 주인공 모형: 변형("막힌 ○○")을 확인할 때 원본으로 같이 보여줌
+    try:
+        o0 = script["scenes"][0].get("object")
+        if isinstance(o0, dict) and isinstance(o0.get("parts"), list):
+            hero = (o0.get("name") or "주인공", json.dumps(o0["parts"], ensure_ascii=False))
+    except Exception:
+        pass
 
     def fix(item):  # 물건 하나 확인(물건끼리는 동시에 → 시간 절약)
         key, (name, holders) = item
@@ -392,8 +412,11 @@ def check_models(script, topic, rounds=2, max_objects=3):
             try:
                 png = preview.png_bytes({"parts": parts})
                 note = ("\n\n자동 검사(정확한 측정값) — 반드시 고칠 것:\n- " + "\n- ".join(issues)) if issues else ""
+                ref = ""
+                if hero and hero[0] != name and json.dumps(parts, ensure_ascii=False) != hero[1]:
+                    ref = (f"\n\n참고 - 이번 편 원래 물건 '{hero[0]}'의 parts(이 모형이 그 변형이면 색·재질·구조를 이것과 맞추고 말한 부분만 다르게):\n{hero[1]}")
                 res = gemini_vision(CHECK_GUIDE.replace("{name}", f"{name} (주제: {topic})"),
-                                    "parts JSON:\n" + json.dumps(parts, ensure_ascii=False) + note, png)
+                                    "parts JSON:\n" + json.dumps(parts, ensure_ascii=False) + note + ref, png)
             except Exception as e:
                 print(f"  모형 확인 건너뜀({name}): {e}")
                 break
@@ -513,6 +536,35 @@ def restore_parts(reviewed, draft, store):
     return reviewed
 
 
+END_RE = re.compile(r"[.?!…]|[요다죠까네]\s*$")
+
+
+def keep_sentences(script):
+    """장면 문장이 중간에서 끊기면(문장 끝 없이 끝나면) 다음 장면에서 그 문장 끝까지 당겨와서
+    한 장면 = 완결된 문장이 되게. 목소리·자막 호흡이 장면 경계에서 어색하게 끊기지 않음"""
+    sc = script.get("scenes", [])
+    i = 0
+    while i < len(sc) - 1:
+        a = str(sc[i].get("narration", "")).strip()
+        if not a or END_RE.search(a[-2:] if len(a) > 1 else a):
+            i += 1; continue
+        b = str(sc[i + 1].get("narration", "")).strip()
+        m = re.search(r"[.?!…](\s|$)", b)
+        if not m:
+            i += 1; continue
+        head, rest = b[: m.end()].strip(), b[m.end():].strip()
+        sc[i]["narration"] = a + " " + head
+        if rest:
+            sc[i + 1]["narration"] = rest
+            i += 1
+        elif i + 1 < len(sc) - 1 and len(sc) > 5:  # 다음 장면 말이 통째로 넘어왔으면 그 장면은 합침(마지막 장면은 유지)
+            del sc[i + 1]
+        else:
+            sc[i]["narration"], sc[i + 1]["narration"] = a, b
+            i += 1
+    return script
+
+
 def write_one(n):
     eps = all_episodes()
     era, topic, angle = eps[n - 1]
@@ -555,6 +607,7 @@ def write_one(n):
         if fut_chk:
             fut_chk.result()
     final = restore_parts(final, draft, store)  # store는 draft와 같은 리스트라 확인·수정된 모형이 들어감
+    keep_sentences(final)
     final["ep"], final["era"], final["reviewed"], final["topic"] = n, era, False, topic
     if LAB:
         lib_save(final)

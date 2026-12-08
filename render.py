@@ -594,6 +594,8 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
         return cap_cache[key]
     mascot = None
     mp = ROOT / "assets" / "mascot.png"
+    if not mp.exists():
+        mp = ROOT / "mascot.png"  # 깃허브 웹에서 폴더 업로드가 안 될 때: 맨 위에 올려도 됨
     if mp.exists():
         mascot = Image.open(mp).convert("RGBA").resize((300, 300), Image.LANCZOS)
     host_m = mascot.resize((240, 240), Image.LANCZOS) if mascot is not None else None

@@ -1,0 +1,30 @@
+name: make-sfx-library
+
+on:
+  workflow_dispatch: {}   # Actions 탭에서 한 번만 눌러 실행
+
+permissions:
+  contents: write
+
+jobs:
+  sfx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy
+      - name: 효과음 만들기
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python make_sfx_lib.py
+      - name: 저장
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "shorts-bot@users.noreply.github.com"
+          git add sfx_lib
+          git diff --cached --quiet || git commit -m "효과음 라이브러리"
+          git pull --rebase -q || true
+          git push

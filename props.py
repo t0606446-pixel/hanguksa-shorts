@@ -462,12 +462,23 @@ def spec_of(v):
     return sp
 
 
+def _tone(c):
+    """너무 쨍한 색(형광 초록·원색 파랑)을 살짝 차분하게: 장난감 같은 깔끔한 색감"""
+    import colorsys
+    r, g, b = [v / 255 for v in c[:3]]
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    if s > 0.55:
+        s = 0.55 + (s - 0.55) * 0.45
+    l = min(0.88, max(0.14, l))
+    return tuple(int(v * 255) for v in colorsys.hls_to_rgb(h, l, s))
+
+
 def hexcol(v, default=(200, 200, 200)):
     if isinstance(v, (list, tuple)) and len(v) >= 3:
-        return tuple(int(a) for a in v[:3])
+        return _tone(tuple(int(a) for a in v[:3]))
     s = str(v or "")
     if s.startswith("#") and len(s) == 7:
-        return tuple(int(s[i:i + 2], 16) for i in (1, 3, 5))
+        return _tone(tuple(int(s[i:i + 2], 16) for i in (1, 3, 5)))
     return COL.get(s.lower(), default)
 
 
@@ -486,13 +497,28 @@ def assemble(sc, parts, x, z, s=1.0, y0=0.0, explode=0.0, **kw):
                 py = py * (1 + 0.35 * explode) + 0.15 * explode
                 px = px * (1 + 1.2 * explode) + (0.35 if k % 2 else -0.35) * explode * (1 if abs(px) < 0.05 else 0)
             X, Y, Z = x + px * s, y0 + py * s, z + pz * s
+            sc.bias = 0.0
+            if shp in ("cyl", "cylinder"):  # 몸통에 두른 띠(라벨·테두리): 같은 굵기면 줄무늬처럼 깨지므로 살짝 키우고 앞에 그림
+                for o in parts[:40]:
+                    if o is pt or str(o.get("shape", "")).lower() not in ("cyl", "cylinder"):
+                        continue
+                    try:
+                        op = [float(v) for v in (o.get("pos") or [0, 0, 0])[:3]]
+                        osz = [abs(float(v)) for v in (o.get("size") or [0.3, 0.5])]
+                        if abs(op[0] - float(pt["pos"][0])) < 0.02 and abs(op[2] - float(pt["pos"][2])) < 0.02 \
+                                and op[1] <= float(pt["pos"][1]) and float(pt["pos"][1]) + sz[1] <= op[1] + osz[1] + 1e-6 \
+                                and sz[0] >= osz[0] * 0.95 and pt is not o and (sz[1] < osz[1]):
+                            sz = [max(sz[0], osz[0] * 1.035)] + sz[1:]
+                            sc.bias = 0.08 * s
+                    except Exception:
+                        pass
             if shp in ("rod", "tube", "wire", "handle"):
                 ox, oy, oz = [float(v) for v in (pt.get("pos") or [0, 0, 0])[:3]]
                 tx, ty, tz = [float(v) for v in (pt.get("to") or [ox, oy + 1, oz])[:3]]
                 dx, dy, dz = px - ox, py - oy, pz - oz  # 분해도에서 같이 움직임
                 r = sz[0] if sz else 0.04
                 tube(sc, (X, Y, Z), (x + (tx + dx) * s, y0 + (ty + dy) * s, z + (tz + dz) * s), r * s, col,
-                     n=int(pt.get("sides", 8 if r > 0.08 else 6)))
+                     n=int(pt.get("sides", 16 if r > 0.12 else (10 if r > 0.06 else 6))))
                 top = max(top, py, ty + dy)
                 continue
             if shp in ("wirebox", "mesh", "basket"):
@@ -513,23 +539,24 @@ def assemble(sc, parts, x, z, s=1.0, y0=0.0, explode=0.0, **kw):
             elif shp in ("cyl", "cylinder"):
                 r, h = (sz + [0.3, 0.5])[:2]
                 rt = float(pt.get("r_top", r))
-                prism(sc, X, Z, r * s, h * s, col, Y, n=int(pt.get("sides", 20)), r_top=rt * s)
+                prism(sc, X, Z, r * s, h * s, col, Y, n=int(pt.get("sides", 32)), r_top=rt * s)
                 top = max(top, py + h)
             elif shp == "cone":
                 r, h = (sz + [0.3, 0.5])[:2]
-                cone(sc, X, Z, r * s, h * s, col, Y, n=int(pt.get("sides", 18)))
+                cone(sc, X, Z, r * s, h * s, col, Y, n=int(pt.get("sides", 28)))
                 top = max(top, py + h)
             elif shp in ("ball", "sphere"):
                 r = sz[0] if sz else 0.3
-                ball(sc, X, Y + r * float(pt.get("squash", 1.0)) * s, Z, r * s, col, lat=7, lon=14, sy=float(pt.get("squash", 1.0)))
+                ball(sc, X, Y + r * float(pt.get("squash", 1.0)) * s, Z, r * s, col, lat=10, lon=20, sy=float(pt.get("squash", 1.0)))
                 top = max(top, py + 2 * r)
             elif shp == "disc":
                 r = sz[0] if sz else 0.4
                 th = sz[1] if len(sz) > 1 else 0.05
-                disc_v(sc, X, Y + r * s, Z, r * s, th * s, col, n=int(pt.get("sides", 18)))
+                disc_v(sc, X, Y + r * s, Z, r * s, th * s, col, n=int(pt.get("sides", 28)))
                 top = max(top, py + 2 * r)
         except Exception:
             continue
+    sc.bias = 0.0
     return top * s
 
 

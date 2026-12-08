@@ -257,6 +257,37 @@ def _shot(sc, t, dur):
     return dict(target=(0, 1.0, 0), dist=30.5 - 3.0 * u, azim=base_az + 9 * u, elev=27, fov=30)
 
 
+FLOOR = True  # 바닥이 있는 스튜디오 배경(블렌더 느낌): 지평선 아래는 조명 받은 바닥, 위는 어두운 하늘
+_SBG = {}
+
+
+def studio_bg(cam):
+    """카메라에 맞춘 스튜디오 배경: 바닥(빛 웅덩이) + 지평선 + 어두운 위쪽"""
+    W_, H_ = cam.W, cam.H
+    hz = cam.proj((cam.target[0] + 600 * cam.f[0], 0.0, cam.target[2] + 600 * cam.f[2]))[0][1]
+    (cx, cy), _ = cam.proj((cam.target[0], 0.0, cam.target[2]))
+    key = (W_, H_, int(hz / 24), int(cx / 48), int(cy / 48))
+    if key in _SBG:
+        return _SBG[key]
+    if len(_SBG) > 200:
+        _SBG.clear()
+    y, x = np.mgrid[0:H_, 0:W_].astype(np.float32)
+    hz = float(np.clip(hz, -H_, H_ * 2))
+    sky_t = np.clip(y / max(1.0, hz), 0, 1)
+    sky = np.stack([8 + 6 * sky_t, 11 + 8 * sky_t, 24 + 16 * sky_t], -1)
+    # 바닥: 물건 아래쪽이 가장 밝고 멀어질수록 어두워짐 + 지평선 쪽은 어둡게
+    dx = (x - cx) / (W_ * 0.75); dy = (y - cy) / (H_ * 0.32)
+    pool = np.exp(-(dx * dx + dy * dy))
+    far = np.clip((y - hz) / (H_ * 0.35), 0, 1) ** 0.6
+    k = (0.35 + 0.65 * far) * (0.55 + 0.45 * pool)
+    floor = np.stack([22 + 40 * k, 32 + 52 * k, 58 + 70 * k], -1)
+    blend = np.clip((y - hz) / 6.0, 0, 1)[..., None]
+    arr = sky * (1 - blend) + floor * blend
+    im = Image.fromarray(np.clip(arr, 0, 255).astype("uint8"), "RGB")
+    _SBG[key] = im
+    return im
+
+
 class Stage:
     """한 장면의 3D 무대: 카메라가 천천히 돌며 다가감"""
 
@@ -294,7 +325,7 @@ class Stage:
         return PR.draw(self.scene, spec, x, z, s * grow, y0, self.t, explode)
 
     def draw(self):
-        bg = self.bg or E3.background(self.W * SS, self.H * SS)
+        bg = self.bg or (studio_bg(self.cam) if DARK and FLOOR else E3.background(self.W * SS, self.H * SS))
         if bg.size != (self.W * SS, self.H * SS):
             bg = bg.resize((self.W * SS, self.H * SS))
         big = self.scene.render(bg)

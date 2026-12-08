@@ -32,9 +32,20 @@ class Camera:
         return float((np.asarray(p, float) - self.pos) @ self.f)
 
 
+FILL = np.array([0.6, 0.3, 0.5]); FILL = FILL / np.linalg.norm(FILL)  # 반대쪽 보조광(그림자 면도 너무 어둡지 않게)
+
+
 def lit(col, n, amb=0.58):
-    k = amb + (1 - amb) * max(0.0, float(np.dot(n, LIGHT)))
-    return tuple(max(0, min(255, int(c * k))) for c in col[:3])
+    """스튜디오 조명 느낌: 주광 + 보조광 + 위에서 오는 은은한 빛. 면 사이 밝기 차가 부드러워 깔끔해 보임"""
+    n = np.asarray(n, float)
+    key = max(0.0, float(np.dot(n, LIGHT)))
+    fill = max(0.0, float(np.dot(n, FILL)))
+    top = max(0.0, float(n[1])) if len(n) > 1 else 0.0
+    k = 0.52 + 0.40 * key + 0.12 * fill + 0.06 * top
+    out = [c * k for c in col[:3]]
+    if key > 0.92:  # 빛을 정면으로 받는 면에 살짝 하이라이트
+        out = [v + (255 - v) * (key - 0.92) * 2.0 for v in out]
+    return tuple(max(0, min(255, int(v))) for v in out)
 
 
 class Scene:
@@ -45,6 +56,7 @@ class Scene:
         self.items = []  # (depth, kind, data)
         self.ground = []  # 땅 판(그림자보다 먼저 그림)
         self.shadows = []
+        self.casters = []  # 그림자를 드리우는 면들(3D 점) → 바닥에 진짜 그림자
         self.layer = self.items
 
     # ---- 도형 ----
@@ -55,9 +67,13 @@ class Scene:
             n = np.cross(pts[1] - pts[0], pts[2] - pts[0]); n = n / (np.linalg.norm(n) + 1e-9)
             if np.dot(n, self.cam.pos - c) < 0:
                 n = -n
-        elif np.dot(n, self.cam.pos - c) <= 0:  # 뒷면은 안 그림
+        elif np.dot(n, self.cam.pos - c) <= 0:  # 뒷면은 안 그림(그래도 그림자는 드리움)
+            if self.layer is self.items and max(p[1] for p in pts) > 0.003:
+                self.casters.append(pts)
             return
-        self.layer.append((self.cam.depth(c), "poly", ([self.cam.proj(p)[0] for p in pts], lit(col, n), outline)))
+        self.layer.append((self.cam.depth(c) - getattr(self, "bias", 0.0), "poly", ([self.cam.proj(p)[0] for p in pts], lit(col, n), outline)))
+        if self.layer is self.items and max(p[1] for p in pts) > 0.003:
+            self.casters.append(pts)
 
     def box(self, x, z, w, d, h, col, y0=0.0, shadow=True, top_col=None):
         if h <= 0.001:
@@ -103,6 +119,35 @@ class Scene:
         pts = [p0 + nvec + [0, y, 0], pe + nvec + [0, y, 0], pe - nvec + [0, y, 0], p0 - nvec + [0, y, 0]]
         self.items.append((self.cam.depth(p0) + 50, "poly", ([self.cam.proj(p)[0] for p in pts], lit(col, np.array([0, 1, 0.])), None)))
 
+    def _cast_shadows(self, im):
+        """빛 방향으로 바닥(y=0)에 비친 진짜 그림자: 작게 그려서 흐리게 → 키워서 덮음(빠름)"""
+        k = 4
+        W, H = im.size
+        pts = np.concatenate([np.array(p) for p in self.casters])
+        cnt = [len(p) for p in self.casters]
+        L = LIGHT
+        tt = np.clip(pts[:, 1], 0, None) / max(0.15, L[1])
+        g = pts - np.outer(tt, L)  # 빛 반대쪽으로 바닥까지
+        g[:, 1] = 0.0
+        cam = self.cam
+        v = g - cam.pos
+        z = np.maximum(v @ cam.f, 0.1)
+        sx = (W / 2 + (v @ cam.r) * cam.focal / z) / k
+        sy = (H / 2 - (v @ cam.u) * cam.focal / z) / k
+        m = Image.new("L", (W // k, H // k), 0)
+        dm = ImageDraw.Draw(m)
+        i = 0
+        for c in cnt:
+            poly = list(zip(sx[i:i + c], sy[i:i + c])); i += c
+            if len(poly) >= 3:
+                dm.polygon(poly, fill=255)
+        # 땅에 닿는 곳은 진하고 멀어질수록 흐린 느낌: 살짝 흐린 것 + 많이 흐린 것 섞기
+        a = m.filter(ImageFilter.GaussianBlur(2.5))
+        b = m.filter(ImageFilter.GaussianBlur(9))
+        mix = Image.blend(b, a, 0.55).resize((W, H), Image.BILINEAR)
+        dark = Image.new("RGB", (W, H), (4, 6, 14))
+        return Image.composite(dark, im.convert("RGB"), mix.point(lambda q: int(q * 0.62)))
+
     # ---- 그리기 ----
     def render(self, bg, ss=1):
         im = bg.copy()
@@ -128,6 +173,8 @@ class Scene:
             else:
                 dark = Image.new("RGB", im.size, (60, 45, 30))
                 im = Image.composite(dark, im, sh.point(lambda v: int(v * 0.55)))
+        if THEME == "dark" and self.casters and SOFT_SHADOW:
+            im = self._cast_shadows(im)
         im = im.convert("RGBA")
         d = ImageDraw.Draw(im)
         for _, kind, data in sorted(self.items, key=lambda it: -it[0]):
@@ -207,6 +254,7 @@ def slab(scene, half_w=3.6, half_d=3.6, thick=1.3, grass=(132, 170, 86), soil=(1
 
 
 THEME = "light"
+SOFT_SHADOW = True
 _DBG = {}
 
 

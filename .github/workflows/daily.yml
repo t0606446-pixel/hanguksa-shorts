@@ -15,7 +15,7 @@ concurrency:
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
 
@@ -51,7 +51,7 @@ jobs:
         run: |
           git config user.name "shorts-bot"
           git config user.email "shorts-bot@users.noreply.github.com"
-          for f in state.json scripts episodes_extra.json; do [ -e "$f" ] && git add "$f"; done
+          for f in state.json state_v2.json scripts scripts_v2 episodes_extra.json; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "daily: $(TZ=Asia/Seoul date +%F)"
           git pull --rebase -X theirs -q || (git rebase --abort; git pull --no-rebase -X ours -q)
           git push

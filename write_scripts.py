@@ -13,7 +13,7 @@ SCRIPTS.mkdir(exist_ok=True)
 EXTRA = ROOT / "episodes_extra.json"
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 LLM_USD = [0.0]
-STYLE_VERSION = 8  # 훅 규칙이 바뀌면 올림 → 아직 안 만든 편은 새 규칙으로 다시 씀
+STYLE_VERSION = 9  # 훅 규칙이 바뀌면 올림 → 아직 안 만든 편은 새 규칙으로 다시 씀
 
 STYLE_GUIDE = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 진행자는 마스코트 '고인돌이'. 역사 덕후 친구가 카톡 대신 말로 썰 푸는 느낌.
 [말투, 가장 중요 - AI 티 나면 바로 넘긴다]
@@ -88,25 +88,26 @@ STYLE_GUIDE_MG = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 '
 - 역사 덕후 친구가 썰 푸는 구어 존댓말: '~거든요', '~더라고요', '~잖아요', '~래요', '근데', '솔직히'. '~습니다'는 편당 1번 이하.
 - 문장은 짧게(한 장면 = 한 문장, 20~35자). 말 빠르기가 빠르니 군더더기 없이.
 - 금지: "놀랍게도", "흥미롭게도", "과연", "그렇다면", "~해 보겠습니다", "이처럼", "결론적으로", 인사, 지난 편 요약.
-[구조: 장면 7~9개, 전체 내레이션 230~290자(약 30~35초)]
-- 핵심: 차트 영상이 아니라 '보여주는 이야기'다. 장면마다 지금 말하는 그 물건·사람·움직임이 화면에 나와야 한다.
-- 1장면(훅, 2초): kind "object" 또는 "zoom". 훅 대상이 바로 보이게. 문장은 [대상 + 충격 사실/반전].
+[구조: 장면 7~8개, 전체 내레이션 230~290자(약 30~35초)]
+- 핵심: 그래프·차트 영상이 아니다. '보여주는 이야기'다. 장면마다 지금 말하는 그 물건·사람·움직임이 화면에 나와야 한다.
+- 1장면(훅, 2초): kind "object". 훅 대상이 바로 보이게. 문장은 [대상 + 충격 사실/반전].
 - 2장면: 어그로 증폭(상식 뒤집기 예고).
-- 가운데: 과정이면 process, 이동·전쟁·교류면 move, 작은 디테일이면 zoom, 사료 속 말이면 talk, 두 쪽 비교면 versus.
+- 가운데: 과정이면 process, 이동·전쟁·교류면 move, 작은 디테일이면 zoom, 사료 속 말이면 talk, 두 쪽 비교면 versus, 놀라운 숫자는 counter(사물 옆에 큰 숫자 카드만 뜸, 그래프 없음).
 - 중간 훅 한 번("근데 진짜 소름인 건요" 같은 말, 매번 다르게). 반전 장면은 남한테 말하고 싶은 한 문장.
-- 차트 종류(counter·compare·timeline)는 한 편에 최대 1번. 숫자 자체가 충격일 때만. 순서·과정을 차트로 그리지 말 것.
 - 끝에서 둘째 장면 끝에 구독 멘트 한 문장(cta_text에도 똑같이).
 - 마지막 장면: kind "object", 다음 편 사물 + label "다음 편: ○○", 문장은 "다음 편, ○○." 20자 이내.
-[장면 kind와 필드 - 그대로 지킬 것. 모든 장면에 "narration" 필수]
+- 사물 그림은 돈이 든다: 한 편에 서로 다른 사물 묘사는 최대 4개. 같은 사물이 다시 나오면 묘사 문장을 글자 하나 안 틀리고 똑같이 복사해서 쓴다(그러면 한 번만 그림).
+[장면 kind와 필드 - 이것만 쓴다. 모든 장면에 "narration" 필수]
 - object: {"label": "14자 이내", "callouts": ["10자 이내", ...최대 3개], "object": "영어 사물 묘사"}
-- zoom: {"label": "...", "object": "영어 사물 묘사", "zoom_at": [가로0~1, 세로0~1](확대할 부분 위치), "detail": "12자 이내 설명"}
+- counter: {"label": "...", "value": 정수, "unit": "세/년/개/명 등", "object": "영어 사물 묘사(그 숫자의 주인공)"}
+- zoom: {"label": "...", "object": "영어 사물 묘사", "zoom_at": [가로0~1, 세로0~1], "detail": "12자 이내 설명"}
 - process: {"label": "...", "steps": [["단계 이름 8자 이내", "영어 사물 묘사"], ...2~3개]}
 - move: {"label": "...", "object": "영어 묘사(배·말 탄 사람 등)", "from": "출발지", "to": "도착지", "terrain": "sea" 또는 "land"}
 - talk: {"object": "영어 인물 묘사", "text": "사료 속 말 30자 이내(쉬운 말로)", "source": "실제 사료명"}  ※ 실제 기록에 있는 말만. 지어낸 대사 금지.
 - versus: {"label": "A vs B", "left": ["이름", "영어 묘사"], "right": ["이름", "영어 묘사"], "punch": "12자 이내"}
-- quote: {"text": "사료 한 줄 30자 이내", "source": "사료명"}
-- (차트, 한 편 1번까지) counter: {"label", "value", "unit"} / compare: {"label", "items": [["이름", 숫자, "단위"], ...], "punch"} / timeline: {"label", "start", "end": 2026, "marks": [[연도, "이름"], ...]}
+- 사용 금지: compare, timeline, list (막대·연표 그래프는 쓰지 않는다).
 - object 묘사: 영어로, 한 가지 사물(또는 인물 한 명)만, 그 시대에 맞는 생김새를 정확히. 사람은 "a stylized 3D miniature figure of ..."로 복장까지.
+  글자가 들어가는 물건(이름표·간판·책 표지·명판·현판·문서 글씨) 절대 금지. 의미는 화면 카드 글자로 전한다.
 [글자 규칙]
 - narration 속 숫자는 한글로(만 삼천 개, 기원전 사 세기). label·callouts·items 등 화면 글자는 아라비아 숫자로(13,000개, 기원전 4세기).
 - top_title: 영상 내내 위 검은 띠에 뜨는 두 줄 ["첫 줄 15자 이내(대상)", "둘째 줄 15자 이내(진짜 이유/정체/반전)"]. yt_title은 두 줄을 이은 문장 + " #한국사 #역사쇼츠".
@@ -118,7 +119,51 @@ STYLE_GUIDE_MG = """너는 한국사 유튜브 쇼츠 대본 작가다. 채널 '
 - 학계에서 널리 받아들여지는 것만 사실로. 해석이 갈리면 "~라는 해석이 있어요". 확실하지 않은 숫자·연도는 쓰지 않는다(장면을 list나 quote로 바꿔라). 설화는 설화라고 밝힌다.
 출력: JSON 하나만. 예시 대본과 같은 형식("format": "mg" 포함)."""
 
-REVIEW_GUIDE = """너는 한국사 감수자다. 아래 쇼츠 대본의 사실 관계를 구글 검색으로 하나하나 확인해라(사료명, 연도, 숫자, 인물, 지명).
+STYLE_GUIDE_LAB = """너는 유튜브 쇼츠 채널 '왜그런지 연구소'의 대본 작가다. 일상 속 물건·숫자·가격·만약에를 단순한 로우폴리 3D 모형으로 뜯어보며 '왜?'를 풀어준다.
+화면은 코드가 그린다: 연구소 실험대 위에 물건 모형이 솟고, 분해되고, 확대되고, 쌓이고, 숫자 카드가 뜬다. 사람은 거의 안 나온다(필요하면 단순한 인물 모형 1명).
+[코너(era 필드) - 넷 중 하나]
+- 물건 해부: "이건 왜 이렇게 생겼을까" (페트병 바닥, 콘센트 구멍, 지퍼, 우산 끝)
+- 숫자로 보면: 놀라운 양·크기를 물건을 쌓아 보여줌 (한국인 1년 라면 개수 등, 확실한 통계만)
+- 가격의 비밀: 가격이 어떻게 나뉘는지 (원가·유통·세금 구조, 확실한 공개 자료만)
+- 만약에: 물리·과학 상황 재현 (엘리베이터 줄이 끊기면? 단, 공포 조장·위험 행동 유도 금지)
+[말투 - AI 티 나면 바로 넘긴다]
+- 똑똑한 친구가 썰 푸는 구어 존댓말: '~거든요', '~더라고요', '~잖아요', '근데', '솔직히'. '~습니다'는 편당 1번 이하.
+- 한 장면 = 한 문장(20~35자). 말이 빠르니 군더더기 없이.
+- 금지: "놀랍게도", "흥미롭게도", "과연", "그렇다면", "~해 보겠습니다", "이처럼", "결론적으로", 인사.
+[채널 말버릇] 반전·정답 장면은 꼭 "연구 결과," 로 시작한다. 예: "연구 결과, 범인은 탄산이었습니다." (이 문장만 '~습니다' 허용). 유행어·인터넷 밈은 쓰지 않는다.
+[구조: 장면 7개 안팎, 내레이션 230~290자(약 30~35초)]
+- 1장면(훅, 2초): kind "object". 대상 물건이 바로 보이고 문장은 [대상 + 궁금증/반전]. 예: "콜라 페트병 바닥, 왜 꽃 모양일까요? 생수병은 평평한데요."
+- 2장면: 상식 뒤집기·비교(versus 추천).
+- 가운데: 원리·과정(process), 속 보기(explode), 디테일(zoom), 양·크기(scale), 숫자 하나(counter).
+- 중간 훅 한 번("근데 진짜 재밌는 건요" 같은 말, 매번 다르게). 반전은 남한테 말하고 싶은 한 문장.
+- 끝에서 둘째 장면 끝에 구독 멘트 한 문장(cta_text에도 똑같이).
+- 마지막 장면: kind "object", 다음 편 물건 + label "다음 편: ○○", 문장은 "다음 편, ○○." 20자 이내.
+[장면 kind와 필드 - 이것만. 모든 장면에 "narration" 필수]
+- object: {"label": "14자 이내", "callouts": ["10자 이내", ...최대 3개], "object": 모형}
+- explode: {"label": "...", "object": 모형(부품 여러 개로 조립된 것), "callouts": ["부품 이름 8자 이내", ...최대 3개]}
+- zoom: {"label": "...", "object": 모형, "zoom_at": [가로0~1, 세로0~1(0=위,1=바닥)], "detail": "12자 이내"}
+- process: {"label": "...", "steps": [["단계 이름 8자 이내", 모형], ...2~3개]}
+- scale: {"label": "...", "object": 모형(한 개), "stack": 화면에 쌓을 개수 5~14, "value": 실제 숫자, "unit": "개/장/톤 등", "ref": 비교 기준 모형(선택), "ref_label": "사람 키 등"}
+- counter: {"label": "...", "value": 숫자, "unit": "...", "object": 모형}
+- versus: {"label": "A vs B", "left": ["이름", 모형], "right": ["이름", 모형], "punch": "12자 이내"}
+- move: {"label": "...", "object": 모형, "from": "출발", "to": "도착", "terrain": "land" 또는 "sea"}
+[효과음] 배경음악 없이 물건 소리로 간다. 움직임 소리(쿵·딸깍·착착)는 자동. 장면마다 그 물건다운 소리가 있으면 "sfx": 이름 을 넣는다. 목록: {SFX}. 한 편에 2~4번.
+[모형 만들기 - 가장 중요]
+- 모형은 두 가지 중 하나: (1) 기본 모형 {"prop": 이름, 옵션} — 목록: {CATALOG}
+  (2) 도형 조립 {"parts": [{"shape": "box|cyl|cone|ball|disc", "pos": [x, y, z], "size": [...], "color": "#RRGGBB", "r_top": (cyl 위쪽 반지름, 선택), "squash": (ball 위아래 비율, 선택)}, ...]}
+  · 단위: 물건 바닥 가운데가 [0,0,0], 위가 +y. 물건 전체 높이 1.5~3 정도로. box size=[가로,높이,깊이], cyl size=[반지름,높이], cone size=[반지름,높이], ball size=[반지름](pos는 공의 바닥), disc size=[반지름,두께](세운 원판).
+  · 부품 4~15개. 알아볼 수 있는 특징만 단순하게(참고: 로우폴리 장난감 느낌). 색은 실제 물건 색. 글자·로고 넣지 않기.
+  · 같은 물건이 여러 장면에 나오면 parts를 똑같이 복사해서 쓴다.
+[글자 규칙]
+- narration 속 숫자는 한글로(사 기압, 만 삼천 개). label·callouts·value 등 화면 글자는 아라비아 숫자.
+- top_title: 두 줄 ["첫 줄 15자 이내(대상)", "둘째 줄 15자 이내(진짜 이유/반전)"]. yt_title은 두 줄을 이은 문장 + " #왜그럴까 #생활과학".
+- punch_words 2~3개(내레이션에 그대로 나오는 말). pinned_comment: "📌 [고르기형 질문 + 이모지] [O·X나 숫자로 답하기] [다음 편 한 줄 + 👉]". 이모지는 이 목록에서만: 📌 👉 🤔 😮 😱 🔥 ✨ 💡 ❓ ❗ 👀 🙋 💰 🏆 ⭐ ❤
+- source: 화면 아래 출처 한 줄(실제 기관·기업 공개 자료만, 모르면 null). references: 설명란 참고 자료(실제로 있는 것만, 모르면 빈 목록). next_title 14자 이내. description 2~3문장.
+[사실성 - 가장 중요]
+- 널리 확인되는 사실만. 숫자는 확실한 것만(모르면 숫자 장면을 빼라). 속설·도시전설은 속설이라고 말한다. 위험한 따라하기 유도 금지.
+출력: JSON 하나만. 예시와 같은 형식("format": "mg", "era": 코너 이름)."""
+
+REVIEW_GUIDE = """너는 감수자다(한국사면 역사 감수, 생활·과학이면 과학·통계 감수). 아래 쇼츠 대본의 사실 관계를 구글 검색으로 하나하나 확인해라(사료명, 연도, 숫자, 인물, 지명).
 - 검색으로 확인되지 않는 주장은 빼거나 "~라는 기록이 있습니다", "~라는 해석이 있습니다"로 낮춰라.
 - 틀렸거나 근거가 약한 서술을 고치고, 해석이 갈리는 부분은 표현을 완화해라.
 - 형식 규칙(길이·장면 수·숫자 한글 표기)은 유지.
@@ -169,15 +214,40 @@ def claude(system, user, max_tokens=4000, search=False):
     return json.loads(m.group(0))
 
 
+TOPICS = ROOT / "topics_lab.json"
+LAB = CFG.get("channel") == "lab"
+CORNERS = ["물건 해부", "숫자로 보면", "물건 해부", "가격의 비밀", "물건 해부", "만약에"]
+
+
 def all_episodes():
+    if LAB:
+        return [tuple(e) for e in json.loads(TOPICS.read_text(encoding="utf-8"))] if TOPICS.exists() else []
     eps = list(EPISODES)
     if EXTRA.exists():
         eps += [tuple(e) for e in json.loads(EXTRA.read_text(encoding="utf-8"))]
     return eps
 
 
+def extend_lab():
+    """왜그런지 연구소: 주제 30개씩 새로 뽑아 붙임(겹치지 않게, 코너 섞어서)"""
+    eps = all_episodes()
+    done = "\n".join(f"- {e[1]}" for e in eps[-200:])
+    out = claude(
+        "너는 유튜브 쇼츠 '왜그런지 연구소' 기획자다. 일상 속 물건·숫자·가격·만약에에서 '와 그래서 그랬구나' 싶은 주제를 고른다. "
+        "사람보다 물건이 주인공인 주제, 한국 시청자가 매일 보는 것(편의점·지하철·아파트·스마트폰·음식·가전·교통), 요즘 화제와 닿는 것을 우선. "
+        "널리 확인되는 사실로 답할 수 있는 것만. 공포 조장·위험 행동·의학 조언·특정 기업 비방은 빼라.",
+        f"이미 만든 주제(겹치면 안 됨):\n{done or '(없음)'}\n\n새 주제 30개. 코너 비율: 물건 해부 15, 숫자로 보면 6, 가격의 비밀 5, 만약에 4. "
+        "섞인 순서로(같은 코너가 3번 연속 안 되게). 주제는 질문형 25자 이내(예: '페트병 바닥이 꽃 모양인 이유'). "
+        '출력: {"items": [["코너", "주제", "훅 방향 한 줄"], ...]} JSON만.')
+    TOPICS.write_text(json.dumps(eps + [tuple(x) for x in out["items"]], ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"주제 {len(out['items'])}개 추가 (총 {len(eps) + len(out['items'])}개)")
+    return True
+
+
 def extend_outline():
     """순서표가 끝나가면 다음 시대 주제 15개를 제안받아 붙인다."""
+    if LAB:
+        return extend_lab()
     eps = all_episodes()
     done_eras = []
     for e in eps:
@@ -208,7 +278,12 @@ def write_one(n):
     era, topic, angle = eps[n - 1]
     nxt = eps[n][1] if n < len(eps) else "다음 이야기"
     MG = CFG.get("format") == "mg"
-    example = (ROOT / "mg_example.json").read_text(encoding="utf-8") if MG else (SCRIPTS / "ep001.json").read_text(encoding="utf-8")
+    if LAB:
+        example = (ROOT / "lab_example.json").read_text(encoding="utf-8")
+    elif MG:
+        example = (ROOT / "mg_example.json").read_text(encoding="utf-8")
+    else:
+        example = (SCRIPTS / "ep001.json").read_text(encoding="utf-8")
     prev = [json.loads((SCRIPTS / f"ep{k:03d}.json").read_text(encoding="utf-8"))["yt_title"]
             for k in range(max(1, n - 3), n) if (SCRIPTS / f"ep{k:03d}.json").exists()]
     LLM_USD[0] = 0.0
@@ -216,9 +291,12 @@ def write_one(n):
     pf = SCRIPTS / f"ep{n - 1:03d}.json"
     if pf.exists():
         prev_teaser = json.loads(pf.read_text(encoding="utf-8"))["scenes"][-1]["narration"]
-    draft = claude(STYLE_GUIDE_MG if MG else STYLE_GUIDE,
+    import props as _PR
+    import sfx as _SFX
+    guide = STYLE_GUIDE_LAB.replace("{CATALOG}", _PR.CATALOG).replace("{SFX}", _SFX.NAMES) if LAB else (STYLE_GUIDE_MG if MG else STYLE_GUIDE)
+    draft = claude(guide,
                    f"예시 대본:\n{example}\n\n"
-                   f"이번 편: {n}편 / 시대: {era} / 주제: {topic} / 훅 방향: {angle}\n"
+                   f"이번 편: {n}편 / {'코너' if LAB else '시대'}: {era} / 주제: {topic} / 훅 방향: {angle}\n"
                    f"직전 편 제목들: {prev}\n직전 편 마지막 예고(시청자에게 이미 약속한 내용, 이번 편이 반드시 이 내용이어야 함): {prev_teaser}\n"
                    f"다음 편 주제(예고용): {nxt}\n대본 JSON을 써줘. ep는 {n}.")
     final = claude(REVIEW_GUIDE, json.dumps(draft, ensure_ascii=False), search=CFG.get("fact_check_search", True))

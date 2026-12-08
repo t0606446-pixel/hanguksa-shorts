@@ -25,8 +25,8 @@ GRASS = (132, 170, 86)
 SOIL = (126, 86, 56)
 PALETTE = [BRONZE, TEAL, TERRA, GOLDC]
 CX, CY = W // 2, 1000
-TITLE_Y = 465
-CARD_Y = 1290  # 큰 카드 위치 (자막 1500보다 위)
+TITLE_Y = 250
+CARD_Y = 1290  # 큰 카드 위치 (자막보다 위)
 
 
 # ---------- 움직임 곡선 ----------
@@ -101,6 +101,7 @@ def arrow(d, p0, p1, u, col=INK, width=8):
 
 
 def card(im, cx, y, text, size, fg=INK, bg=CREAM, pad=26, scale=1.0, anchor="top"):
+    scale = scale * (1 - OUTRO[0])
     if scale <= 0.05 or not text:
         return 0
     f = font(max(10, int(size * scale)), "black")
@@ -108,27 +109,45 @@ def card(im, cx, y, text, size, fg=INK, bg=CREAM, pad=26, scale=1.0, anchor="top
     w, h = tw + pad * 2 * scale, asc + des + pad * scale
     if anchor == "bottom":
         y -= h
+    if cx < -w / 4 or cx > W + w / 4 or y < 120 or y > H - 120:
+        return 0  # 가리키는 대상이 화면 밖이면 그리지 않음
     cx = max(w / 2 + 20, min(W - w / 2 - 20, cx))
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
-    d.rounded_rectangle((cx - w / 2 + 6, y + 8, cx + w / 2 + 6, y + h + 8), radius=int(24 * scale), fill=(90, 70, 50, 90))
-    d.rounded_rectangle((cx - w / 2, y, cx + w / 2, y + h), radius=int(24 * scale), fill=bg + (255,),
-                        outline=shade(INK, 1.4) + (255,), width=3)
-    d.text((cx - tw / 2, y + pad * scale * 0.4), text, font=f, fill=fg)
+    if DARK:  # 알약 모양: 기본은 흰 테두리 남색, 강조는 파랑
+        strong = bg not in (CREAM,)
+        fillc = (74, 124, 255, 255) if strong else (20, 28, 54, 235)
+        d.rounded_rectangle((cx - w / 2, y, cx + w / 2, y + h), radius=int(h / 2), fill=fillc,
+                            outline=(230, 236, 255, 255) if not strong else None, width=3)
+        d.text((cx - tw / 2, y + pad * scale * 0.4), text, font=f, fill=(255, 255, 255, 255))
+    else:
+        d.rounded_rectangle((cx - w / 2 + 6, y + 8, cx + w / 2 + 6, y + h + 8), radius=int(24 * scale), fill=(90, 70, 50, 90))
+        d.rounded_rectangle((cx - w / 2, y, cx + w / 2, y + h), radius=int(24 * scale), fill=bg + (255,),
+                            outline=shade(INK, 1.4) + (255,), width=3)
+        d.text((cx - tw / 2, y + pad * scale * 0.4), text, font=f, fill=fg)
     im.alpha_composite(lay)
     return h
 
 
+TITLE_DELAY = [0.0]
+OUTRO = [0.0]  # 장면 끝 0.4초: 이름표·카드·돋보기·물건이 같이 쏙 사라짐(0→1)
+
+
 def title(im, t, s, col=INK):
-    if not s:
+    t = t - TITLE_DELAY[0]  # 첫 장면은 큰 제목이 사라진 뒤에 나옴
+    if not s or t <= 0 or DARK:  # 어두운 테마는 장면 이름 안 띄움(그림·자막이 주인공)
         return
     a = ease(t / 0.4)
-    f = font(84, "black")
+    f = font(64, "black")
     while f.getlength(s) > W - 80 and f.size > 50:
         f = font(f.size - 4, "black")
     tw = f.getlength(s)
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(lay).text(((W - tw) / 2, TITLE_Y + (1 - a) * 30), s, font=f, fill=col + (int(255 * a),))
+    if DARK:  # 장면 이름은 작은 회색 글자로 (참고 영상처럼 주인공은 그림·자막)
+        f = font(44, "bold"); tw = f.getlength(s)
+        ImageDraw.Draw(lay).text(((W - tw) / 2, TITLE_Y + (1 - a) * 20), s, font=f, fill=(150, 165, 205, int(255 * a)))
+    else:
+        ImageDraw.Draw(lay).text(((W - tw) / 2, TITLE_Y + (1 - a) * 30), s, font=f, fill=col + (int(255 * a),))
     im.alpha_composite(lay)
 
 
@@ -137,45 +156,135 @@ def title(im, t, s, col=INK):
 import engine3d as E3
 
 SS = 2  # 2배로 그려서 줄임(계단 현상 없앰)
+try:
+    import json as _json, pathlib as _pl
+    STAGE = _json.loads((_pl.Path(__file__).parent / "config.json").read_text(encoding="utf-8")).get("stage", "lab")
+except Exception:
+    STAGE = "lab"  # "lab"=연구소 실험대, "slab"=잘라낸 땅
+DARK = STAGE == "void"
+if DARK:
+    CARD_Y = 1170
 AZ = [-40, -24, -52, -32, -46, -20, -36]
 HALF = 3.6
+
+
+def bignum(v):
+    """큰 수는 한국식: 4,900,000,000 → 49억, 130,000 → 13만"""
+    v = float(v)
+    if not v.is_integer() and v < 1000:
+        return f"{v:,.1f}"
+    v = int(v)
+    if v >= 100_000_000:
+        e, m = v // 100_000_000, (v // 10_000) % 10_000
+        return f"{e:,}억" + (f" {m:,}만" if m else "")
+    if v >= 100_000:
+        return f"{v // 10_000:,}만"
+    return f"{v:,}"
+
+
+def lerp(a, b, u):
+    return a + (b - a) * u
+
+
+def shot(sc, t, dur):
+    """장면 종류별 카메라 구도. 물건이 주인공이라 확 다가가고, 돌고, 내려다보고, 올려다본다."""
+    i = sc.get("_i", 0)
+    k = sc.get("kind", "object")
+    u = ease(t / max(0.1, dur))
+    q = ease(t / 0.9)  # 처음 0.9초 안에 빠르게 들어오는 움직임
+    side = -1 if i % 2 else 1
+    base_az = AZ[i % len(AZ)]
+    try:
+        import props as _PR
+        hh = _PR.height_of(sc.get("object")) * HERO_S if sc.get("object") else 3.0
+        ww = _PR.width_of(sc.get("object")) * HERO_S if sc.get("object") else 2.0
+        size_ = max(hh, ww * 1.25)  # 넓적한 물건(그릇 등)도 화면 안에(세로 화면은 가로 폭이 좁음)
+    except Exception:
+        hh, size_ = 3.0, 3.0
+    if k == "object":  # 멀리서 → 확 다가가 클로즈업, 살짝 돌기
+        dmin = max(13.0, 3.7 * size_)
+        return dict(target=(0, lerp(1.0, hh * 0.5, q), 0.4), dist=lerp(dmin + 14, dmin, q) - 1.0 * u, azim=base_az + side * 14 * u, elev=lerp(30, 16, q), fov=30)
+    if k == "explode":  # 낮은 각도에서 크게 돌며 부품을 올려다봄
+        dmin = max(15.0, 3.9 * size_)
+        return dict(target=(0, hh * 0.55, 0.4), dist=lerp(dmin + 4, dmin, u), azim=base_az + side * 45 * u, elev=lerp(18, 8, u), fov=32)
+    if k == "zoom":  # 디테일 쪽으로 쭉 밀고 들어감
+        zy = sc.get("zoom_at", [0.5, 0.4])[1]
+        return dict(target=(-0.8, lerp(1.5, 4.0 * (1 - zy) + 0.3, q), 0.4), dist=lerp(26, 13, u), azim=base_az + side * 8 * u, elev=lerp(28, 14, u), fov=30)
+    if k == "counter":  # 위에서 내려다보다 정면으로
+        dmin = max(15.0, 3.7 * size_)
+        return dict(target=(0, hh * 0.5, 0.4), dist=lerp(dmin + 6, dmin, u), azim=base_az, elev=lerp(55, 20, q), fov=30)
+    if k == "versus":  # 두 물건이 다 보이게: 정면에 가깝게, 살짝 밀고 들어감
+        return dict(target=(0, 1.6, 0.4), dist=lerp(26, 23, u), azim=-8 + side * 6 * u, elev=14, fov=32)
+    if k == "process":  # 단계 전체가 보이게, 살짝 밀며 돌기
+        return dict(target=(0, 1.8, 0.3), dist=lerp(24, 21, u), azim=base_az + side * 10 * u, elev=18, fov=32)
+    if k == "scale":  # 쌓이는 탑을 따라 고개를 듦
+        return dict(target=(0.2, lerp(1.0, 3.2, u), 0.3), dist=lerp(22, 26, u), azim=base_az, elev=lerp(14, 22, u), fov=34)
+    if k == "move":
+        return dict(target=(0, 0.8, 0), dist=26, azim=base_az + side * 20 * u, elev=lerp(48, 32, u), fov=30)
+    return dict(target=(0, 1.0, 0), dist=30.5 - 3.0 * u, azim=base_az + 9 * u, elev=27, fov=30)
 
 
 class Stage:
     """한 장면의 3D 무대: 카메라가 천천히 돌며 다가감"""
 
-    def __init__(self, sc, t, dur, water=False):
+    def __init__(self, sc, t, dur, water=False, cam=None, size=None, bg=None):
         i = sc.get("_i", 0)
-        u = ease(t / max(0.1, dur))
-        az = AZ[i % len(AZ)] + 9 * u
-        dist = 30.5 - 3.0 * u
-        kw = dict(target=(0, 1.0, 0), dist=dist, azim=az, elev=27, fov=30)
-        self.cam = E3.Camera(W * SS, H * SS, **kw)
-        self.cam1 = E3.Camera(W, H, **kw)
+        kw = shot(sc, t, dur)
+        if cam:
+            kw.update(cam)
+        self.W, self.H = size or (W, H)
+        self.bg = bg
+        self.cam = E3.Camera(self.W * SS, self.H * SS, **kw)
+        self.cam1 = E3.Camera(self.W, self.H, **kw)
         self.scene = E3.Scene(self.cam)
-        E3.slab(self.scene, HALF, HALF, seed=i, water=water,
-                grass=[(132, 170, 86), (150, 168, 96), (178, 160, 112)][i % 3])
+        self.t = t
+        if STAGE == "void":
+            E3.THEME = "dark"
+        elif STAGE == "lab":
+            E3.lab(self.scene, HALF, HALF, seed=i, water=water,
+                   side=[(62, 166, 156), (230, 150, 70), (90, 120, 190)][i % 3])
+        else:
+            E3.slab(self.scene, HALF, HALF, seed=i, water=water,
+                    grass=[(132, 170, 86), (150, 168, 96), (178, 160, 112)][i % 3])
 
     def p(self, x, y, z):
         return self.cam1.proj((x, y, z))[0]
 
+    def prop(self, spec, x, z, s=1.0, grow=1.0, y0=0.0, explode=0.0):
+        """모형을 세움. grow(0~1)로 솟아오르듯 커짐. 높이 돌려줌"""
+        import props as PR
+        grow = grow * (1 - 0.92 * OUTRO[0])
+        if grow <= 0.02 or spec is None:
+            return 0.0
+        return PR.draw(self.scene, spec, x, z, s * grow, y0, self.t, explode)
+
     def draw(self):
-        big = self.scene.render(E3.background(W * SS, H * SS))
-        return big.resize((W, H), Image.LANCZOS)
+        bg = self.bg or E3.background(self.W * SS, self.H * SS)
+        if bg.size != (self.W * SS, self.H * SS):
+            bg = bg.resize((self.W * SS, self.H * SS))
+        big = self.scene.render(bg)
+        return big.resize((self.W, self.H), Image.LANCZOS)
+
+
+def on_screen(p, m=60):
+    return m < p[0] < W - m and 200 < p[1] < H - 400
 
 
 def leader(im, p0, p1):
+    if OUTRO[0] > 0.3:
+        return
     d = ImageDraw.Draw(im)
-    d.line((p0, p1), fill=INK, width=4)
+    d.line((p0, p1), fill=(200, 210, 240) if DARK else INK, width=4)
     d.ellipse((p0[0] - 9, p0[1] - 9, p0[0] + 9, p0[1] + 9), fill=TERRA)
+
+
+HERO_S = 1.7
 
 
 def s_object(sc, t, dur, objs):
     st = Stage(sc, t, dur)
-    obj = objs.get("object") or placeholder(sc.get("object", ""))
     rise = back(t / 0.55)
-    hgt = 4.6 * max(0.02, rise)
-    st.scene.sprite(obj, 0, 0.6, hgt)
+    h = st.prop(sc.get("object"), 0, 0.4, HERO_S, max(0.02, min(1.08, rise)))
     im = st.draw()
     title(im, t, sc.get("label", ""))
     for k, c in enumerate(sc.get("callouts", [])[:3]):
@@ -183,106 +292,26 @@ def s_object(sc, t, dur, objs):
         if p <= 0:
             continue
         side = -1 if k % 2 == 0 else 1
-        a = st.p(side * 0.9, 3.2 - k * 0.9, 0.6)
-        b = (a[0] + side * 190, a[1] - 60)
+        a = st.p(side * 0.6, max(0.6, h * (0.85 - 0.28 * k)), 0.4)
+        b = (a[0] + side * 200, a[1] - 50)
+        if not on_screen(a) or not on_screen(b, 20):
+            continue
         leader(im, a, b)
         card(im, b[0] + side * 40, b[1] - 40, c, 52, INK, scale=min(1, p))
     return im
 
 
 def s_counter(sc, t, dur, objs):
+    """숫자 장면: 주인공 모형 + 큰 숫자 카드. 그래프 없음"""
     st = Stage(sc, t, dur)
     u = ease((t - 0.3) / (dur * 0.6))
-    if objs.get("object") is not None:
-        st.scene.sprite(objs["object"], 0, 0.4, 4.0 * max(0.02, back(t / 0.5)))
-    else:
-        n = 9
-        for k in range(n):
-            x, z = -2.0 + 2.0 * (k % 3), -2.0 + 2.0 * (k // 3)
-            h = 0.3 + 2.6 * ease((u * n - k) / 1.5)
-            if k <= u * n + 1:
-                st.scene.box(x, z, 1.0, 1.0, h, PALETTE[k % 4])
+    st.prop(sc.get("object") or objs.get("_hero_spec"), 0, 0.4, HERO_S, max(0.02, min(1.08, back(t / 0.5))))
     im = st.draw()
     title(im, t, sc.get("label", ""))
-    val = f"{int(sc['value'] * u):,}{sc.get('unit', '')}"
+    v_ = sc["value"] * u
+    val = bignum(int(v_) if float(sc["value"]).is_integer() else v_) + sc.get("unit", "")
     pop = 1 + 0.15 * max(0, 1 - abs(t - (0.3 + dur * 0.6)) / 0.25)
     card(im, CX, CARD_Y, val, 112, TERRA, scale=ease((t - 0.2) / 0.3) * pop)
-    return im
-
-
-def s_compare(sc, t, dur, objs):
-    st = Stage(sc, t, dur)
-    items = sc["items"][:3]
-    mx = max(float(v) for _, v, _ in items) or 1
-    n = len(items)
-    dec = sc.get("decimals", 0 if all(float(v).is_integer() for _, v, _ in items) else 1)
-    tops = []
-    for k, (name, val, unit) in enumerate(items):
-        val = float(val)
-        x = -2.0 + 4.0 * (k / max(1, n - 1)) if n > 1 else 0
-        u = back((t - 0.35 - k * 0.7) / 0.6)
-        h = 3.6 * (val / mx) * max(0, u)
-        st.scene.box(x, 0.3, 1.3, 1.3, h, PALETTE[k % 4])
-        tops.append((x, h, u, name, val, unit, k))
-    im = st.draw()
-    title(im, t, sc.get("label", ""))
-    for x, h, u, name, val, unit, k in tops:
-        if u > 0.05:
-            px, py = st.p(x, h, 0.3)
-            card(im, px, py - 190, f"{val * min(1, u):,.{dec}f}{unit}", 66, shade(PALETTE[k % 4], 0.8), scale=min(1, u))
-            card(im, px, py - 100, name, 40, INK, scale=min(1, u))
-    p0 = 0.35 + 0.7 * (n - 1) + 0.7
-    if sc.get("punch") and t > p0:
-        card(im, CX, CARD_Y, sc["punch"], 76, CREAM, bg=TERRA, scale=back((t - p0) / 0.4))
-    return im
-
-
-def s_timeline(sc, t, dur, objs):
-    st = Stage(sc, t, dur)
-    s, e = sc["start"], sc["end"]
-    a0, a1 = (-3.1, 0, 2.2), (3.1, 0, 0.6)
-    u = ease((t - 0.3) / (dur * 0.6))
-    st.scene.path(a0, a1, u, (226, 200, 152), width=0.5)
-    marks = sorted(sc.get("marks", []))
-    shown = []
-    for k, (yr, name) in enumerate(marks):
-        p = (yr - s) / (e - s) if e != s else 0
-        if p > u + 1e-6:
-            continue
-        x, z = a0[0] + (a1[0] - a0[0]) * p, a0[2] + (a1[2] - a0[2]) * p
-        pop = back((u - p) * dur / 0.5) if u < 1 else 1
-        hgt = (1.2 + (k % 2) * 0.7) * max(0.05, pop)
-        col = TERRA if k in (0, len(marks) - 1) else TEAL
-        st.scene.pole_flag(x, z, hgt, shade(SOIL, 0.8), col)
-        shown.append((x, z, hgt, pop, yr, name))
-    im = st.draw()
-    title(im, t, sc.get("label", ""))
-    for x, z, hgt, pop, yr, name in shown:
-        px, py = st.p(x, hgt, z)
-        yt = f"기원전 {-yr}년" if yr < 0 else f"{yr}년"
-        card(im, px, py - 150, name, 50, INK, scale=min(1, pop))
-        card(im, px, py - 72, yt, 34, shade(INK, 1.6), scale=min(1, pop))
-    return im
-
-
-def s_list(sc, t, dur, objs):
-    st = Stage(sc, t, dur)
-    items = sc["items"][:4]
-    n = len(items)
-    tops = []
-    for k, it in enumerate(items):
-        p = back((t - 0.3 - k * (dur * 0.7 / max(1, n))) / 0.35)
-        x = -2.4 + 4.8 * k / max(1, n - 1)
-        z = 0.8 if k % 2 else -0.4
-        if p > 0:
-            st.scene.box(x, z, 1.0, 1.0, 0.8 * p, PALETTE[k % 4])
-            tops.append((x, z, p, it, k))
-    im = st.draw()
-    title(im, t, sc.get("label", ""))
-    for x, z, p, it, k in tops:
-        px, py = st.p(x, 0.8 * p, z)
-        card(im, px, py - 160, f"{k + 1}", 54, CREAM, bg=PALETTE[k % 4], scale=min(1, p))
-        card(im, px, py - 80, it, 42, INK, scale=min(1, p))
     return im
 
 
@@ -291,61 +320,60 @@ def s_process(sc, t, dur, objs):
     steps = sc.get("steps", [])[:3]
     n = max(1, len(steps))
     seg = max(0.6, (dur - 0.4) / n)
-    pos = [(-2.4 + 4.8 * k / max(1, n - 1) if n > 1 else 0, 0.9 if k % 2 else -0.3) for k in range(n)]
+    pos = [(-2.3 + 4.6 * k / max(1, n - 1) if n > 1 else 0, 0.9 if k % 2 else -0.4) for k in range(n)]
     labels = []
     for k, stp in enumerate(steps):
         name = stp[0] if isinstance(stp, list) else str(stp)
-        desc = stp[1] if isinstance(stp, list) and len(stp) > 1 else name
+        spec = stp[1] if isinstance(stp, list) and len(stp) > 1 else name
         p = back((t - 0.25 - k * seg) / 0.45)
         x, z = pos[k]
         if k > 0:
             a = ease((t - 0.25 - k * seg + 0.35) / 0.35)
-            st.scene.path((pos[k - 1][0] + 0.7, 0, pos[k - 1][1]), (x - 0.7, 0, z), a, TERRA, width=0.22)
+            st.scene.path((pos[k - 1][0] + 0.8, 0, pos[k - 1][1]), (x - 0.8, 0, z), a, TERRA, width=0.22)
         if p > 0:
-            st.scene.sprite(objs.get(f"step{k}") or placeholder(desc), x, z, 2.6 * max(0.02, p))
+            st.prop(spec, x, z, 1.35, max(0.02, min(1.08, p)))
             labels.append((x, z, p, f"{k + 1}. {name}"))
     im = st.draw()
     title(im, t, sc.get("label", ""))
+    import props as _PR
     for x, z, p, txt in labels:
-        px, py = st.p(x, 0, z)
-        card(im, px, py + 20, txt, 42, INK, scale=min(1, p))
+        if not on_screen(st.p(x, 0.5, z), 40):
+            continue
+        hh = 1.35 * _PR.height_of(steps[[l[3] for l in labels].index(txt)][1] if isinstance(steps[[l[3] for l in labels].index(txt)], list) else {"prop": "person"})
+        px, py = st.p(x, hh, z)
+        card(im, px, py - 80, txt, 42, INK, scale=min(1, p))
     return im
 
 
 def s_zoom(sc, t, dur, objs):
+    """돋보기: 같은 모형을 카메라 하나 더로 가까이 찍어서 동그랗게 보여줌(진짜 3D 확대)"""
     st = Stage(sc, t, dur)
-    obj = objs.get("object") or placeholder(sc.get("object", ""))
-    hgt = 4.4
-    x0 = -1.0
-    st.scene.sprite(obj, x0, 0.6, hgt * max(0.02, back(t / 0.45)))
+    spec = sc.get("object")
+    h = st.prop(spec, -0.8, 0.4, HERO_S, max(0.02, min(1.08, back(t / 0.45))))
     im = st.draw()
     title(im, t, sc.get("label", ""))
     p = back((t - 0.8) / 0.5)
-    if p > 0:
-        bx, by = st.p(x0, 0, 0.6)
-        tx, ty = st.p(x0, hgt, 0.6)
-        hh = by - ty
-        ww = obj.width * hh / obj.height
-        zx, zy = sc.get("zoom_at", [0.5, 0.4])
-        sx, sy = bx - ww / 2 + ww * zx, ty + hh * zy
-        r_src = max(20, int(obj.height * 0.12))
-        cx0, cy0 = obj.width * zx, obj.height * zy
-        patch = obj.crop((int(cx0 - r_src), int(cy0 - r_src), int(cx0 + r_src), int(cy0 + r_src)))
-        R = int(210 * min(1, p))
+    if p > 0 and h > 0:
+        zy = sc.get("zoom_at", [0.5, 0.4])[1]
+        fy = h * (1 - zy)
+        R = int(210 * min(1, p) * (1 - OUTRO[0]))
         if R > 10:
-            patch = patch.resize((2 * R, 2 * R), Image.LANCZOS)
-            disk = Image.new("RGBA", (2 * R, 2 * R), CREAM + (255,))
-            disk.alpha_composite(patch)
+            close = Stage(sc, t, dur, cam=dict(target=(-0.8, fy, 0.4), dist=6.0, azim=AZ[sc.get("_i", 0) % len(AZ)] + 15, elev=12, fov=26),
+                          size=(2 * R, 2 * R))
+            close.prop(spec, -0.8, 0.4, HERO_S, 1.0)
+            disk = close.draw().convert("RGBA")
             m = Image.new("L", (2 * R, 2 * R), 0)
             ImageDraw.Draw(m).ellipse((0, 0, 2 * R - 1, 2 * R - 1), fill=255)
-            mx, my = CX + 250, 820
+            sx, sy = st.p(-0.8, fy, 0.4)
+            mx, my = CX + 250, 800
             d = ImageDraw.Draw(im)
-            d.line((sx, sy, mx, my), fill=INK, width=4)
-            d.ellipse((sx - 40, sy - 40, sx + 40, sy + 40), outline=INK, width=5)
+            lc = (220, 230, 255) if DARK else INK
+            d.line((sx, sy, mx, my), fill=lc, width=4)
+            d.ellipse((sx - 40, sy - 40, sx + 40, sy + 40), outline=lc, width=5)
             im.paste(disk, (mx - R, my - R), m)
             d = ImageDraw.Draw(im)
-            d.ellipse((mx - R, my - R, mx + R, my + R), outline=INK, width=10)
-            d.line((mx + R * 0.7, my + R * 0.7, mx + R * 1.05, my + R * 1.05), fill=INK, width=22)
+            d.ellipse((mx - R, my - R, mx + R, my + R), outline=(74, 124, 255) if DARK else INK, width=10)
+            d.line((mx + R * 0.7, my + R * 0.7, mx + R * 1.05, my + R * 1.05), fill=lc, width=22)
             card(im, mx, my + R + 30, sc.get("detail", ""), 46, CREAM, bg=TERRA, scale=min(1, p))
     return im
 
@@ -358,21 +386,22 @@ def s_move(sc, t, dur, objs):
     u = ease((t - 0.4) / max(0.5, dur * 0.7))
     st.scene.path(a0, a1, u, TERRA if sc.get("terrain") != "sea" else (230, 240, 245), width=0.14)
     x, z = a0[0] + (a1[0] - a0[0]) * u, a0[2] + (a1[2] - a0[2]) * u
-    st.scene.sprite(objs.get("object") or placeholder(sc.get("object", "")), x, z, 2.4, y0=0.05 + 0.08 * math.sin(t * 5))
+    st.prop(sc.get("object") or {"prop": "boat"}, x, z, 0.9, 1.0, y0=0.05 + 0.06 * math.sin(t * 5))
     im = st.draw()
     title(im, t, sc.get("label", ""))
     for (x, _, z), name in ((a0, sc.get("from", "")), (a1, sc.get("to", ""))):
         px, py = st.p(x, 1.8, z)
-        card(im, px, py - 90, name, 46, INK)
+        if on_screen((px, py + 40), 40):
+            card(im, px, py - 90, name, 46, INK)
     return im
 
 
 def s_talk(sc, t, dur, objs):
     st = Stage(sc, t, dur)
     x0 = -1.2
-    st.scene.sprite(objs.get("object") or placeholder(sc.get("object", "figure")), x0, 0.6, 4.2 * max(0.02, back(t / 0.45)))
+    h = st.prop(sc.get("object") or {"prop": "person"}, x0, 0.6, HERO_S, max(0.02, min(1.08, back(t / 0.45))))
     im = st.draw()
-    hx, hy = st.p(x0 + 0.3, 3.9, 0.6)
+    hx, hy = st.p(x0 + 0.3, max(1.0, h * 0.85), 0.6)
     if t > 0.5:
         txt = sc.get("text", "")
         k = int(len(txt) * ease((t - 0.5) / max(0.3, dur * 0.5)))
@@ -387,17 +416,17 @@ def s_talk(sc, t, dur, objs):
         lines.append(cur)
         bw = max(f.getlength(l) for l in lines) + 70
         bh = len(lines) * 76 + 50
-        bx, by = CX + 20, 540
+        bx_, by = CX + 20, 540
         d = ImageDraw.Draw(im)
-        d.polygon([(bx + 40, by + bh - 4), (bx + 110, by + bh - 4), (hx, hy)], fill=CREAM, outline=INK)
-        d.rounded_rectangle((bx - 10, by, bx - 10 + bw, by + bh), radius=36, fill=CREAM, outline=INK, width=5)
+        d.polygon([(bx_ + 40, by + bh - 4), (bx_ + 110, by + bh - 4), (hx, hy)], fill=CREAM, outline=INK)
+        d.rounded_rectangle((bx_ - 10, by, bx_ - 10 + bw, by + bh), radius=36, fill=CREAM, outline=INK, width=5)
         shown, left = [], k
         for l in lines:
             shown.append(l[:max(0, left)]); left -= len(l) + 1
         for i, l in enumerate(shown):
-            d.text((bx + 25, by + 25 + i * 76), l, font=f, fill=INK)
+            d.text((bx_ + 25, by + 25 + i * 76), l, font=f, fill=INK)
         if k >= len(txt) and sc.get("source"):
-            card(im, bx - 10 + bw / 2, by + bh + 20, "— " + sc["source"], 40, CREAM, bg=SOIL, scale=back((t - 0.5 - dur * 0.5) / 0.3))
+            card(im, bx_ - 10 + bw / 2, by + bh + 20, "— " + sc["source"], 40, CREAM, bg=SOIL, scale=back((t - 0.5 - dur * 0.5) / 0.3))
     return im
 
 
@@ -406,20 +435,21 @@ def s_versus(sc, t, dur, objs):
     pos = {"left": (-1.8, 0.4), "right": (1.8, 0.4)}
     shown = []
     for k, side in enumerate(("left", "right")):
-        name = (sc.get(side) or ["", None])[0]
-        desc = (sc.get(side) or ["", ""])[1] if len(sc.get(side) or []) > 1 else ""
+        v = sc.get(side) or ["", None]
+        name, spec = v[0], (v[1] if len(v) > 1 else None)
         p = back((t - 0.3 - k * 0.6) / 0.5)
         x, z = pos[side]
         if p > 0:
-            st.scene.sprite(objs.get(side) or placeholder(desc or "figure"), x, z, 3.4 * max(0.02, p))
-            shown.append((x, z, p, name))
+            h = st.prop(spec or {"prop": "person"}, x, z, 1.3, max(0.02, min(1.08, p)))
+            shown.append((x, z, p, name, h))
     im = st.draw()
     title(im, t, sc.get("label", ""))
-    for x, z, p, name in shown:
-        px, py = st.p(x, 3.4 * min(1, p), z)
-        card(im, px, py - 90, name, 46, INK, scale=min(1, p))
+    for x, z, p, name, h in shown:
+        px, py = st.p(x, h, z)
+        if on_screen((px, py + 40), 40):  # 물건이 화면 밖이면 이름표도 안 띄움
+            card(im, px, py - 90, name, 46, INK, scale=min(1, p))
     if t > 1.0:
-        vx, vy = st.p(0, 2.0, 0.4)
+        vx, vy = st.p(0, 1.6, 0.4)
         card(im, vx, vy - 40, "VS", 70, CREAM, bg=TERRA, scale=back((t - 1.0) / 0.3))
     if sc.get("punch") and t > 1.8:
         card(im, CX, CARD_Y, sc["punch"], 72, CREAM, bg=TERRA, scale=back((t - 1.8) / 0.4))
@@ -428,41 +458,166 @@ def s_versus(sc, t, dur, objs):
 
 def s_quote(sc, t, dur, objs):
     st = Stage(sc, t, dur)
+    st.prop({"prop": "scroll"}, 0, 0.4, 1.6, max(0.02, min(1.0, back(t / 0.5))))
     im = st.draw()
     d = ImageDraw.Draw(im)
-    u = ease(t / 0.5)
-    w = int(760 * u)
-    top = 640
-    d.rounded_rectangle((CX - w / 2, top, CX + w / 2, top + 420), radius=20, fill=(244, 228, 196), outline=shade(SOIL, 1.1), width=6)
-    for sx in (CX - w / 2, CX + w / 2):
-        d.rounded_rectangle((sx - 26, top - 20, sx + 26, top + 440), radius=24, fill=shade(SOIL, 0.9))
-    if u >= 0.98:
+    if t > 0.5:
         txt = sc.get("text", "")
         k = int(len(txt) * ease((t - 0.5) / max(0.3, dur * 0.55)))
         f = font(56, "black")
         lines, cur = [], ""
         for wd in txt[:k].split(" "):
             cand = (cur + " " + wd).strip()
-            if f.getlength(cand) > 640 and cur:
+            if f.getlength(cand) > 760 and cur:
                 lines.append(cur); cur = wd
             else:
                 cur = cand
         lines.append(cur)
+        top = 560
+        bw = 860
+        d.rounded_rectangle((CX - bw / 2, top, CX + bw / 2, top + 60 + 80 * len(lines)), radius=30, fill=CREAM, outline=INK, width=5)
         for i, ln in enumerate(lines[:4]):
-            d.text((CX - 320, top + 50 + i * 82), ln, font=f, fill=INK)
+            d.text((CX - bw / 2 + 40, top + 30 + i * 80), ln, font=f, fill=INK)
         if k >= len(txt) and sc.get("source"):
-            card(im, CX, top + 450, "— " + sc["source"], 44, CREAM, bg=SOIL, scale=back((t - 0.5 - dur * 0.55) / 0.3))
+            card(im, CX, top + 80 + 80 * len(lines), "— " + sc["source"], 44, CREAM, bg=SOIL, scale=back((t - 0.5 - dur * 0.55) / 0.3))
     return im
 
 
-KINDS = {"process": s_process, "zoom": s_zoom, "move": s_move, "talk": s_talk, "object": s_object,
-         "counter": s_counter, "compare": s_compare, "timeline": s_timeline, "list": s_list,
+def s_explode(sc, t, dur, objs):
+    """분해도: 물건이 서 있다가 부품이 위·옆으로 벌어지며 속이 보임 + 부품 이름표"""
+    st = Stage(sc, t, dur)
+    rise = back(t / 0.5)
+    ex = ease((t - 0.8) / 0.8)
+    h = st.prop(sc.get("object"), 0, 0.4, HERO_S * 0.8, max(0.02, min(1.08, rise)), explode=ex)
+    im = st.draw()
+    title(im, t, sc.get("label", ""))
+    anchors = part_anchors(sc.get("object"), 0, 0.4, HERO_S * 0.8 * max(0.02, min(1.08, rise)), ex)
+    for k, c in enumerate(sc.get("callouts", [])[:3]):
+        if anchors:
+            j = min(len(anchors) - 1, int(round(k * (len(anchors) - 1) / max(1, len(sc.get("callouts", [])[:3]) - 1))))
+            ax, ay, az_ = anchors[j]
+            a = st.p(ax, ay, az_)
+            side = -1 if a[0] > W / 2 else 1
+            side = -side
+            b = (a[0] + side * 200, a[1] - 30)
+            p = back((t - 1.4 - k * 0.45) / 0.35)
+            if p > 0 and on_screen(a) and on_screen(b, 20):
+                leader(im, a, b)
+                card(im, b[0] + side * 40, b[1] - 40, c, 50, INK, scale=min(1, p))
+            continue
+        p = back((t - 1.4 - k * 0.45) / 0.35)
+        if p <= 0:
+            continue
+        side = -1 if k % 2 == 0 else 1
+        a = st.p(side * 0.7, max(0.5, h * (0.9 - 0.3 * k)), 0.4)
+        b = (a[0] + side * 200, a[1] - 40)
+        if not on_screen(a) or not on_screen(b, 20):
+            continue
+        leader(im, a, b)
+        card(im, b[0] + side * 40, b[1] - 40, c, 50, INK, scale=min(1, p))
+    return im
+
+
+def part_anchors(spec, x, z, s, explode):
+    """조립 모형의 부품 가운데 위치(분해 상태 반영), 위→아래 순서. 부품 이름표를 붙이는 데 씀"""
+    import props as PR
+    sp = PR.spec_of(spec)
+    parts = sp.get("parts") if isinstance(sp, dict) else None
+    if not parts:
+        return []
+    pts = []
+    for k, pt in enumerate(parts[:40]):
+        try:
+            px, py, pz = [float(v) for v in (pt.get("pos") or [0, 0, 0])[:3]]
+            sz = [abs(float(v)) for v in (pt.get("size") or [0.5, 0.5, 0.5])]
+            h = sz[1] if pt.get("shape", "box") in ("box", "cyl", "cylinder", "cone") and len(sz) > 1 else (2 * sz[0] if sz else 0.5)
+            if explode:
+                py = py * (1 + 0.35 * explode) + 0.15 * explode
+                px = px * (1 + 1.2 * explode) + (0.35 if k % 2 else -0.35) * explode * (1 if abs(px) < 0.05 else 0)
+            pts.append((x + px * s, (py + h / 2) * s, z + pz * s))
+        except Exception:
+            continue
+    pts.sort(key=lambda p: -p[1])
+    # 높이가 거의 같은 부품은 하나로
+    out = []
+    for p in pts:
+        if not out or abs(out[-1][1] - p[1]) > 0.25 * s:
+            out.append(p)
+    return out
+
+
+def s_scale(sc, t, dur, objs):
+    """크기 비교: 물건이 하나씩 쌓여 탑이 되고, 옆의 기준(사람·집)과 높이 비교 + 큰 숫자"""
+    st = Stage(sc, t, dur)
+    n = int(max(3, min(14, sc.get("stack", 10))))
+    u = ease((t - 0.2) / (dur * 0.7))
+    k_show = int(n * u + 0.999)
+    import props as PR
+    us = 4.2 / max(0.2, n * PR.height_of(sc.get("object")))  # 다 쌓으면 높이 약 4.2가 되게
+    y = 0.0
+    for k in range(k_show):
+        hh = st.prop(sc.get("object"), 0.9, 0.3, us, 1.0, y0=y)
+        y += hh or 0.3
+    ref = sc.get("ref") or {"prop": "person", "color": "navy", "hat": "hair"}
+    rh = st.prop(ref, -1.8, 0.8, 1.2, max(0.02, min(1.0, back(t / 0.4))))
+    im = st.draw()
+    title(im, t, sc.get("label", ""))
+    if sc.get("ref_label"):
+        px, py = st.p(-1.8, rh, 0.8)
+        card(im, px, py - 80, sc["ref_label"], 40, INK)
+    if "value" in sc:
+        card(im, CX, CARD_Y, bignum(sc["value"] * u) + sc.get("unit", ""), 104, TERRA, scale=ease((t - 0.2) / 0.3))
+    return im
+
+
+def scene_sfx(sc, start, dur):
+    """장면 움직임에 맞춘 효과음 시각들 [(초, 이름)]"""
+    k = sc.get("kind", "object")
+    ev = []
+    land = 0.42
+    if k in ("object", "zoom", "counter", "explode", "talk"):
+        ev.append((land, "thud"))
+    if k == "object":
+        ev += [(0.7 + i * 0.55 + 0.15, "click") for i in range(len(sc.get("callouts", [])[:3]))]
+    elif k == "counter":
+        ev += [(0.3, "ticks"), (0.3 + dur * 0.6, "pop")]
+    elif k == "explode":
+        ev += [(0.8, "pop"), (1.0, "clack"), (1.2, "clack")]
+        ev += [(1.4 + i * 0.45 + 0.15, "click") for i in range(len(sc.get("callouts", [])[:3]))]
+    elif k == "zoom":
+        ev += [(0.8, "whoosh"), (1.1, "click")]
+    elif k == "process":
+        n = max(1, len(sc.get("steps", [])[:3]))
+        seg = max(0.6, (dur - 0.4) / n)
+        ev += [(0.25 + i * seg + 0.35, "thud") for i in range(n)]
+        ev += [(0.25 + i * seg - 0.1, "whoosh") for i in range(1, n)]
+    elif k == "scale":
+        n = int(max(3, min(14, sc.get("stack", 10))))
+        prev = 0
+        for j in range(1, 60):
+            t = j * dur / 60
+            c = int(n * ease((t - 0.2) / (dur * 0.7)) + 0.999)
+            if c > prev:
+                ev.append((t, "clack")); prev = c
+    elif k == "versus":
+        ev += [(0.75, "thud"), (1.35, "thud"), (1.0, "pop"), (1.8, "pop")]
+    elif k == "move":
+        ev += [(0.4, "splash" if sc.get("terrain") == "sea" else "whoosh")]
+    if sc.get("sfx"):
+        ev.append((0.5, sc["sfx"]))
+    return [(start + t, nm) for t, nm in ev if t < dur]
+
+
+KINDS = {"explode": s_explode, "scale": s_scale, "process": s_process, "zoom": s_zoom, "move": s_move, "talk": s_talk, "object": s_object,
+         "counter": s_counter,
          "versus": s_versus, "quote": s_quote}
 
 
 def frame(sc, t, dur, objs=None):
     """한 장면의 t초 화면 (RGB). objs: {"object"/"left"/"right"/"stepN": RGBA 그림}"""
     fn = KINDS.get(sc.get("kind"), s_object)
+    TITLE_DELAY[0] = 2.7 if sc.get("_i", 0) == 0 else 0.0
+    OUTRO[0] = ease((t - (dur - 0.45)) / 0.35) if sc.get("_last") is not True else 0.0
     try:
         im = fn(sc, t, dur, objs or {})
     except Exception as e:  # 대본 값이 이상해도 영상이 멈추지 않게

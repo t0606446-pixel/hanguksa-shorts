@@ -11,6 +11,10 @@ XFADE = 0.30
 ROOT = pathlib.Path(__file__).parent
 PLATFORM = "shorts"  # "reels"면 구독 대신 팔로우 버튼
 TITLE_BAND = True  # 상단 검은 띠 고정 제목
+try:
+    BGM_STYLE = json.loads((pathlib.Path(__file__).parent / "config.json").read_text(encoding="utf-8")).get("bgm", "bright")
+except Exception:
+    BGM_STYLE = "bright"
 HOST_MASCOT = False  # 고인돌이(마스코트) 사용 안 함
 
 
@@ -73,6 +77,94 @@ def chunks(text, al, maxlen=9):
         if res[k + 1][1] - res[k][2] < 0.35:
             res[k][2] = res[k + 1][1]
     return res
+
+
+def sentence_caps(text, al, max_line=13):
+    """모션그래픽용 자막: 문장 단위로 끊고, 숫자는 단위와 붙여서, 한 화면 두 줄씩.
+    반환: [(줄 목록[[토큰...], ...], 시작, 끝)]"""
+    from linebreak import split_sentence
+    words, i = [], 0
+    for w in text.split(" "):
+        if w:
+            words.append((w, i, i + len(w)))
+        i += len(w) + 1
+    merged = []
+    NATIVE_NUM = ("한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "몇", "수십", "수백", "수천", "여러")
+    for w in words:  # 숫자+단위 한 덩어리 ('사 기압' → '4기압', '다섯 개의'는 붙여서 같은 줄에)
+        if merged:
+            p = merged[-1]
+            both = p[0] + " " + w[0]
+            if numfmt(both) != numfmt(p[0]) + " " + numfmt(w[0]) or p[0] in NATIVE_NUM:
+                merged[-1] = (both, p[1], w[2]); continue
+        merged.append(w)
+    sents, cur = [], []
+    for w in merged:
+        cur.append(w)
+        if w[0].rstrip()[-1:] in (".", "?", "!"):
+            sents.append(cur); cur = []
+    if cur:
+        sents.append(cur)
+    out = []
+    for s in sents:
+        disp = [numfmt(w[0]).rstrip(".") for w in s]
+        lens = [(d,) for d in disp]
+        total = sum(len(d) for d in disp) + len(disp) - 1
+        if total <= max_line:
+            lines = [list(range(len(s)))]
+        else:
+            cuts = split_sentence(lens, target=min(max_line, max(6, total / max(2, round(total / max_line + 0.49)))), hard_max=max_line + 3, min_len=3)
+            lines = [list(range(a, b)) for a, b in cuts]
+        for k in range(0, len(lines), 2):
+            grp = lines[k:k + 2]
+            idx = [j for ln in grp for j in ln]
+            st = first_time(al, s[idx[0]][1])
+            en = al["end"][min(s[idx[-1]][2] - 1, len(al["end"]) - 1)] + 0.15
+            out.append(([[disp[j] for j in ln] for ln in grp], st, en))
+    for k in range(len(out) - 1):
+        if out[k + 1][1] - out[k][2] < 0.45:
+            out[k] = (out[k][0], out[k][1], out[k + 1][1])
+    return out
+
+
+def mg_caption2(lines, hl_words):
+    """두 줄 자막: 흰 글씨, 강조어만 파랑, 줄 간격 고정, 가운데 정렬"""
+    f = font(74, "black")
+    flat = [t for ln in lines for t in ln]
+
+    def is_hl(tok):
+        core = tok.strip(",.?!~")
+        if any(ch.isdigit() for ch in core):
+            return True
+        return any(w and len(w) >= 2 and w in core for w in hl_words)
+    marks = [is_hl(t) for t in flat]
+    digits = [k for k, t in enumerate(flat) if any(ch.isdigit() for ch in t)]
+    cap_n = 1 if len(flat) <= 4 else 2  # 짧은 자막은 강조 1개만(전부 파래지지 않게)
+    if sum(marks) > cap_n:  # 너무 많으면 숫자 우선, 그다음 긴 낱말 순
+        order = digits + sorted([k for k in range(len(flat)) if marks[k] and k not in digits], key=lambda k: -len(flat[k]))
+        keep = set(order[:cap_n])
+        marks = [k in keep for k in range(len(flat))]
+    if not any(marks) and flat:  # 강조가 하나도 없으면 가장 긴 낱말 하나
+        j = max(range(len(flat)), key=lambda k: len(flat[k].strip(",.?!")))
+        marks[j] = True
+    LH = 96
+    img = Image.new("RGBA", (W, LH * len(lines) + 30), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d, ds = ImageDraw.Draw(img), ImageDraw.Draw(sh)
+    k = 0
+    for li, ln in enumerate(lines):
+        txt = " ".join(ln)
+        x = (W - f.getlength(txt)) / 2
+        y = 10 + li * LH
+        for ti, tok in enumerate(ln):
+            col = (96, 146, 255, 255) if marks[k] else (255, 255, 255, 255)
+            s_ = tok + (" " if ti < len(ln) - 1 else "")
+            ds.text((x + 3, y + 5), s_, font=f, fill=(0, 0, 0, 200))
+            d.text((x, y), s_, font=f, fill=col)
+            x += f.getlength(s_)
+            k += 1
+    out = sh.filter(ImageFilter.GaussianBlur(6))
+    out.alpha_composite(img)
+    return out
 
 
 def scene_timing(script, al, vdur):
@@ -240,6 +332,33 @@ def karaoke_parts(label, cur, words, punch):
     return parts
 
 
+BLUE = (96, 146, 255, 255)
+
+
+def _stage():
+    try:
+        return json.loads((ROOT / "config.json").read_text(encoding="utf-8")).get("stage", "lab")
+    except Exception:
+        return "lab"
+
+
+def mg_caption(l1, l2, words, punch):
+    """흰 글씨 두 줄, 핵심 단어·강조어만 파랑. 그림자만 살짝(어두운 배경용)"""
+    parts = []
+    for ln in (l1, l2):
+        if not ln:
+            continue
+        hp = highlight(ln, words, punch)
+        cols = [(t, BLUE if c in (RED, YELLOW) else (255, 255, 255, 255)) for t, c in hp]
+        parts.append(rich_sprite(cols, 76, "black", stroke=0, shadow=12, maxw=W - 120))
+    h = sum(p.height for p in parts) - 22 * (len(parts) - 1)
+    img = Image.new("RGBA", (W, max(1, h)), (0, 0, 0, 0))
+    y = 0
+    for p in parts:
+        img.alpha_composite(p, ((W - p.width) // 2, y)); y += p.height - 22
+    return img
+
+
 def wrap_title(lines):
     """상단 제목을 말 덩어리대로 2줄(길면 3줄)로 다시 줄바꿈. 한 줄 최대 약 10자."""
     from linebreak import split_sentence
@@ -276,7 +395,7 @@ def title_sprite(lines, hud=None):
 BAND_H = 430  # 상단 검은 띠 높이
 
 
-def band_sprite(lines, tag, accent):
+def band_sprite(lines, tag, accent, light=False, dark=False):
     """요즘 쇼츠 대세: 위쪽 검은 띠 + 2줄 제목(흰 줄 / 색 줄)이 영상 내내 고정"""
     from linebreak import split_sentence
     words = [(w,) for w in " ".join(lines).split()]
@@ -290,11 +409,18 @@ def band_sprite(lines, tag, accent):
             lines = [lines[0], " ".join(w[0] for w in words[cuts[1][0]:])]
     else:
         lines = [" ".join(w[0] for w in words)]
-    img = Image.new("RGBA", (W, BAND_H), (0, 0, 0, 255))
+    img = Image.new("RGBA", (W, BAND_H), (0, 0, 0, 0 if light else 255))
     d = ImageDraw.Draw(img)
     ft = font(38, "bold")
-    d.text((48, 40), "● " + tag, font=ft, fill=(200, 200, 200, 255))
-    cols = [WHITE, accent] if len(lines) == 2 else [accent]
+    if light:  # 검은 띠 없이 배경 위에 바로 (3D 모션그래픽용)
+        ink, terra = ((255, 255, 255, 255), (96, 146, 255, 255)) if dark else ((58, 40, 26, 255), (212, 106, 66, 255))
+        tw = ft.getlength(tag)
+        d.rounded_rectangle((40, 34, 40 + tw + 44, 34 + 58), radius=29, fill=terra)
+        d.text((62, 40), tag, font=ft, fill=(252, 246, 234, 255))
+        accent = terra
+    else:
+        d.text((48, 40), "● " + tag, font=ft, fill=(200, 200, 200, 255))
+    cols = ([(255, 255, 255, 255) if dark else (58, 40, 26, 255), accent] if light else [WHITE, accent]) if len(lines) == 2 else [accent]
     sps = [rich_sprite([(t, cols[k])], 96, "black", stroke=0, shadow=0, maxw=W - 70) for k, t in enumerate(lines)]
     h = sum(s.height for s in sps) + 14 * (len(sps) - 1)
     y = 105 + (BAND_H - 105 - 25 - h) // 2
@@ -677,6 +803,23 @@ def envelope(x, attack=0.03, release=0.35):
     return np.pad(env, (0, len(x) - len(env)), mode="edge")
 
 
+def blend_sfx(obj, env, v_rms):
+    """효과음을 목소리에 녹이기: 목소리 대역 살짝 비우고, 짧은 잔향, 말할 땐 작게·쉴 땐 또렷하게"""
+    if not np.abs(obj).max():
+        return obj
+    x = carve_mid(obj, -5.0)
+    ir_n = int(0.22 * SR)  # 아주 짧은 방 울림(같은 공간에서 난 소리처럼)
+    ir = np.random.default_rng(1).normal(0, 1, ir_n) * np.exp(-np.arange(ir_n) / (0.05 * SR))
+    ir /= np.abs(ir).sum()
+    wet = np.convolve(x, ir)[: len(x)] * 6
+    x = 0.85 * x + 0.15 * wet
+    x = x * (v_rms / 0.1) * 0.6  # 목소리 크기에 비례한 고정 배율(소리 종류별 크기는 sfx.GAIN)
+    g = 0.42 + 0.58 * (1 - env)  # 말하는 중엔 약 -7.5dB 더
+    x = x * g
+    lim = v_rms * 1.6  # 순간 크기가 목소리 봉우리보다 커지지 않게(부드러운 리미터)
+    return lim * np.tanh(x / (lim + 1e-9))
+
+
 def rms(x):
     return float(np.sqrt(np.mean(x ** 2)) + 1e-9)
 
@@ -685,7 +828,11 @@ def mix_audio(voice, total, boundaries, seed, bgm_db, events=None):
     n = int(total * SR)
     v = np.zeros(n); v[:min(n, len(voice))] = voice[:n]
     style = globals().get("BGM_STYLE", "bright")
-    m = bgm_file(total, seed) if style != "old" else None
+    m = None
+    if style == "none":
+        m = np.zeros(n)
+    elif style != "old":
+        m = bgm_file(total, seed)
     if m is None:
         if style == "old":
             m = bgm(total, seed)
@@ -695,13 +842,20 @@ def mix_audio(voice, total, boundaries, seed, bgm_db, events=None):
             talk_sec = max(1.0, speech.sum() / SR)
             m = bgm_bright(total, seed, bpm=int(np.clip(98 + talk_sec / total * 18, 100, 116)))
     m = m[:n] if len(m) >= n else np.pad(m, (0, n - len(m)))
-    m = carve_mid(m)
+    if np.abs(m).max() > 0:
+        m = carve_mid(m)
     ev = events or {}
     fx = np.zeros(n)
     for t0 in ev.get("pops", []):
         _add(fx, sfx_pop(), t0)
     for t0 in ev.get("dings", []):
         _add(fx, sfx_ding(), t0)
+    import sfx as _sfx
+    obj = np.zeros(n)
+    for t0, nm in ev.get("sfx", []):
+        s_ = _sfx.get(nm)
+        if s_ is not None:
+            _add(obj, s_, t0)
     if ev.get("mid") is not None and ev.get("reveal") is not None and ev["reveal"] > ev["mid"]:
         _add(fx, drum_pulse(ev["reveal"] - ev["mid"]), ev["mid"])
         _add(fx, sfx_riser(min(1.2, ev["reveal"] - ev["mid"])), ev["reveal"] - min(1.2, ev["reveal"] - ev["mid"]))
@@ -709,18 +863,19 @@ def mix_audio(voice, total, boundaries, seed, bgm_db, events=None):
     # 목소리 기준으로 음악 크기 맞추기: 말할 때는 목소리보다 18dB 작게, 쉴 때는 11dB 작게
     talk = v[np.abs(v) > 0.02]
     v_rms = rms(talk) if len(talk) else 0.1
-    m = m / rms(m) * v_rms
+    if np.abs(m).max() > 0:
+        m = m / rms(m) * v_rms
     env = envelope(v)
     env = np.clip(env / (np.percentile(env[env > 0], 90) + 1e-9 if (env > 0).any() else 1), 0, 1)
     g_talk, g_gap = 10 ** (-18 / 20), 10 ** (-11 / 20)
     g = g_gap + (g_talk - g_gap) * env
-    out = v * 1.0 + m * g + fx * (0.75 + 0.25 * (1 - env))
+    out = v * 1.0 + m * g + fx * (0.75 + 0.25 * (1 - env)) + blend_sfx(obj, env, v_rms)
     for i, b in enumerate(boundaries):
         w = whoosh(seed=seed + i)
         a = int(max(0, b - 0.3) * SR); e = min(n, a + len(w))
         out[a:e] += w[:e - a]
     tt = np.arange(int(0.7 * SR)) / SR  # 시작 '둥'
-    boom = 0.55 * np.sin(2 * np.pi * (70 - 30 * tt) * tt) * np.exp(-tt * 7)
+    boom = (0.06 if ev.get("sfx") else 0.55) * np.sin(2 * np.pi * (70 - 30 * tt) * tt) * np.exp(-tt * 7)
     out[:len(boom)] += boom[:n]
     fade = int(0.6 * SR)
     out[-fade:] *= np.linspace(1, 0, fade)
@@ -757,13 +912,32 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
     caps = chunks(text, al)
 
     MG = script.get("format") == "mg"  # 모션그래픽 방식: images 자리에 장면별 사물 그림 dict
-    CAP_Y = 1500 if MG else 1330  # 모션그래픽은 판 아래에 자막
+    CAP_Y = 1470 if MG else 1330  # 모션그래픽은 아래쪽 가운데 두 줄 자막
+    mg_caps = []
+    if False:  # (예전 방식: 조각 두 개씩)
+        k = 0
+        while k < len(caps):
+            l1, s0, e0, _ = caps[k]
+            if k + 1 < len(caps) and caps[k + 1][1] - e0 < 0.6 and not l1.rstrip().endswith(("요", "다", "?", "!", ".", "죠", "까")):
+                l2, _, e1, _ = caps[k + 1]
+                mg_caps.append(((l1, l2), s0, e1)); k += 2
+            else:
+                mg_caps.append(((l1, ""), s0, e0)); k += 1
+        for j in range(len(mg_caps) - 1):  # 다음 자막 나올 때까지 유지(깜빡임 방지)
+            (ls, s0, e0) = mg_caps[j]
+            mg_caps[j] = (ls, s0, max(e0, min(mg_caps[j + 1][1], e0 + 0.5)))
     ims = [None] * len(images) if MG else [prep_image(p) for p in images]
     kinds = [(script["ep"] + i) % 4 for i in range(len(ims))]
     words = [w for sc in script["scenes"] for w in str(sc.get("keyword") or "").replace("=", " ").split() if len(w) >= 2]
     punch = [numfmt(p) for p in script.get("punch_words", []) if p]
     cap_cache = {}
     cap_punch = {c[0]: any(p in c[0] for p in punch) for c in caps}
+    if MG:  # 문장 단위 두 줄 자막
+        hlw = list(punch) + words
+        for sc_ in script["scenes"]:
+            for kk in ("label", "detail"):
+                hlw += [x for x in str(sc_.get(kk) or "").replace(":", " ").split() if len(x) >= 2 and x not in ("다음", "편", "vs", "보면")]
+        sent = sentence_caps(text, al)
 
     def cap_sprite(label, cur):
         key = (label, cur)
@@ -788,7 +962,7 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
     title0 = title_sprite([numfmt(x) for x in title_lines], numfmt(script["scenes"][0].get("hud") or script["era"]))
     accents = [(255, 222, 0, 255), (90, 255, 110, 255), (255, 90, 170, 255)]
     ep_no = int(script.get("ep", 0))
-    band = band_sprite([numfmt(x) for x in title_lines], f"{series_name}  EP.{ep_no}", accents[ep_no % 2]) if TITLE_BAND else None
+    band = band_sprite([numfmt(x) for x in title_lines], f"{series_name}  EP.{ep_no}", accents[ep_no % 2], light=MG, dark=MG and _stage() == "void") if TITLE_BAND else None
     src_sp = None
     if script.get("source"):
         src_sp = rich_sprite([(script["source"], (230, 230, 230, 200))], 36, "bold", stroke=3, shadow=6)
@@ -816,7 +990,7 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
         if MG:
             import mg
             dsc = ends[i] - starts[i] + XFADE
-            return mg.frame(dict(script["scenes"][i], _i=i), lt, dsc, images[i] or {})
+            return mg.frame(dict(script["scenes"][i], _i=i, _last=(i == len(script["scenes"]) - 1)), lt, dsc, images[i] or {})
         if clips[i]:
             if i not in readers:
                 readers[i] = ClipReader(clips[i])
@@ -857,7 +1031,15 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
         img = img.convert("RGBA")
         # 아래쪽 살짝 어둡게 (자막 가독성)
         img.alpha_composite(GRAD)
-        if band is not None:  # 상단 띠 고정 제목 + 띠 바로 아래 작은 시간·장소
+        if band is not None and MG:  # 모션그래픽: 제목은 처음 2.5초만 보이고 사라짐
+            a_ = min(1.0, max(0.0, (2.6 - t) / 0.4))
+            if a_ > 0:
+                b_ = band if a_ >= 1 else band.copy()
+                if a_ < 1:
+                    b_.putalpha(b_.getchannel("A").point(lambda v: int(v * a_)))
+                img.alpha_composite(b_, (0, int(-40 * (1 - a_))))
+            fade = 0.0
+        elif band is not None:  # 상단 띠 고정 제목 + 띠 바로 아래 작은 시간·장소
             img.alpha_composite(band, (0, 0))
             hs = small_huds[i]
             hs2 = hs.resize((int(hs.width * 0.8), int(hs.height * 0.8)), Image.LANCZOS)
@@ -876,7 +1058,10 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
             hs = small_huds[i]
             img.alpha_composite(hs, ((W - hs.width) // 2, 150))
         if src_sp is not None and i >= 2 and i <= 4:  # 사실 근거 장면에 출처 표기
-            img.alpha_composite(src_sp, (W - src_sp.width - 40, H - 230))
+            if MG:
+                img.alpha_composite(src_sp, ((W - src_sp.width) // 2, CAP_Y - 150))
+            else:
+                img.alpha_composite(src_sp, (W - src_sp.width - 40, H - 230))
         if next_sp is not None and i == len(starts) - 1:  # 마지막 장면: 다음 편 카드가 아래에서 쏙
             lt = t - starts[i]
             if lt > 0.3:
@@ -916,6 +1101,20 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
                     if a < 1:
                         layer.putalpha(layer.getchannel("A").point(lambda v: int(v * max(0, a))))
                     img.alpha_composite(layer)
+        if MG:  # 두 줄 문장 자막: 흰 글씨 + 핵심 단어만 파랑 (참고 릴스 스타일)
+            for lines_, s0, e0 in sent:
+                if s0 <= t < e0:
+                    key = tuple(tuple(x) for x in lines_)
+                    if key not in cap_cache:
+                        cap_cache[key] = mg_caption2(lines_, hlw)
+                    sp = cap_cache[key]
+                    lt = t - s0
+                    if lt < 0.12:
+                        a_ = lt / 0.12
+                        sp = sp.copy(); sp.putalpha(sp.getchannel("A").point(lambda v: int(v * a_)))
+                    img.alpha_composite(sp, ((W - sp.width) // 2, CAP_Y - sp.height // 2 + int(10 * max(0, 1 - lt / 0.12))))
+                    break
+            return img.convert("RGB")
         # 자막 (노래방식: 지금 말하는 단어 강조 + 큰 숫자 카운트업)
         for label, s0, e0, wt in caps:
             if s0 <= t < e0:
@@ -947,6 +1146,10 @@ def render(script, images, voice_wav, al, out_path, series_name="한국사 한 �
     events = {"pops": [c[1] for c in caps if cap_punch[c[0]]],
               "dings": [cta_span[0] + 0.85, cta_span[0] + 1.55] if cta_span else [],
               "mid": starts[3] if len(starts) > 4 else None, "reveal": starts[4] if len(starts) > 4 else None}
+    if MG:  # 사물 효과음
+        import mg as _mg
+        events["sfx"] = [e for i, sc in enumerate(script["scenes"])
+                         for e in _mg.scene_sfx(sc, starts[i], ends[i] - starts[i] + XFADE)]
     write_wav(mixwav, mix_audio(voice, total, starts[1:], script["ep"], bgm_db, events))
     mixwav = loudnorm(mixwav)
     tmp = out_path.with_name(out_path.stem + ".partial.mp4")

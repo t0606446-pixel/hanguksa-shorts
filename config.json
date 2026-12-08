@@ -1,5 +1,5 @@
 {
-  "series_name": "미니어처 한국사",
+  "series_name": "왜그런지 연구소",
   "timezone": "Asia/Seoul",
   "publish_slots": [
     "07:40",
@@ -33,11 +33,11 @@
     "contains_synthetic_media": true,
     "made_for_kids": false,
     "base_tags": [
-      "한국사",
-      "역사",
+      "왜그럴까",
+      "생활과학",
+      "지식",
       "쇼츠",
-      "역사쇼츠",
-      "한국사공부"
+      "왜그런지연구소"
     ]
   },
   "bgm_volume_db": -24,
@@ -60,13 +60,19 @@
       "1080p": 0.11
     },
     "text_usd_per_m_in": 2.0,
-    "text_usd_per_m_out": 12.0
+    "text_usd_per_m_out": 12.0,
+    "object_usd": 0.039
   },
   "fact_check_search": true,
   "monthly_budget_krw": 160000,
-  "signature_outro": "미니어처 한국사, 다음 장면에서 만나요.",
+  "signature_outro": "왜그런지 연구소, 다음 실험에서 만나요.",
   "make_reels": false,
   "format": "mg",
-  "scripts_dir": "scripts_v2",
-  "state_file": "state_v2.json"
+  "scripts_dir": "scripts_lab",
+  "state_file": "state_lab.json",
+  "object_model": "gemini-2.5-flash-image",
+  "max_objects": 0,
+  "stage": "void",
+  "channel": "lab",
+  "bgm": "none"
 }

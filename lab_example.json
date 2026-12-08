@@ -1,0 +1,1200 @@
+{
+ "ep": 1,
+ "format": "mg",
+ "era": "물건 해부",
+ "yt_title": "콜라 페트병 바닥이 꽃 모양인 진짜 이유 #왜그럴까 #생활과학",
+ "top_title": [
+  "콜라 페트병 바닥이",
+  "꽃 모양인 진짜 이유"
+ ],
+ "description": "생수병은 바닥이 평평한데 탄산음료 병만 꽃 모양이에요. 범인은 탄산의 압력. 병 바닥이 왜 이렇게 생겼는지 3D로 뜯어봤어요.",
+ "tags": [
+  "페트병",
+  "탄산음료",
+  "생활과학",
+  "왜그럴까"
+ ],
+ "punch_words": [
+  "꽃 모양",
+  "4기압",
+  "볼록"
+ ],
+ "pinned_comment": "📌 님들은 이거 알고 있었다 vs 처음 앎 🤔 O / X 로 ㄱㄱ! 다음 편은 라면이 꼬불꼬불한 이유 👉",
+ "source": null,
+ "references": [],
+ "next_title": "라면이 꼬불꼬불한 이유",
+ "cta_text": "이런 거 더 궁금하면 구독해 두세요.",
+ "scenes": [
+  {
+   "kind": "object",
+   "narration": "콜라 페트병 바닥, 왜 꽃 모양일까요? 생수병은 평평한데요.",
+   "label": "탄산음료 페트병",
+   "callouts": [
+    "바닥이 꽃 모양",
+    "발 5개"
+   ],
+   "object": {
+    "parts": [
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.18,
+       0
+      ],
+      "size": [
+       0.44,
+       0.12
+      ],
+      "r_top": 0.46,
+      "color": "#BFE3F0"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.3,
+       0
+      ],
+      "size": [
+       0.46,
+       1.25
+      ],
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.85,
+       0
+      ],
+      "size": [
+       0.47,
+       0.42
+      ],
+      "color": "#E5483B"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       1.55,
+       0
+      ],
+      "size": [
+       0.46,
+       0.5
+      ],
+      "r_top": 0.2,
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       2.05,
+       0
+      ],
+      "size": [
+       0.17,
+       0.22
+      ],
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       2.2,
+       0
+      ],
+      "size": [
+       0.23,
+       0.04
+      ],
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       2.24,
+       0
+      ],
+      "size": [
+       0.2,
+       0.2
+      ],
+      "color": "#2F6FD0"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.25,
+       0,
+       0.0
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.077,
+       0,
+       0.238
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       -0.202,
+       0,
+       0.147
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       -0.202,
+       0,
+       -0.147
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.077,
+       0,
+       -0.238
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     }
+    ]
+   },
+   "sfx": "fizz"
+  },
+  {
+   "kind": "versus",
+   "narration": "같은 페트병인데 탄산 들어간 병만 이렇게 생겼거든요.",
+   "label": "생수병 vs 탄산병",
+   "left": [
+    "생수병",
+    {
+     "parts": [
+      {
+       "shape": "cyl",
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.45,
+        1.65
+       ],
+       "color": "#CFEAF5"
+      },
+      {
+       "shape": "cyl",
+       "pos": [
+        0,
+        1.65,
+        0
+       ],
+       "size": [
+        0.45,
+        0.45
+       ],
+       "r_top": 0.16,
+       "color": "#CFEAF5"
+      },
+      {
+       "shape": "cyl",
+       "pos": [
+        0,
+        2.1,
+        0
+       ],
+       "size": [
+        0.16,
+        0.25
+       ],
+       "color": "#CFEAF5"
+      },
+      {
+       "shape": "cyl",
+       "pos": [
+        0,
+        2.35,
+        0
+       ],
+       "size": [
+        0.19,
+        0.2
+       ],
+       "color": "#FFFFFF"
+      },
+      {
+       "shape": "cyl",
+       "pos": [
+        0,
+        0.8,
+        0
+       ],
+       "size": [
+        0.46,
+        0.4
+       ],
+       "color": "#3BA7E0"
+      }
+     ]
+    }
+   ],
+   "right": [
+    "탄산병",
+    {
+     "parts": [
+      {
+       "shape": "cyl",
+       "pos": [
+        0,
+        0.18,
+        0
+       ],
+       "size": [
+        0.44,
+        0.12
+       ],
+       "r_top": 0.46,
+       "color": "#BFE3F0"
+      },
+      {
+       "shape": "cyl",
+       "pos": [
+        0,
+        0.3,
+        0
+       ],
+       "size": [
+        0.46,
+        1.25
+       ],
+       "color": "#C8E8F4"
+      },
+      {
+       "shape": "cyl",
+       "pos": [
+        0,
+        0.85,
+        0
+       ],
+       "size": [
+        0.47,
+        0.42
+       ],
+       "color": "#E5483B"
+      },
+      {
+       "shape": "cyl",
+       "pos": [
+        0,
+        1.55,
+        0
+       ],
+       "size": [
+        0.46,
+        0.5
+       ],
+       "r_top": 0.2,
+       "color": "#C8E8F4"
+      },
+      {
+       "shape": "cyl",
+       "pos": [
+        0,
+        2.05,
+        0
+       ],
+       "size": [
+        0.17,
+        0.22
+       ],
+       "color": "#C8E8F4"
+      },
+      {
+       "shape": "cyl",
+       "pos": [
+        0,
+        2.2,
+        0
+       ],
+       "size": [
+        0.23,
+        0.04
+       ],
+       "color": "#C8E8F4"
+      },
+      {
+       "shape": "cyl",
+       "pos": [
+        0,
+        2.24,
+        0
+       ],
+       "size": [
+        0.2,
+        0.2
+       ],
+       "color": "#2F6FD0"
+      },
+      {
+       "shape": "ball",
+       "pos": [
+        0.25,
+        0,
+        0.0
+       ],
+       "size": [
+        0.17
+       ],
+       "squash": 1.2,
+       "color": "#B4DDEB"
+      },
+      {
+       "shape": "ball",
+       "pos": [
+        0.077,
+        0,
+        0.238
+       ],
+       "size": [
+        0.17
+       ],
+       "squash": 1.2,
+       "color": "#B4DDEB"
+      },
+      {
+       "shape": "ball",
+       "pos": [
+        -0.202,
+        0,
+        0.147
+       ],
+       "size": [
+        0.17
+       ],
+       "squash": 1.2,
+       "color": "#B4DDEB"
+      },
+      {
+       "shape": "ball",
+       "pos": [
+        -0.202,
+        0,
+        -0.147
+       ],
+       "size": [
+        0.17
+       ],
+       "squash": 1.2,
+       "color": "#B4DDEB"
+      },
+      {
+       "shape": "ball",
+       "pos": [
+        0.077,
+        0,
+        -0.238
+       ],
+       "size": [
+        0.17
+       ],
+       "squash": 1.2,
+       "color": "#B4DDEB"
+      }
+     ]
+    }
+   ],
+   "punch": "탄산만 꽃 바닥"
+  },
+  {
+   "kind": "counter",
+   "narration": "연구 결과, 범인은 탄산이었습니다. 병 안 압력이 최대 사 기압 정도까지 올라가요.",
+   "label": "탄산병 속 압력",
+   "value": 4,
+   "unit": "기압",
+   "object": {
+    "parts": [
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.18,
+       0
+      ],
+      "size": [
+       0.44,
+       0.12
+      ],
+      "r_top": 0.46,
+      "color": "#BFE3F0"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.3,
+       0
+      ],
+      "size": [
+       0.46,
+       1.25
+      ],
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.85,
+       0
+      ],
+      "size": [
+       0.47,
+       0.42
+      ],
+      "color": "#E5483B"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       1.55,
+       0
+      ],
+      "size": [
+       0.46,
+       0.5
+      ],
+      "r_top": 0.2,
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       2.05,
+       0
+      ],
+      "size": [
+       0.17,
+       0.22
+      ],
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       2.2,
+       0
+      ],
+      "size": [
+       0.23,
+       0.04
+      ],
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       2.24,
+       0
+      ],
+      "size": [
+       0.2,
+       0.2
+      ],
+      "color": "#2F6FD0"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.25,
+       0,
+       0.0
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.077,
+       0,
+       0.238
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       -0.202,
+       0,
+       0.147
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       -0.202,
+       0,
+       -0.147
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.077,
+       0,
+       -0.238
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     }
+    ]
+   },
+   "sfx": "pop"
+  },
+  {
+   "kind": "process",
+   "narration": "근데 진짜 재밌는 건요, 바닥이 평평하면 이 압력에 볼록하게 밀려 나와서 병이 못 서요.",
+   "label": "평평한 바닥이면",
+   "steps": [
+    [
+     "평평한 바닥",
+     {
+      "parts": [
+       {
+        "shape": "cyl",
+        "pos": [
+         0,
+         0,
+         0
+        ],
+        "size": [
+         0.45,
+         1.65
+        ],
+        "color": "#CFEAF5"
+       },
+       {
+        "shape": "cyl",
+        "pos": [
+         0,
+         1.65,
+         0
+        ],
+        "size": [
+         0.45,
+         0.45
+        ],
+        "r_top": 0.16,
+        "color": "#CFEAF5"
+       },
+       {
+        "shape": "cyl",
+        "pos": [
+         0,
+         2.1,
+         0
+        ],
+        "size": [
+         0.16,
+         0.25
+        ],
+        "color": "#CFEAF5"
+       },
+       {
+        "shape": "cyl",
+        "pos": [
+         0,
+         2.35,
+         0
+        ],
+        "size": [
+         0.19,
+         0.2
+        ],
+        "color": "#FFFFFF"
+       },
+       {
+        "shape": "cyl",
+        "pos": [
+         0,
+         0.8,
+         0
+        ],
+        "size": [
+         0.46,
+         0.4
+        ],
+        "color": "#3BA7E0"
+       }
+      ]
+     }
+    ],
+    [
+     "볼록해짐",
+     {
+      "parts": [
+       {
+        "shape": "ball",
+        "pos": [
+         0,
+         0,
+         0
+        ],
+        "size": [
+         0.45
+        ],
+        "squash": 0.5,
+        "color": "#BFE3F0"
+       },
+       {
+        "shape": "cyl",
+        "pos": [
+         0,
+         0.35,
+         0
+        ],
+        "size": [
+         0.45,
+         1.3
+        ],
+        "color": "#BFE3F0"
+       },
+       {
+        "shape": "cyl",
+        "pos": [
+         0,
+         1.65,
+         0
+        ],
+        "size": [
+         0.45,
+         0.45
+        ],
+        "r_top": 0.16,
+        "color": "#BFE3F0"
+       },
+       {
+        "shape": "cyl",
+        "pos": [
+         0,
+         2.1,
+         0
+        ],
+        "size": [
+         0.16,
+         0.25
+        ],
+        "color": "#BFE3F0"
+       },
+       {
+        "shape": "cyl",
+        "pos": [
+         0,
+         2.35,
+         0
+        ],
+        "size": [
+         0.19,
+         0.2
+        ],
+        "color": "#2F6FD0"
+       },
+       {
+        "shape": "cyl",
+        "pos": [
+         0,
+         0.9,
+         0
+        ],
+        "size": [
+         0.46,
+         0.4
+        ],
+        "color": "#E84A3C"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "kind": "zoom",
+   "narration": "그래서 바닥을 다섯 개의 발로 나눠서, 힘을 골고루 나눠 버티게 만든 거예요.",
+   "label": "바닥을 보면",
+   "object": {
+    "parts": [
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.18,
+       0
+      ],
+      "size": [
+       0.44,
+       0.12
+      ],
+      "r_top": 0.46,
+      "color": "#BFE3F0"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.3,
+       0
+      ],
+      "size": [
+       0.46,
+       1.25
+      ],
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.85,
+       0
+      ],
+      "size": [
+       0.47,
+       0.42
+      ],
+      "color": "#E5483B"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       1.55,
+       0
+      ],
+      "size": [
+       0.46,
+       0.5
+      ],
+      "r_top": 0.2,
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       2.05,
+       0
+      ],
+      "size": [
+       0.17,
+       0.22
+      ],
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       2.2,
+       0
+      ],
+      "size": [
+       0.23,
+       0.04
+      ],
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       2.24,
+       0
+      ],
+      "size": [
+       0.2,
+       0.2
+      ],
+      "color": "#2F6FD0"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.25,
+       0,
+       0.0
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.077,
+       0,
+       0.238
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       -0.202,
+       0,
+       0.147
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       -0.202,
+       0,
+       -0.147
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.077,
+       0,
+       -0.238
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     }
+    ]
+   },
+   "zoom_at": [
+    0.5,
+    0.95
+   ],
+   "detail": "발 5개로 힘 분산"
+  },
+  {
+   "kind": "explode",
+   "narration": "모양 하나에도 다 이유가 있죠. 이런 거 더 궁금하면 구독해 두세요.",
+   "label": "뜯어보면",
+   "object": {
+    "parts": [
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.18,
+       0
+      ],
+      "size": [
+       0.44,
+       0.12
+      ],
+      "r_top": 0.46,
+      "color": "#BFE3F0"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.3,
+       0
+      ],
+      "size": [
+       0.46,
+       1.25
+      ],
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.85,
+       0
+      ],
+      "size": [
+       0.47,
+       0.42
+      ],
+      "color": "#E5483B"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       1.55,
+       0
+      ],
+      "size": [
+       0.46,
+       0.5
+      ],
+      "r_top": 0.2,
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       2.05,
+       0
+      ],
+      "size": [
+       0.17,
+       0.22
+      ],
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       2.2,
+       0
+      ],
+      "size": [
+       0.23,
+       0.04
+      ],
+      "color": "#C8E8F4"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       2.24,
+       0
+      ],
+      "size": [
+       0.2,
+       0.2
+      ],
+      "color": "#2F6FD0"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.25,
+       0,
+       0.0
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.077,
+       0,
+       0.238
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       -0.202,
+       0,
+       0.147
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       -0.202,
+       0,
+       -0.147
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.077,
+       0,
+       -0.238
+      ],
+      "size": [
+       0.17
+      ],
+      "squash": 1.2,
+      "color": "#B4DDEB"
+     }
+    ]
+   },
+   "callouts": [
+    "뚜껑",
+    "몸통",
+    "꽃 모양 바닥"
+   ]
+  },
+  {
+   "kind": "object",
+   "narration": "다음 편, 라면은 왜 꼬불꼬불할까.",
+   "label": "다음 편: 라면",
+   "object": {
+    "parts": [
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "size": [
+       0.7,
+       0.5
+      ],
+      "r_top": 1.0,
+      "color": "#FFFFFF"
+     },
+     {
+      "shape": "cyl",
+      "pos": [
+       0,
+       0.5,
+       0
+      ],
+      "size": [
+       0.95,
+       0.08
+      ],
+      "color": "#E9B949"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       -0.3,
+       0.45,
+       0.1
+      ],
+      "size": [
+       0.22
+      ],
+      "squash": 0.5,
+      "color": "#F2C94C"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.25,
+       0.45,
+       -0.15
+      ],
+      "size": [
+       0.22
+      ],
+      "squash": 0.5,
+      "color": "#F2C94C"
+     },
+     {
+      "shape": "ball",
+      "pos": [
+       0.05,
+       0.45,
+       0.3
+      ],
+      "size": [
+       0.2
+      ],
+      "squash": 0.5,
+      "color": "#F2C94C"
+     }
+    ]
+   }
+  }
+ ]
+}

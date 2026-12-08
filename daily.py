@@ -28,12 +28,12 @@ def save_state(s):
 
 
 CTA_LINES = [
-    "고조선부터 차례대로 쌓아가는 중이니까, 다음 이야기 놓치기 싫으면 구독해 두세요.",
-    "여기까지 재밌으셨다면 좋아요 한 번 눌러주세요. 다음 편 만드는 데 큰 힘이 됩니다.",
-    "역사 순서대로 하나씩 올라가고 있어요. 구독해 두시면 다음 장면이 바로 이어집니다.",
-    "이런 이야기 좋아하신다면 좋아요, 궁금한 인물이 있다면 댓글로 남겨주세요.",
-    "구독 눌러두시면, 반만년 역사를 처음부터 같이 걸어갈 수 있어요.",
-    "재밌게 보셨다면 좋아요와 구독, 그게 다음 편을 만드는 힘이 됩니다.",
+    "이런 거 더 궁금하면 구독해 두세요. 매일 하나씩 뜯어봐요.",
+    "재밌었으면 좋아요 한 번만요. 다음 실험 만드는 힘이 돼요.",
+    "주변에 이거 모르는 친구 있으면 보내 주세요.",
+    "궁금한 물건 있으면 댓글로 남겨 주세요. 다음에 뜯어볼게요.",
+    "구독해 두시면 세상 모든 '왜?'를 하나씩 풀어 드려요.",
+    "좋아요랑 구독, 그게 다음 편 만드는 힘이에요.",
 ]
 
 
@@ -115,7 +115,10 @@ def build(ep, mock=False):
 
 
 def build_mg(script, ep, wd, al, mock):
-    """모션그래픽 방식: AI는 사물 그림만, 나머지는 코드가 그림"""
+    """모션그래픽 방식: 사물도 코드로 만든 3D 모형(max_objects=0이면 그림 비용 0원)"""
+    if not CFG.get("max_objects", 0):
+        hero = next((sc.get("object") for sc in script["scenes"] if sc.get("object")), None)
+        return _render_mg(script, ep, [{"_hero_spec": hero} for _ in script["scenes"]], al)
     from concurrent.futures import ThreadPoolExecutor
     from assets import make_object
     from PIL import Image as _Im
@@ -131,13 +134,26 @@ def build_mg(script, ep, wd, al, mock):
             if isinstance(v, list) and len(v) > 1 and v[1]:
                 jobs[(i, side)] = v[1]
     objs = [dict() for _ in script["scenes"]]
+    # 비용 줄이기: 같은 묘사는 한 번만, 한 편에 최대 max_objects장. 넘치면 대표(첫) 사물로 대신함
+    cap = CFG.get("max_objects", 5)
+    uniq = []
+    for k, desc in jobs.items():
+        if desc not in uniq and len(uniq) < cap:
+            uniq.append(desc)
     with ThreadPoolExecutor(3) as ex:
-        futs = {k: ex.submit(make_object, desc, wd / f"obj{k[0] + 1:02d}_{k[1]}.png", mock) for k, desc in jobs.items()}
-        for (i, key), f in futs.items():
-            p = f.result()
-            if p:
-                objs[i][key] = _Im.open(p).convert("RGBA")
-    print(f"  사물 그림 {len(jobs)}장 완료")
+        futs = {desc: ex.submit(make_object, desc, wd / f"obj{j + 1:02d}.png", mock) for j, desc in enumerate(uniq)}
+        made = {desc: (_Im.open(f.result()).convert("RGBA") if f.result() else None) for desc, f in futs.items()}
+    hero = made.get(uniq[0]) if uniq else None
+    for (i, key), desc in jobs.items():
+        objs[i][key] = made.get(desc) or hero
+    for o in objs:
+        o["_hero"] = hero
+    print(f"  사물 그림 {len(uniq)}장 완료 (장면 {len(jobs)}곳에 사용)")
+    return _render_mg(script, ep, objs, al)
+
+
+def _render_mg(script, ep, objs, al):
+    wd = WORK / f"ep{ep:03d}"
     OUT.mkdir(exist_ok=True)
     out = OUT / f"ep{ep:03d}.mp4"
     dur = render(script, objs, wd / "voice.wav", al, out, CFG["series_name"], CFG["bgm_volume_db"])
@@ -161,7 +177,10 @@ def description(script):
     refs = [r for r in script.get("references", []) if r]
     if refs:
         d += "\n\n📖 참고 자료\n" + "\n".join(f"· {r}" for r in refs)
-    d += f"\n\n📚 {CFG['series_name']} EP.{script['ep']} · {script['era']}\n고조선부터 차례대로, 교과서에 안 나오는 한국사.\n※ 사물 그림은 AI로 재현한 것으로 실제 유물·유적과 다를 수 있어요."
+    if CFG.get("channel") == "lab":
+        d += f"\n\n🔬 {CFG['series_name']} EP.{script['ep']} · {script['era']}\n일상 속 모든 '왜?'를 3D로 뜯어보는 연구소."
+    else:
+        d += f"\n\n📚 {CFG['series_name']} EP.{script['ep']} · {script['era']}\n고조선부터 차례대로, 교과서에 안 나오는 한국사.\n※ 사물 그림은 AI로 재현한 것으로 실제 유물·유적과 다를 수 있어요."
     return d
 
 
@@ -195,6 +214,14 @@ def deliver(script, out, hint=None, state=None):
     tags = CFG["youtube"]["base_tags"] + script.get("tags", [])
     title, card = upload_card(script, description(script), tags, hint)
     card += "\n" + cost_report(script, state)
+    if state is not None:  # 지금까지 만든 편수 세기
+        made = state.setdefault("made", [])
+        if script["ep"] not in [m.get("ep") for m in made]:
+            made.append({"ep": script["ep"], "date": dt.datetime.now(KST).strftime("%Y-%m-%d"), "title": script.get("yt_title", "")[:40]})
+        month = dt.datetime.now(KST).strftime("%Y-%m")
+        n_month = sum(1 for m in made if m.get("date", "").startswith(month))
+        card += (f"\n📊 지금까지 만든 편: 총 {len(made)}편 (이번 달 {n_month}편)"
+                 f"\n   방금 만든 건 EP.{script['ep']} · 다음은 EP.{max(m['ep'] for m in made) + 1}")
     save_card(out, card)
     send(out, title, card)
     from notify import send_reels, send_photo

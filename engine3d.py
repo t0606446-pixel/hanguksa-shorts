@@ -50,10 +50,12 @@ class Scene:
     # ---- 도형 ----
     def quad(self, pts, col, n=None, outline=None):
         pts = [np.array(p, float) for p in pts]
-        if n is None:
-            n = np.cross(pts[1] - pts[0], pts[2] - pts[0]); n = n / (np.linalg.norm(n) + 1e-9)
         c = sum(pts) / len(pts)
-        if np.dot(n, self.cam.pos - c) <= 0:  # 뒷면은 안 그림
+        if n is None:  # 방향을 모르는 면은 양면으로(카메라 쪽을 향하게)
+            n = np.cross(pts[1] - pts[0], pts[2] - pts[0]); n = n / (np.linalg.norm(n) + 1e-9)
+            if np.dot(n, self.cam.pos - c) < 0:
+                n = -n
+        elif np.dot(n, self.cam.pos - c) <= 0:  # 뒷면은 안 그림
             return
         self.layer.append((self.cam.depth(c), "poly", ([self.cam.proj(p)[0] for p in pts], lit(col, n), outline)))
 
@@ -120,8 +122,12 @@ class Scene:
                 else:
                     ds.polygon(pts, fill=int(130 * a))
             sh = sh.filter(ImageFilter.GaussianBlur(18))
-            dark = Image.new("RGB", im.size, (60, 45, 30))
-            im = Image.composite(dark, im, sh.point(lambda v: int(v * 0.55)))
+            if THEME == "dark":  # 어두운 배경에선 그림자 대신 바닥에 은은한 파란 빛
+                glow = Image.new("RGB", im.size, (70, 110, 200))
+                im = Image.composite(glow, im, sh.point(lambda v: int(v * 0.35)))
+            else:
+                dark = Image.new("RGB", im.size, (60, 45, 30))
+                im = Image.composite(dark, im, sh.point(lambda v: int(v * 0.55)))
         im = im.convert("RGBA")
         d = ImageDraw.Draw(im)
         for _, kind, data in sorted(self.items, key=lambda it: -it[0]):
@@ -136,6 +142,34 @@ class Scene:
                 im.alpha_composite(o, (int(bx - ww / 2), int(by - hh)))
                 d = ImageDraw.Draw(im)
         return im
+
+
+def lab(scene, half_w=3.6, half_d=3.6, thick=0.7, top=(240, 238, 232), side=(62, 166, 156), seed=0, water=False):
+    """연구소 실험대: 밝은 윗면 + 청록 옆면 + 얇은 격자선 (왜그런지 연구소 무대)"""
+    x0, x1, z0, z1 = -half_w, half_w, -half_d, half_d
+    sc = scene
+    sc.layer = sc.ground
+    tc = (96, 168, 206) if water else top
+    sc.quad([(x0, 0, z1), (x1, 0, z1), (x1, 0, z0), (x0, 0, z0)], tc, np.array([0, 1, 0.]))
+    sc.quad([(x0, -thick, z1), (x1, -thick, z1), (x1, 0, z1), (x0, 0, z1)], side, np.array([0, 0, 1.]))
+    sc.quad([(x1, -thick, z1), (x1, -thick, z0), (x1, 0, z0), (x1, 0, z1)], side, np.array([1, 0, 0.]))
+    sc.quad([(x0, -thick, z0), (x0, -thick, z1), (x0, 0, z1), (x0, 0, z0)], side, np.array([-1, 0, 0.]))
+    sc.quad([(x1, -thick, z0), (x0, -thick, z0), (x0, 0, z0), (x1, 0, z0)], side, np.array([0, 0, -1.]))
+    # 옆면 아래 진한 띠
+    k = 0.18
+    dk = tuple(int(v * 0.78) for v in side)
+    sc.quad([(x0, -thick, z1 + 0.001), (x1, -thick, z1 + 0.001), (x1, -thick + k, z1 + 0.001), (x0, -thick + k, z1 + 0.001)], dk, np.array([0, 0, 1.]))
+    sc.quad([(x1 + 0.001, -thick, z1), (x1 + 0.001, -thick, z0), (x1 + 0.001, -thick + k, z0), (x1 + 0.001, -thick + k, z1)], dk, np.array([1, 0, 0.]))
+    if not water:  # 격자선
+        g = tuple(int(v * 0.93) for v in tc)
+        n = 8
+        for i in range(1, n):
+            xx = x0 + (x1 - x0) * i / n
+            sc.quad([(xx - 0.01, 0.002, z1), (xx + 0.01, 0.002, z1), (xx + 0.01, 0.002, z0), (xx - 0.01, 0.002, z0)], g, np.array([0, 1, 0.]))
+            zz = z0 + (z1 - z0) * i / n
+            sc.quad([(x0, 0.002, zz + 0.01), (x1, 0.002, zz + 0.01), (x1, 0.002, zz - 0.01), (x0, 0.002, zz - 0.01)], g, np.array([0, 1, 0.]))
+    sc.layer = sc.items
+    return sc
 
 
 def slab(scene, half_w=3.6, half_d=3.6, thick=1.3, grass=(132, 170, 86), soil=(126, 86, 56), seed=0, water=False):
@@ -172,14 +206,42 @@ def slab(scene, half_w=3.6, half_d=3.6, thick=1.3, grass=(132, 170, 86), soil=(1
     return sc
 
 
+THEME = "light"
+_DBG = {}
+
+
+def dark_background(W, H):
+    """짙은 남색 + 가운데 은은한 빛 + 작은 별 점 (참고 영상 느낌)"""
+    if (W, H) in _DBG:
+        return _DBG[(W, H)]
+    y, x = np.mgrid[0:H, 0:W]
+    r = np.sqrt(((x - W / 2) / W) ** 2 + ((y - H * 0.42) / H) ** 2)
+    k = np.clip(1 - r * 1.6, 0, 1) ** 1.5
+    base = np.array([10, 14, 30], float); glow = np.array([28, 40, 78], float)
+    arr = base[None, None, :] * (1 - k[..., None]) + glow[None, None, :] * k[..., None]
+    im = Image.fromarray(arr.astype("uint8"))
+    d = ImageDraw.Draw(im)
+    rnd = random.Random(5)
+    for _ in range(int(W * H / 9000)):
+        sx, sy = rnd.randrange(W), rnd.randrange(H)
+        a = rnd.randint(40, 120)
+        s = rnd.choice([1, 1, 1, 2]) * max(1, W // 1080)
+        d.ellipse((sx, sy, sx + s, sy + s), fill=(a, a + 10, a + 30))
+    _DBG[(W, H)] = im
+    return im
+
+
 _BG = {}
+BG_COLORS = ((247, 240, 227), (219, 203, 180))
 
 
 def background(W, H):
+    if THEME == "dark":
+        return dark_background(W, H)
     if (W, H) not in _BG:
         im = Image.new("RGB", (W, H))
         d = ImageDraw.Draw(im)
-        top, bot = (247, 240, 227), (219, 203, 180)
+        top, bot = BG_COLORS
         for y in range(H):
             k = y / H
             d.line((0, y, W, y), fill=tuple(int(top[i] * (1 - k) + bot[i] * k) for i in range(3)))

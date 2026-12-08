@@ -244,7 +244,7 @@ def elevenlabs_quota():
 OBJ_STYLE = ("single isolated object, stylized 3D miniature diorama prop, soft clay and painted-resin materials, "
              "warm soft studio lighting, slight top-down three-quarter view, centered, fills 80% of the frame, "
              "on a perfectly plain flat solid light grey background (#E6E6E6), no ground, no floor, no cast shadow, "
-             "no text, no letters, no people unless described")
+             "absolutely no text, no letters, no writing, no signs, no labels, no nameplates, no numbers, no people unless described")
 
 
 def cut_background(src, dst, tol=38):
@@ -289,7 +289,7 @@ def make_object(desc, path, mock=False):
     prompt = f"{desc}\n\n{OBJ_STYLE}"
 
     def call():
-        model = CFG["image_model"]
+        model = CFG.get("object_model") or CFG["image_model"]
         r = requests.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"},
@@ -308,7 +308,7 @@ def make_object(desc, path, mock=False):
     raw = _retry(call)
     with _LOCK:
         COST["images"] += 1
-        COST["usd"] += PRICE["image_usd"]
+        COST["usd"] += PRICE.get("object_usd", PRICE["image_usd"])
     tmp = path.with_suffix(".raw.png")
     tmp.write_bytes(raw)
     cut_background(tmp, path)

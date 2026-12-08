@@ -281,6 +281,8 @@ class Stage:
         if bg.size != (self.W * SS, self.H * SS):
             bg = bg.resize((self.W * SS, self.H * SS))
         big = self.scene.render(bg)
+        if big.size == (self.W * 2, self.H * 2):  # 2배로 그린 걸 2x2 평균으로 줄임(계단 없애기는 같고 훨씬 빠름)
+            return big.reduce(2)
         return big.resize((self.W, self.H), Image.LANCZOS)
 
 
